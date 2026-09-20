@@ -1,0 +1,124 @@
+/* Page shell for the site. Components live in system.css and additions.css. */
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header and content share one centred frame with symmetric gutters, so the
+   centre of the frame is the centre of the page. */
+.site-header > *,
+.site-main {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.site-main { padding-block: var(--space-7); }
+
+/* The bar stays at the top of the viewport and gets out of the way on the way down.
+   Fade only — a slide would fight the scroll it is reacting to. */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--paper);
+  padding-block: var(--space-4);
+  transition: opacity .2s ease;
+}
+.site-header--hidden { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition: none; }
+}
+
+/* ---------- Home: one section per screen ------------------------------
+   CSS snapping only: native momentum, keyboard paging and scrollbar dragging all
+   keep working, which a JS scroll hijacker would take away. */
+html:has(.home-snap) {
+  scroll-snap-type: y mandatory;
+  /* snapped sections start below the bar rather than under it */
+  scroll-padding-top: var(--site-header-h, 80px);
+}
+html { scroll-behavior: smooth; }
+
+.site-main:has(> .home-snap) { padding-block: 0; }   /* the sections carry their own space */
+
+.home-section {
+  /* One screen of usable height: a full viewport (dvh, so mobile chrome does not cut
+     it off) less the bar the section snaps below. */
+  min-height: calc(100dvh - var(--site-header-h, 80px));
+  scroll-snap-align: start;
+  display: grid;
+  align-content: center;
+  padding-block: var(--space-6);
+  box-sizing: border-box;
+}
+
+/* Stacked, the hero is far taller than a screen. Mandatory snapping would make its
+   middle unreachable, so below the layout's breakpoint it opts out and the page
+   falls back to proximity snapping. */
+@media (width < 900px) {
+  html:has(.home-snap) { scroll-snap-type: y proximity; }
+  .home-section--hero { min-height: 0; scroll-snap-align: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html:has(.home-snap) { scroll-snap-type: y proximity; }
+}
+
+/* Case studies on the arc, below the hero. */
+/* The arc owns the whole section and places itself from its top edge, so the
+   heading sits over it rather than pushing it down. */
+.home-section--work { display: flex; flex-direction: column; }
+.home-section--work > .projects { flex: 1; min-height: 0; position: relative; }
+.projects__caption { position: absolute; top: 0; left: 0; z-index: 2; }
+.projects__arc { position: absolute; inset: 0; height: auto; }
+.projects__caption {
+  font-family: var(--font-mono); font-size: var(--size-body); font-weight: var(--weight-body);
+  letter-spacing: 0.06em; margin: 0 0 var(--space-3);
+}
+/* Placeholder cover: a solid ink block at the size a real cover will be, with the
+   title on it. Swap the block for the image and the arc geometry is unchanged. */
+.projects {
+  /* 23% of the section, portrait 3:4. */
+  --project-cover-w: calc((100vw - 2 * var(--page-gutter)) * .23);
+  --project-cover-h: calc(var(--project-cover-w) * 4 / 3);
+}
+/* Stacked as a list, the cards no longer track the arc — a fixed, readable size. */
+@media (width < 900px) {
+  .projects { --project-cover-w: 220px; }
+  .home-section--work > .projects { position: static; }
+  .projects__caption { position: static; }
+  .projects__arc { position: static; }
+}
+.projects__card {
+  display: block; box-sizing: border-box;
+  width: var(--project-cover-w);
+  text-decoration: none; color: var(--ink);
+}
+.projects__cover {
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-sizing: border-box;
+  width: var(--project-cover-w); height: var(--project-cover-h);
+  background: var(--ink); color: var(--paper);
+  border-radius: var(--radius);
+  padding: calc(var(--project-cover-w) * .06);
+  font-family: var(--font-mono);
+}
+.projects__card:focus-visible .projects__cover { outline: 2px solid var(--ink); outline-offset: 3px; }
+.projects__index {
+  font-size: clamp(11px, calc(var(--project-cover-w) * .05), 15px);
+  letter-spacing: var(--track-label); color: var(--muted);
+}
+/* The four pieces of work on the page: display type, not a caption. */
+.projects__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: calc(var(--project-cover-w) * .17);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.projects__kind {
+  font-size: clamp(11px, calc(var(--project-cover-w) * .05), 15px);
+  letter-spacing: 0.06em; color: var(--muted);
+}

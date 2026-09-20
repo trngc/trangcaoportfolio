@@ -1,0 +1,161 @@
+/* Fold — component styles
+   Import after tokens.css. Every class here belongs to one component in
+   components/; nothing styles bare elements, so this drops into an existing
+   app without fighting it. */
+
+/* ---------- Headline -------------------------------------------------- */
+.fd-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  max-width: 11ch;
+}
+
+/* ---------- Tag ------------------------------------------------------- */
+.fd-tag {
+  display: inline-block;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-micro);
+  letter-spacing: var(--track-label);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- Highlight ------------------------------------------------- */
+.fd-highlight {
+  display: inline-block;
+  padding: 1px 6px 2px;
+  margin: 0 -2px;
+  font-weight: 500;
+  background: var(--neon);
+  color: var(--on-neon);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.fd-highlight--violet { background: var(--violet); color: var(--on-violet); }
+.fd-highlight--enter { animation: fd-swap var(--base) var(--ease); }
+@keyframes fd-swap {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Callout --------------------------------------------------- */
+.fd-callout {
+  font-family: var(--font-mono);
+  font-size: var(--size-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--track-body);
+  color: var(--ink);
+  max-width: 220px;
+}
+.fd-callout--boxed {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 11px 13px;
+}
+.fd-callout--end { text-align: right; }
+.fd-callout__key { color: var(--muted); }
+
+/* ---------- Definition ------------------------------------------------ */
+.fd-def { font-family: var(--font-mono); font-size: var(--size-body); line-height: var(--leading-body); }
+.fd-def__head { display: flex; gap: var(--space-3); align-items: baseline; }
+.fd-def__word { font-weight: 500; letter-spacing: var(--track-body); }
+.fd-def__ipa { color: var(--muted); }
+.fd-def__sense { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-2); }
+.fd-def__pos { color: var(--muted); }
+
+/* ---------- Ruled list ------------------------------------------------ */
+.fd-list {
+  list-style: none; margin: 0; padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-body);
+  letter-spacing: var(--track-body);
+}
+.fd-list__caption {
+  font: inherit; font-weight: var(--weight-body);
+  letter-spacing: 0.06em; margin: 0 0 var(--space-3);
+}
+.fd-list li {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px;
+  padding: 7px 0; border-top: var(--border);
+}
+.fd-list--plain li { grid-template-columns: 1fr; }
+.fd-list__index { color: var(--muted); }
+
+/* ---------- Panel ----------------------------------------------------- */
+.fd-panel { width: 280px; max-width: 100%; }
+.fd-panel__head {
+  border: var(--border); border-bottom: 0; border-radius: var(--radius);
+  padding: 7px 11px;
+  font-family: var(--font-mono); font-size: var(--size-label);
+  letter-spacing: 0.06em;
+}
+.fd-panel__body {
+  border: var(--border); border-radius: var(--radius);
+  padding: var(--space-3);
+  font-family: var(--font-mono); font-size: var(--size-body);
+  line-height: var(--leading-body);
+}
+
+/* ---------- Button ---------------------------------------------------- */
+.fd-btn {
+  display: inline-flex; align-items: stretch;
+  font-family: var(--font-mono); font-size: var(--size-label);
+  letter-spacing: var(--track-label);
+  text-decoration: none; border-radius: var(--radius);
+  cursor: pointer;
+}
+.fd-btn__label {
+  background: var(--ink); color: var(--paper);
+  border: var(--border); padding: 13px 20px; white-space: nowrap;
+  /* all labels match the widest in the set, so a row of links reads as a unit */
+  min-width: var(--btn-min, 108px);
+  display: grid; place-items: center;
+}
+.fd-btn__arrow {
+  display: grid; place-items: center;
+  border: var(--border); border-width: var(--stroke) 0;
+  background: transparent; width: 0; overflow: hidden;
+  transition: width var(--base) var(--ease), border-width var(--base) var(--ease);
+}
+.fd-btn:hover .fd-btn__arrow,
+.fd-btn:focus-visible .fd-btn__arrow { width: 42px; border-width: var(--stroke); }
+.fd-btn__arrow svg { width: 15px; height: 15px; display: block; }
+.fd-btn__arrow path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: square; }
+.fd-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.fd-btn--quiet .fd-btn__label { background: transparent; color: var(--ink); }
+
+/* ---------- Top bar --------------------------------------------------- */
+.fd-topbar {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: var(--space-4);
+  font-family: var(--font-mono); font-size: var(--size-micro);
+  letter-spacing: 0.07em;
+}
+.fd-topbar__brand { font-size: var(--size-body); letter-spacing: var(--track-label); }
+.fd-topbar__meta { text-align: right; color: var(--muted); }
+.fd-topbar__meta b { display: block; color: var(--ink); font-weight: var(--weight-body); }
+
+/* ---------- Cursor label ---------------------------------------------- */
+.fd-cursor {
+  position: fixed; top: 0; left: 0; z-index: 20;
+  pointer-events: none; opacity: 0;
+  transition: opacity var(--fast) ease;
+  font-family: var(--font-mono); font-size: var(--size-label);
+  letter-spacing: var(--track-label); white-space: nowrap;
+}
+.fd-cursor--on { opacity: 1; }
+.fd-cursor__box {
+  display: block; transform: translate(16px, 14px);
+  padding: 6px 10px; border-radius: var(--radius);
+  background: var(--neon); color: var(--on-neon);
+}

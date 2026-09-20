@@ -1,0 +1,50 @@
+/* Layout for the /ds spec page only. Mirrors fold-ds/preview.html. */
+.spec { max-width: 900px; }
+.spec > section { padding: var(--space-6) 0; border-top: var(--border); }
+.spec > section:first-of-type { border-top: 0; padding-top: 0; }
+.label {
+  font-family: var(--font-mono); font-size: var(--size-label);
+  letter-spacing: 0.06em; font-weight: 400; margin: 0 0 var(--space-4);
+  color: var(--muted);
+}
+.note {
+  font-family: var(--font-mono); font-size: var(--size-label);
+  line-height: var(--leading-body); color: var(--muted);
+  max-width: var(--measure); margin: var(--space-3) 0 0;
+}
+.set { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: flex-start; }
+.stack { display: grid; gap: var(--space-4); }
+.wide { gap: var(--space-7); }
+.col { width: 260px; }
+.swatches { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.sw { width: 128px; }
+.sw i { display: block; height: 64px; border: var(--border); }
+.sw span {
+  display: block; margin-top: var(--space-2);
+  font-family: var(--font-mono); font-size: var(--size-micro);
+  letter-spacing: 0.06em; color: var(--muted);
+}
+.frame { border: var(--border); padding: var(--space-4); }
+.media {
+  aspect-ratio: 16 / 9; border: var(--border);
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: var(--size-micro);
+  letter-spacing: var(--track-label); color: var(--muted);
+}
+.target {
+  height: 140px; border: var(--border);
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: var(--size-micro);
+  letter-spacing: var(--track-label); color: var(--muted);
+  user-select: none; touch-action: none;
+}
+.token { font-family: var(--font-mono); font-size: var(--size-micro); color: var(--muted); letter-spacing: 0.06em; }
+
+.chip {
+  display: block; box-sizing: border-box; width: 110px;
+  border: var(--border); border-radius: var(--radius); background: var(--paper);
+  padding: var(--space-3);
+  font-family: var(--font-mono); font-size: var(--size-micro); letter-spacing: var(--track-body);
+  color: var(--ink); text-decoration: none;
+}
+.chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
