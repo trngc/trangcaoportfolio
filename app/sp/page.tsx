@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Global Operations Internal Site", de
 export default function SharePointPage() {
   return (
     <CasePage width={1040} white rhythm={120}>
-      <CaseHero size="large" title="Global Operations" lead="Internal Site" rest={["Genetec Inc."]} tags={["UIUX", "MS SHAREPOINT", "UX RESEARCH", "DATA MIGRATION"]} />
+      <CaseHero size="large" title="Global Operations" lead="Internal Site" rest={["Genetec Inc."]} tags={["UIUX", "MS SHAREPOINT", "UX RESEARCH", "DATA MIGRATION"]} phone={{ title: 50 }} wide={{ titleWidth: 778 }} />
       <Pic name="genetec/hero" alt="Global Ops SharePoint site on three tablets" className={s.cover} eager />
 
       <Brief facts={[

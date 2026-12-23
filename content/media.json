@@ -377,6 +377,12 @@
     "height": 350,
     "source": "assets/s7Uj0xT2W70DK1QQPiRkz7q6A.mp4"
   },
+  "specai/hero-mobile": {
+    "file": "/media/specai/hero-mobile.mp4",
+    "width": 700,
+    "height": 700,
+    "source": "assets/51y7HZLyYdCGxRdgvm1rBzjUL8.mp4"
+  },
   "specai/plugin-frames": {
     "file": "/media/specai/plugin-frames.png",
     "width": 298,
@@ -1181,11 +1187,23 @@
     "height": 367,
     "source": "images/XvKQcmZyf5SyQ0VeJHG86lbMzxI.png"
   },
+  "serava/persona-1-mobile": {
+    "file": "/media/serava/persona-1-mobile.png",
+    "width": 780,
+    "height": 1202,
+    "source": "images/7yMiQxB7jIO1SXeGANEu5TBzjQ.png"
+  },
   "serava/persona-2": {
     "file": "/media/serava/persona-2.png",
     "width": 1040,
     "height": 380,
     "source": "images/8T6EM1mDG9I5sKV3m3CC1O2kKAU.png"
+  },
+  "serava/persona-2-mobile": {
+    "file": "/media/serava/persona-2-mobile.png",
+    "width": 775,
+    "height": 1238,
+    "source": "images/QC86IUbm5O8jKwusg051KqNEAI.png"
   },
   "serava/concept-1": {
     "file": "/media/serava/concept-1.png",

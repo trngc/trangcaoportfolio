@@ -3,17 +3,17 @@
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; padding-top: 76px; }
 .column { display: grid; gap: 80px; align-content: start; }
 
-/* Every measurement is a share of the 700px card: 7px = 1cqw. */
+/* Every measurement is a share of the card's width (cqw), measured from the Framer site. */
 .section img { position: absolute; max-width: none; transition: all .7s var(--ease); }
 
-.specApp { left: 5.6cqw; top: 22.1cqw; width: 88.9cqw; }
+.specApp { left: 5.9cqw; top: 25.2cqw; width: 88.2cqw; }
 .specPreset { left: 112cqw; top: 5.3cqw; width: 27.9cqw; rotate: 8deg; }
 .specProgress { left: 112cqw; top: 55.9cqw; width: 38.4cqw; }
 
 .arturGallery { left: 17cqw; top: 60cqw; width: 78.1cqw; border-radius: 10px; }
-.arturCard { left: 34.6cqw; top: 8.9cqw; width: 30.9cqw; border-radius: 10px; }
+.arturCard { left: 33.7cqw; top: 9.4cqw; width: 32.7cqw; border-radius: 10px; }
 
-.espressoCover { left: 9.6cqw; top: 15.9cqw; width: 80.9cqw; border-radius: 6px; }
+.espressoCover { left: 10.1cqw; top: 18.2cqw; width: 79.8cqw; }
 .espressoSignup { left: 1.9cqw; top: 80cqw; width: 96.4cqw; border-radius: 10px; }
 .accordions { position: absolute; left: 115cqw; top: 8cqw; rotate: 6deg; transition: all .7s var(--ease); }
 .accordions img:nth-child(1) { left: 3.4cqw; top: 0; width: 48cqw; }
@@ -22,7 +22,7 @@
 .accordions img:nth-child(4) { left: .9cqw; top: 4.2cqw; width: 66.4cqw; }
 .accordions img:nth-child(5) { left: 0; top: 5.6cqw; width: 73.1cqw; }
 
-.chuchube { left: 21.6cqw; top: 2.7cqw; width: 56.9cqw; border-radius: 10px; }
+.chuchube { left: 22.8cqw; top: 4.8cqw; width: 54.4cqw; border-radius: 10px; }
 .soon { position: absolute; left: 0; right: 0; bottom: 8.4cqw; text-align: center; font: 400 16px/1.2 var(--font-caption); }
 :root[data-theme="dark"] .chuchube { mix-blend-mode: screen; filter: invert(1); }
 
@@ -38,8 +38,8 @@
   .section a:hover .chuchube { scale: 1.03; }
 }
 
-/* No hover on touch: show the composed state straight away, as on the phone layout. */
-@media (hover: none) {
+/* No hover on touch, and always on the phone layout: show the composed state straight away. */
+@media (hover: none), (max-width: 809px) {
   .specApp { left: -11.1cqw; top: 20.6cqw; width: 95.4cqw; }
   .specPreset { left: 65.9cqw; }
   .specProgress { left: 57.9cqw; }
@@ -48,8 +48,23 @@
 }
 
 @media (max-width: 809px) {
-  .section { padding-top: 100px; }
-  .columns { grid-template-columns: 1fr; gap: 56px; padding-top: 40px; }
-  .column { gap: 56px; }
-  .soon { bottom: 4cqw; font-size: 14px; }
+  .section { padding-top: 140px; }
+  .columns { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; }
+  .column { gap: 55px; }
+  .soon { bottom: 4cqw; font-size: 16px; }
+
+  /* The phone layout composes the artwork differently. */
+  .specApp { left: -11.7cqw; top: 28.6cqw; width: 88.6cqw; }
+  .specPreset { left: 56.4cqw; top: 14cqw; width: 37.5cqw; rotate: 6deg; }
+  .specProgress { left: 53.1cqw; top: 58.2cqw; width: 40.9cqw; }
+  .arturGallery { left: 20.4cqw; top: 40.3cqw; width: 75.9cqw; }
+  .arturCard { left: 2cqw; top: 8cqw; width: 36.6cqw; }
+  .espressoCover { left: -28.6cqw; top: 7.4cqw; width: 61.7cqw; }
+  .espressoSignup { left: 3.7cqw; top: 44.9cqw; width: 92.9cqw; border-radius: 0; }
+  .accordions { left: 43.5cqw; top: 5.2cqw; rotate: 7deg; }
+  .accordions img:nth-child(1) { left: 19.3cqw; top: 0; width: 70.6cqw; }
+  .accordions img:nth-child(2) { left: 14.3cqw; top: 2.3cqw; width: 79.7cqw; }
+  .accordions img:nth-child(3) { left: 9.2cqw; top: 4.3cqw; width: 89cqw; }
+  .accordions img:nth-child(4) { left: 4.3cqw; top: 6.6cqw; width: 98cqw; }
+  .accordions img:nth-child(5) { left: 0; top: 9.1cqw; width: 107.6cqw; }
 }

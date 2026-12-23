@@ -10,3 +10,8 @@
 .body { padding: 0 30px 30px; }
 .body h4 { font-weight: 700; margin: 40px 0 12px; }
 .body img { width: 100%; margin-top: 40px; }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .item summary span, .item > span { font-size: 15px; line-height: 1.2; }
+}

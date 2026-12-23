@@ -7,11 +7,18 @@ export type ArticlePageProps = {
   cover: ReactNode;
   /** Pictures that run edge to edge instead of sitting in the margins. */
   bleed?: boolean;
+  /** Crop the cover to a frame: side inset and height in px, and on the phone layout. */
+  frame?: { inset: number; height: number; phoneInset?: number; phoneHeight?: number };
   children: ReactNode;
 };
 
 /** Body copy is plain JSX: each <div> is a stanza, <hr> is the short divider. */
-export default function ArticlePage({ title, summary, cover, bleed, children }: ArticlePageProps) {
+export default function ArticlePage({ title, summary, cover, bleed, frame, children }: ArticlePageProps) {
+  const framed = frame && ({
+    "--inset": `${frame.inset}px`, "--cover-h": `${frame.height}px`,
+    ...(frame.phoneInset !== undefined && { "--phone-inset": `${frame.phoneInset}px` }),
+    ...(frame.phoneHeight && { "--phone-cover-h": `${frame.phoneHeight}px` })
+  } as React.CSSProperties);
   return (
     <article className={s.article}>
       <header className={s.header}>
@@ -21,7 +28,7 @@ export default function ArticlePage({ title, summary, cover, bleed, children }: 
           <p className={s.kind}>WRITING / ARTICLE</p>
         </div>
       </header>
-      <div className={bleed ? s.bleed : s.cover}>{cover}</div>
+      <div className={bleed ? s.bleed : s.cover} style={framed} data-framed={frame ? "" : undefined}>{cover}</div>
       <div className={s.body}>{children}</div>
     </article>
   );

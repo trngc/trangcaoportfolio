@@ -1,1 +1,5 @@
 .sheet { position: relative; z-index: 1; background: var(--bg); }
+/* The work starts under the hero, which scrolls away faster to uncover it. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) { .sheet { margin-top: -500px; } }
+}

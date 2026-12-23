@@ -136,11 +136,11 @@ const NEXT = [
 
 export default function SpecAiPage() {
   return (
-    <CasePage width={700} nav={NAV}>
-      <CaseHero title="SPEC AI" lead="AI-powered design feedback" rest={["across the entire workflow"]} restTone="muted" />
+    <CasePage width={700} nav={NAV} phoneText="small">
+      <CaseHero title="SPEC AI" lead="AI-powered design feedback" rest={["across the entire workflow"]} restTone="muted" phone={{ title: 70, lead: 25, rest: 22 }} />
 
       <div className={s.opening}>
-        <Clip name="specai/hero" label="Spec AI reviewing a design" className={b.rounded} />
+        <Clip name="specai/hero" mobile="specai/hero-mobile" label="Spec AI reviewing a design" className={b.rounded} />
         <Facts items={[["ROLE", "Product Designer"], ["TIMELINE", "Winter 2026"], ["SKILL", "Visual Design, UX Strategy, Stakeholder Management"]]} />
         <div>
           <h2 className="t-small c-faint">BACKGROUND</h2>

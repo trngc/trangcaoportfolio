@@ -27,8 +27,8 @@ function Tagged({ name, tag, alt }: { name: MediaName; tag: "Before" | "After"; 
 
 export default function LandseedPage() {
   return (
-    <CasePage width={1357} rhythm={130}>
-      <CaseHero size="large" title="Tay Ridge Village" lead="Designing clarity and trust" rest={["across the home-discovery journey"]} restTone="muted" tags={["UIUX", "BRANDING", "WORDPRESS", "RESPONSIVE WEB"]} />
+    <CasePage width={1280} rhythm={130}>
+      <CaseHero size="large" title="Tay Ridge Village" lead="Designing clarity and trust" rest={["across the home-discovery journey"]} restTone="muted" tags={["UIUX", "BRANDING", "WORDPRESS", "RESPONSIVE WEB"]} phone={{ title: 50, lead: 25, rest: 22 }} wide={{ rest: 44, titleGap: 53 }} />
       <Pic name="landseed/hero" alt="Tay Ridge Village website pages" className={s.cover} eager />
 
       <Brief facts={[

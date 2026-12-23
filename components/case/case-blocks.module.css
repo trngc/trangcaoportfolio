@@ -12,3 +12,8 @@
 .statement { display: grid; justify-items: center; gap: 20px; text-align: center; }
 .rule { height: 1px; border: 0; background: var(--line); }
 .solve { display: grid; gap: 20px; padding: 20px; border-radius: 10px; background: #262626; color: #fafafa; font-size: 18px; line-height: 1.2; }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .solve { font-size: 15px; line-height: 1.2; }
+}

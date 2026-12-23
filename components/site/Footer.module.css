@@ -3,6 +3,9 @@
   display: flex; justify-content: space-between; align-items: center; gap: 24px 40px; flex-wrap: wrap;
   min-height: 170px; padding: 60px 80px; background: var(--bg-pure);
 }
+/* The home page's footer has extra room at the bottom. */
+:root:has(#project) .footer { padding-bottom: 120px; }
+@media (max-width: 809px) { :root:has(#project) .footer { padding-bottom: 60px; } }
 .name { font-size: 24px; line-height: 1.1; font-weight: 700; letter-spacing: -.04em; color: var(--strong); }
 .legal { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--faint); }
 .links { display: flex; flex-wrap: wrap; gap: 10px 16px; list-style: none; font-size: 18px; line-height: 1.2; }
@@ -13,6 +16,12 @@
 .links a:hover svg { transform: translate(2px, -2px); }
 
 @media (max-width: 809px) {
-  .footer { padding: 40px 20px; }
-  .links { font-size: 16px; }
+  .footer {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr); grid-template-areas: "name links" "legal legal";
+    align-items: center; gap: 49px 0; padding: 60px 20px; min-height: 317px;
+  }
+  .footer > div { display: contents; }
+  .name { grid-area: name; font-size: 18px; }
+  .legal { grid-area: legal; margin-top: 0; font-size: 14px; line-height: 1.2; }
+  .links { grid-area: links; flex-direction: column; gap: 10px; font-size: 15px; }
 }

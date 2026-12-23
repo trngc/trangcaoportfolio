@@ -17,3 +17,8 @@
 .prev:hover, .next:hover { background: rgb(80 80 80 / .9); }
 .prev:disabled, .next:disabled { opacity: .35; cursor: default; }
 @media (max-width: 809px) { .slide { grid-template-columns: 1fr; } .before, .after { padding: 20px 56px; } }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .text { line-height: 1.2; }
+}

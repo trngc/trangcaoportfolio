@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Noro", description: "Context Mental 
 export default function NoroPage() {
   return (
     <CasePage width={1040} white rhythm={120}>
-      <CaseHero size="large" title="Noro" lead="Context Mental Recovery Agent" rest={["Browser Extension"]} tags={["UIUX", "BRANDING", "UX RESEARCH", "UI DEV"]} />
+      <CaseHero size="large" title="Noro" lead="Context Mental Recovery Agent" rest={["Browser Extension"]} tags={["UIUX", "BRANDING", "UX RESEARCH", "UI DEV"]} phone={{ title: 60 }} />
       <Pic name="noro/hero" alt="Noro browser extension on a laptop" className={s.cover} eager />
 
       <Brief facts={[

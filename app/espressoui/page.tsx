@@ -43,14 +43,14 @@ function States({ name, states }: { name: string; states: readonly string[] }) {
 
 export default function EspressoPage() {
   return (
-    <CasePage width={760} nav={NAV} rhythm={80}>
+    <CasePage width={760} nav={NAV} rhythm={80} phoneText="small">
       <div className={s.hero}>
-        <CaseHero title="A MATURE DESIGN SYSTEM" lead="For enterprises and startups" rest={["built to be read by AI."]} restTone="muted" />
+        <CaseHero title="A MATURE DESIGN SYSTEM" lead="For enterprises and startups" rest={["built to be read by AI."]} restTone="muted" phone={{ title: 26, lead: 20 }} />
       </div>
 
       <div className={s.opening}>
-        <Pic name="espresso/hero" alt="Espresso UI logo, a coffee cup" className={b.rounded10} eager />
-        <Facts items={[
+        <Pic name="espresso/hero" alt="Espresso UI logo, a coffee cup" className={`${b.rounded10} ${s.heroImg}`} eager />
+        <Facts phoneStack items={[
           ["ROLE", "Design System Designer"],
           ["TIMELINE", "Feb 2026 - Present"],
           ["SKILL", "Design System, Shadcn/ui, MCP Integration, Vibe Code, Tokens, Variables, Dev Hand-off."]

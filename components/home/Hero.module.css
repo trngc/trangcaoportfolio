@@ -1,7 +1,8 @@
-/* Pinned: the rest of the page slides over it like a sheet. */
+/* Sits above the page and scrolls away faster than it, uncovering the work
+   beneath (the sheet starts 500px up, under the hero; see home.module.css). */
 .hero {
-  position: sticky; top: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 473px); align-items: center; gap: 68px;
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 473px); align-items: start; align-content: center; gap: 68px;
   min-height: 100svh; padding: 100px var(--gutter);
   background: #0f0f0f; color: #fff;
 }
@@ -26,9 +27,16 @@
   .lead { font-size: 38px; }
 }
 @media (max-width: 809px) {
-  .hero { position: static; grid-template-columns: 1fr; gap: 54px; min-height: 0; padding-block: 100px 60px; }
-  .name { margin-top: 24px; font-size: 52px; }
-  .rule { margin: 34px 0; }
+  .hero { grid-template-columns: 1fr; gap: 54px; min-height: 0; padding-block: 100px; }
+  .name { font-size: 50px; line-height: 1; }
+  .rule { margin: 35px 0; }
   .lead { font-size: 30px; }
+  .portrait img { aspect-ratio: 350 / 475; }
   .scroll { left: 0; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { animation: hero-away linear both; animation-timeline: scroll(root); animation-range: 0 1000px; }
+    @keyframes hero-away { to { transform: translateY(-820px); } }
+  }
 }

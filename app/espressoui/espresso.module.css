@@ -1,3 +1,4 @@
+.heroImg { width: 100%; aspect-ratio: 2; object-fit: cover; }
 .hero h1 { font-size: 52px; letter-spacing: -.03em; margin-bottom: 10px; }
 .opening { display: grid; gap: 68px; margin-top: 80px; }
 .why { display: grid; grid-template-columns: 550fr 178fr; gap: 32px; align-items: center; }

@@ -4,8 +4,9 @@
 
 .art {
   position: relative; display: block; overflow: hidden; width: 100%;
-  container-type: inline-size; background: var(--soft);
+  height: var(--h); container-type: inline-size; background: var(--soft);
 }
+@media (max-width: 809px) { .art { height: var(--h-phone); } }
 .art::before {
   content: ""; position: absolute; inset: 0; background: var(--hover, none);
   opacity: 0; transition: opacity .5s;

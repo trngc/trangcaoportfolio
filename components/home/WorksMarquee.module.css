@@ -1,4 +1,4 @@
-.section { padding: 250px var(--gutter) 190px; }
+.section { padding: 290px var(--gutter) 190px; }
 .heading { font-weight: 400; color: var(--strong); }
 .window { overflow: hidden; margin-top: 10px; }
 
@@ -36,8 +36,12 @@
   .track { animation: none; }
 }
 @media (max-width: 809px) {
-  .section { padding-block: 120px 90px; }
+  .section { padding-block: 204px 220px; }
   .window { margin-inline: calc(var(--gutter) * -1); }
-  .track li { padding-right: 20px; }
-  .card { zoom: .75; }
+  .card { width: 280px; height: 373px; }
+  .title { padding-inline: 40px; }
+  .light .image { bottom: -25px; width: 280px; height: 210px; }
+  .dark .title { padding-inline: 40px; }
+  .dark .image { left: 44px; top: 188px; width: 192px; height: 144px; border-radius: 50px; }
+  .action { font-size: 16px; }
 }

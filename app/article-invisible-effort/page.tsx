@@ -13,6 +13,7 @@ export default function InvisibleEffortArticle() {
       title="Why hard work in UX often goes unseen"
       summary="Many young designers put in endless hours — and still struggle to get hired"
       cover={<Pic name="writing/invisible-effort" alt="Cover illustration for the article" eager />}
+      frame={{ inset: 80, height: 468, phoneInset: 0, phoneHeight: 308 }}
     >
       <p>There was a period when I believed that if I worked hard enough, the results would eventually appear.</p>
       <p>I spent thousands of hours on UX.<br />Reworking my portfolio again and again.<br />Improving case studies, flows, decisions, and details.</p>

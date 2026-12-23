@@ -1,4 +1,7 @@
-.section { padding: 213px var(--gutter) 252px; background: var(--soft); }
+.section {
+  display: grid; align-content: center; min-height: 845px;
+  padding: 100px var(--gutter) 150px; background: var(--soft);
+}
 .heading { text-align: center; font-weight: 400; }
 .intro { margin-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .list { display: grid; gap: 15px; max-width: 1040px; margin: 40px auto 0; list-style: none; }
@@ -13,7 +16,9 @@
 
 @media (max-width: 1199px) { .row { gap: 60px; } }
 @media (max-width: 809px) {
-  .section { padding-block: 110px; }
+  .section { padding-inline: 20px; }
+  .heading, .intro { padding-inline: 10px; }
   .row { grid-template-columns: 1fr; gap: 12px; }
-  .date { text-align: left; }
+  .date { text-align: left; font-size: 14px; line-height: 1.2; }
+  .row b { font-size: 14px; }
 }

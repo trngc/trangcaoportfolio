@@ -20,7 +20,7 @@ const COMPARE = "❌ Traditional Travel Apps ✅ Serava";
 export default function SeravaPage() {
   return (
     <CasePage width={1040} white rhythm={120}>
-      <CaseHero size="large" title="Serava" lead="Turning wellness into" rest={["an experience"]} tags={["UIUX", "BRANDING", "UX RESEARCH", "MOBILE APP"]} />
+      <CaseHero size="large" title="Serava" lead="Turning wellness into" rest={["an experience"]} tags={["UIUX", "BRANDING", "UX RESEARCH", "MOBILE APP"]} phone={{ title: 50, lead: 28 }} />
       <Pic name="serava/hero" alt="Serava mobile app mockup" className={s.cover} eager />
 
       <Brief facts={[
@@ -41,8 +41,8 @@ export default function SeravaPage() {
 
       <Section title="Persona">
         <Prose tone="ink" size={18}><p>Before sketching interfaces, I first summarized my understanding of the users based on the design exercise. After the research, we identified two key personas that represented the most common patterns in our data, helping us focus the design direction.</p></Prose>
-        <Pic name="serava/persona-1" alt="First persona" className={b.lifted} />
-        <Pic name="serava/persona-2" alt="Second persona" className={b.lifted} />
+        <Pic name="serava/persona-1" mobile="serava/persona-1-mobile" alt="First persona" className={b.lifted} />
+        <Pic name="serava/persona-2" mobile="serava/persona-2-mobile" alt="Second persona" className={b.lifted} />
       </Section>
 
       <Section title="Early concept">

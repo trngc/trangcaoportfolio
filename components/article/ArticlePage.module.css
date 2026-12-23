@@ -6,6 +6,8 @@
 
 .cover { padding-inline: 80px; }
 .cover img { width: 100%; }
+.cover[data-framed] { padding-inline: var(--inset); }
+.cover[data-framed] img { height: var(--cover-h); object-fit: cover; }
 .bleed { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .bleed img { width: 100%; aspect-ratio: 372 / 693; object-fit: cover; }
 
@@ -21,9 +23,12 @@
 @media (max-width: 1199px) { .header { padding-inline: 40px; } .cover { padding-inline: 40px; } .body { padding-inline: 40px; } }
 @media (max-width: 809px) {
   .header { padding: 50px 20px 36px; }
-  .header h1 { font-size: 34px; }
+  .header h1 { font-size: 30px; }
+  .kind { font-size: 14px; }
   .header div { flex-direction: column; align-items: flex-start; }
-  .cover { padding-inline: 20px; }
-  .bleed { grid-template-columns: 1fr 1fr; }
-  .body { padding: 48px 20px 0; }
+  .cover, .cover[data-framed] { padding-inline: var(--phone-inset, 20px); }
+  .cover[data-framed] img { height: var(--phone-cover-h, auto); }
+  .bleed { gap: 1px; }
+  .body { padding: 48px 20px 0; font-size: 14px; }
+  .body h2 { font-size: 14px; }
 }

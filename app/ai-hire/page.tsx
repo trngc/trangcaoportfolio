@@ -17,8 +17,8 @@ const SCREENS: readonly { name: string; image: MediaName; text: string }[] = [
 
 export default function AiHirePage() {
   return (
-    <CasePage width={1357} white>
-      <CaseHero size="large" title="AI Hire AI" lead="A dual-sided AI-powered platform" rest={["automating modern hiring workflows"]} tags={["UIUX", "PRODUCT FLOW", "MVP", "SAAS PRODUCT"]} />
+    <CasePage width={1357} white rhythm={78}>
+      <CaseHero size="large" title="AI Hire AI" lead="A dual-sided AI-powered platform" rest={["automating modern hiring workflows"]} tags={["UIUX", "PRODUCT FLOW", "MVP", "SAAS PRODUCT"]} phone={{ title: 50, lead: 25 }} wide={{ lead: 45 }} />
 
       <div className={s.band}>
         <div className={s.trio}>
@@ -40,7 +40,7 @@ export default function AiHirePage() {
       </Brief>
 
       <Section title="Product idea">
-        <Columns gap={110} align="center">
+        <Columns template="589px 474px" gap={180} align="center">
           <Prose size={18}>
             <p><b>AI Hire</b> is an <b>AI-powered recruiting assistant</b> that streamlines the hiring process for both candidates and recruiters.</p>
             <p>Candidates are guided to create a <b>structured application</b> and apply to relevant roles quickly, while recruiters receive <b>AI-generated insights and recommendations</b> to evaluate candidates more efficiently.</p>

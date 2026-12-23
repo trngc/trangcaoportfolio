@@ -1,4 +1,4 @@
-.cover { width: 96%; margin: 110px auto 90px; }
+.cover { width: min(1238px, 100%); aspect-ratio: 1238 / 643; margin: 140px auto 90px; object-fit: cover; }
 .stack { display: grid; gap: 10px; align-content: start; font-size: 18px; }
 .loose { display: grid; gap: 18px; }
 
@@ -28,8 +28,15 @@
   .question { min-height: 0; }
 }
 @media (max-width: 809px) {
-  .cover { width: 100%; margin: 48px 0; }
+  .cover { width: 100%; aspect-ratio: auto; margin: 48px 0; }
   .goals { margin-top: 88px; }
   .findings { grid-template-columns: minmax(0, 1fr); }
   .final { grid-template-columns: 1fr 1fr; }
+}
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .stack, .improvement { font-size: 15px; line-height: 1.2; }
+  .tagged span { font-size: 14px; line-height: 1.1; }
+  .question { font-size: 14px; line-height: 1.3; }
 }

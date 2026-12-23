@@ -17,3 +17,8 @@
   .board { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 48px 36px; padding: 80px 20px 120px; }
   .title { position: static; translate: none; flex: 1 0 100%; }
 }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .title p { font-size: 15px; line-height: 1.2; }
+}

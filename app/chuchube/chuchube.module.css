@@ -17,3 +17,9 @@
   .rules li + li { border: 0; }
   .rules h3 { min-height: 0; }
 }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .rules h3 { font-size: 12px; line-height: 1.2; }
+  .flow p { font-size: 15px; line-height: 1.2; }
+}

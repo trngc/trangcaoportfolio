@@ -12,7 +12,7 @@ export default function FeaturedWork() {
             href="/specai"
             title="SPEC AI"
             summary="A UX-led redesign improving clarity through restructured information architecture."
-            ratio="700 / 687"
+            height={[687, 366]}
             hover="linear-gradient(136deg, #ebe5fd 0%, #eff6ff 100%)"
           >
             <Pic name="home/spec-app" alt="Spec AI start screen asking what you would like to review" className={s.specApp} />
@@ -24,7 +24,7 @@ export default function FeaturedWork() {
             href="/arturart"
             title="Artur.art"
             summary="Improving the E-commerce experience to make art discovery and purchase easier."
-            ratio="700 / 370"
+            height={[370, 370]}
             hover="#2d5252"
           >
             <Pic name="home/artur-gallery" alt="" className={s.arturGallery} />
@@ -37,7 +37,7 @@ export default function FeaturedWork() {
             href="/espressoui"
             title="Espresso UI"
             summary="A mature design library Freelancers & Founders, designed to be read by AI Agents and translated smoothly into code."
-            ratio="700 / 505"
+            height={[505, 347]}
             hover="linear-gradient(159deg, #fba074 0%, #c3d5eb 47%, #fcdddb 97%)"
           >
             <Pic name="home/espresso-cover" alt="Espresso UI, a design library for freelancers and founders" className={s.espressoCover} />
@@ -53,7 +53,7 @@ export default function FeaturedWork() {
             href="/chuchube"
             title="Chuchube Workflow"
             summary="Building user experience for the very first AI Orchestrator for Software Engineering team."
-            ratio="700 / 533"
+            height={[514, 372]}
             cursor="soon"
           >
             <Pic name="home/chuchube" alt="Chuchube mascot, a bird in a top hat" className={s.chuchube} />

@@ -29,12 +29,13 @@ const SOLVED = ["🧭 Clear Starting Point", "🔗 One Connected Journey", "✨ 
 
 export default function ArturArtPage() {
   return (
-    <CasePage width={700} nav={NAV} progress rhythm={80}>
+    <CasePage width={700} nav={NAV} progress rhythm={125}>
       <CaseHero
         title="Artur.art"
         lead="Bridging artists and admirers"
         rest={["through design"]}
         tags={["UIUX", "SYSTEM DESIGN", "TOKEN DESIGN", "RESPONSIVE WEBSITE"]}
+        phone={{ title: 50, lead: 25 }}
       />
 
       <div className={s.opening}>

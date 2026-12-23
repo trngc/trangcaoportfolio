@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ArticlePage from "@/components/article/ArticlePage";
 import { Pic } from "@/components/ui/Media";
+import s from "./being-single.module.css";
 
 export const metadata: Metadata = {
   title: "Being single while all the group chats are In Love",
@@ -13,6 +14,7 @@ export default function BeingSingleArticle() {
       title="Being single while all the group chats are In Love"
       summary="Redefining happiness beyond the default relationship timeline."
       cover={<Pic name="writing/being-single" alt="Cover picture for the article" eager />}
+      frame={{ inset: 86, height: 600 }}
     >
       <p>There was a time when relationships felt like something that would just happen.<br />Like a natural milestone you arrive at, the way you arrive at adulthood or your first real job. You grow up, you meet someone, you build a life together. Simple. Linear. Expected.</p>
       <p>Then one day, you look around—and everyone in your friend group is in a healthy relationship.<br />They’re building routines together. Cooking dinners. Planning trips. Returning home to something stable and familiar.</p>
@@ -37,7 +39,7 @@ export default function BeingSingleArticle() {
         <p>What makes me feel most alive is <b>momentum</b>.<br />Recognition. Growth. The feeling of standing on a peak I wasn’t sure I could climb.<br />The deep, almost addictive satisfaction of expanding my capabilities and seeing my work matter in the world.</p>
       </div>
       <p>That feeling—no relationship has ever given it to me.<br />And maybe that’s okay.</p>
-      <Pic name="writing/peak" alt="Animated picture of someone reaching a peak" />
+      <Pic name="writing/peak" alt="Animated picture of someone reaching a peak" className={s.peak} />
       <p>For a long time, I thought being selective in relationships was a flaw.<br />That it meant I was difficult, avoidant, or emotionally unavailable.</p>
       <p>But I’m starting to see it differently now.</p>
       <p>Being selective doesn’t mean I want less connection.<br />It means I’m unwilling to trade alignment for reassurance.<br />It means I don’t want a relationship that fills silence—I want one that fits the life I’m intentionally building.</p>

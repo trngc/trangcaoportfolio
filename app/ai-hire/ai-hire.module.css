@@ -4,9 +4,9 @@
 .trio img { width: 100%; }
 .band span { color: #1f5c3f; }
 :root[data-theme="dark"] .band span { color: #63b58d; }
-.idea { margin-inline: auto; }
+.idea { width: 474px; }
 
-.screens { display: flex; gap: 20px; align-items: flex-start; margin-top: 100px; padding-bottom: 16px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.screens { display: flex; gap: 20px; align-items: flex-start; margin: 100px 0 200px; padding-bottom: 16px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .screens li { flex: none; width: min(544px, 86vw); padding: 10px; border: 1px solid var(--line); border-radius: 10px; scroll-snap-align: start; }
 .screens summary { list-style: none; cursor: pointer; }
 .screens summary::-webkit-details-marker { display: none; }
@@ -15,4 +15,4 @@
 .screens h3 { margin-top: 8px; }
 .screens p { margin: 10px 0 14px; color: var(--muted); }
 
-@media (max-width: 809px) { .band { margin-block: 48px; padding-inline: 12px; } .trio { grid-template-columns: 1fr; } .screens { margin-top: 60px; } }
+@media (max-width: 809px) { .band { margin-block: 48px; padding-inline: 12px; } .trio { gap: 4px; } .screens { margin: 60px 0 0; } .screens li { width: 544px; } .idea { width: 200px; margin-inline: auto; } }

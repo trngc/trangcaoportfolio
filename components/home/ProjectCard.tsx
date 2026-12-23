@@ -9,8 +9,8 @@ export type ProjectCardProps = {
   href: string;
   title: string;
   summary: string;
-  /** Width / height of the artwork at desktop size. */
-  ratio: string;
+  /** Height of the artwork panel in px: [desktop, phone], as on the Framer site. */
+  height: readonly [number, number];
   /** Background the panel fades to on hover. */
   hover?: string;
   /** "soon" swaps the round arrow cursor for a "Coming soon" chip. */
@@ -23,7 +23,7 @@ export type ProjectCardProps = {
  * (cqw), so it scales with the card; `.idle` and `.live` layers trade places on
  * hover. The follow cursor is moved straight through CSS variables, not state.
  */
-export default function ProjectCard({ href, title, summary, ratio, hover, cursor = "arrow", children }: ProjectCardProps) {
+export default function ProjectCard({ href, title, summary, height, hover, cursor = "arrow", children }: ProjectCardProps) {
   const art = useRef<HTMLDivElement>(null);
 
   const follow = (event: PointerEvent) => {
@@ -36,7 +36,7 @@ export default function ProjectCard({ href, title, summary, ratio, hover, cursor
 
   return (
     <Link href={href} className={s.card} onPointerMove={follow}>
-      <div ref={art} className={s.art} style={{ aspectRatio: ratio, "--hover": hover } as CSSProperties}>
+      <div ref={art} className={s.art} style={{ "--h": `${height[0]}px`, "--h-phone": `${height[1]}px`, "--hover": hover } as CSSProperties}>
         {children}
         <span className={cursor === "soon" ? s.soon : s.cursor} aria-hidden="true">
           {cursor === "soon" ? <><Bolt size={13} /> Coming soon</> : <ArrowUp size={28} />}

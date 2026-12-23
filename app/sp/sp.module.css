@@ -1,7 +1,12 @@
-.cover { width: 100%; margin: 100px 0 80px; }
+.cover { width: 100%; height: 635px; margin: 100px 0 80px; object-fit: cover; }
 .site { width: 100%; aspect-ratio: 340 / 163; object-fit: cover; border-radius: 5px; }
 .after { display: grid; gap: 55px; }
 .feature { display: grid; gap: 20px; margin-top: 60px; font-size: 18px; line-height: 1.2; }
 .grey { background: #f0f0f0; }
 .blue { background: #edf7ff; }
-@media (max-width: 809px) { .cover { margin: 48px 0; } .feature { font-size: 16px; } }
+@media (max-width: 809px) { .cover { height: auto; margin: 48px 0; } .feature { font-size: 16px; } }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .feature { font-size: 15px; line-height: 1.2; }
+}

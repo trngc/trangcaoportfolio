@@ -1,0 +1,3 @@
+/* Sized as on the Framer page. */
+.peak { width: 608px; max-width: 100%; }
+@media (max-width: 809px) { .peak { width: 245px; } }

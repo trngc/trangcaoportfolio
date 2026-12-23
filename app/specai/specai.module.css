@@ -36,3 +36,9 @@
   .next li { min-height: 0; }
   .insight img { height: 420px; object-fit: cover; }
 }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .system :is(dt, dd) { font-size: 12px; line-height: 1.2; }
+  .next :is(h3, p) { font-size: 15px; line-height: 1.2; }
+}

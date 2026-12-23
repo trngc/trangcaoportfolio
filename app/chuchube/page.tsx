@@ -21,13 +21,14 @@ const ONE_BY_ONE = ["Question 1", "↓", "User answers", "↓", "Graph updates",
 
 export default function ChuchubePage() {
   return (
-    <CasePage width={700} nav={NAV} progress rhythm={80}>
+    <CasePage width={700} nav={NAV} progress rhythm={80} phoneText="small">
       <CaseHero
         size="compact"
         title="Chuchube Workflow"
         lead="An AI orchestration layer"
         rest={["for engineering team", "(ongoing project)"]}
         tags={["PRODUCT DESIGN", "CONVERSATION DESIGN", "AI ORCHESTRATION", "DESIGN SYSTEM", "SHIPPED IN REACT"]}
+        phone={{ title: 50, lead: 25 }}
       />
 
       <div className={s.opening}>

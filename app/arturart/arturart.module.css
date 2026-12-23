@@ -20,3 +20,9 @@
 .kitBefore { background: #f2f2f2; }
 
 @media (max-width: 809px) { .scenarios { grid-template-columns: 1fr; } }
+
+/* Framer phone text sizes. */
+@media (max-width: 809px) {
+  .scenarios h4 { font-size: 16px; }
+  .scenarios p { font-size: 14px; line-height: 1.1; }
+}
