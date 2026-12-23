@@ -1,0 +1,9 @@
+.strip { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 15px; list-style: none; border-radius: 10px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.frame { position: relative; flex: none; height: 315px; overflow: hidden; border-radius: 10px; scroll-snap-align: start; }
+.frame img { height: 100%; width: auto; max-width: none; }
+.frame p {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; color: #fff;
+  background: rgb(0 0 0 / .55); opacity: 0; transition: opacity .3s;
+}
+.frame:hover p, .frame:focus p { opacity: 1; }
+@media (max-width: 809px) { .frame { height: 200px; } .frame p { padding: 16px; font-size: 14px; } }

@@ -1,0 +1,12 @@
+.item {
+  position: absolute; left: calc(50% + var(--x)); top: var(--y);
+  transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r));
+  cursor: grab; touch-action: none; user-select: none;
+}
+.item:hover { z-index: 5; }
+.item[data-dragging] { z-index: 10; cursor: grabbing; }
+.item img { max-width: none; }
+
+@media (max-width: 1199px) {
+  .item { position: relative; left: auto; top: auto; touch-action: pan-y; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) / 2)); }
+}

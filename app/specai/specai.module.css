@@ -1,0 +1,38 @@
+.opening { display: grid; gap: 32px; margin-top: 80px; }
+.opening h2 { margin-bottom: 6px; }
+
+.issues { display: grid; gap: 16px; list-style: none; line-height: 1.3; }
+.issues p { margin-top: 10px; }
+.context { position: relative; padding-top: 212px; margin-top: 60px; overflow: visible; }
+.plugins { position: absolute; inset: -60px 0 auto; height: 260px; }
+.plugins img { position: absolute; width: 43%; box-shadow: 0 4px 14px rgb(0 0 0 / .14); transition: transform .5s var(--ease); }
+.plugins img:nth-child(1) { left: 8%; top: 18px; transform: rotate(-11deg); }
+.plugins img:nth-child(2) { right: 7%; top: 18px; transform: rotate(10deg); }
+.context:hover .plugins img:nth-child(1) { transform: translate(-10px, -8px) rotate(-14deg); }
+.context:hover .plugins img:nth-child(2) { transform: translate(10px, -8px) rotate(13deg); }
+.slow { height: 364px; }
+.slow img { margin: 32px auto 0; width: 487px; }
+.answers { display: grid; grid-template-columns: 221fr 429fr; gap: 10px; align-items: center; margin-top: 30px; }
+
+.gap { display: grid; gap: 20px; }
+.gap > p + p { margin-top: -2px; }
+.system { display: grid; gap: 20px; margin-top: 10px; font-weight: 500; line-height: 1.2; color: var(--muted); }
+.system div { display: grid; grid-template-columns: 93px 1fr; }
+
+.problem { padding: 110px 0 60px; }
+.failed { padding: 70px 0; }
+.insight { position: relative; }
+.insight > div { position: absolute; inset: 0; display: grid; place-content: center; gap: 36px; padding: 20px; text-align: center; color: #fff; background: rgb(0 0 0 / .81); }
+
+.next { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; list-style: none; }
+.next li { min-height: 165px; padding: 34px 15px; border-radius: 10px; background: var(--bg-pure); text-align: center; font-size: 18px; line-height: 1.2; }
+.next h3 { font-weight: 700; }
+.next p { margin-top: 11px; }
+
+@media (max-width: 809px) {
+  .context { padding-top: 45%; }
+  .slow { height: auto; }
+  .next { grid-template-columns: 1fr; }
+  .next li { min-height: 0; }
+  .insight img { height: 420px; object-fit: cover; }
+}

@@ -1,0 +1,12 @@
+.section {
+  display: grid; grid-template-columns: 220px minmax(0, 841px); justify-content: center; align-items: center; gap: 55px;
+  padding: 246px var(--gutter);
+}
+.heading { text-align: right; font-weight: 400; }
+.quotes { position: relative; isolation: isolate; display: grid; gap: 60px; }
+.mark { position: absolute; left: -29px; top: -40px; z-index: -1; font: 400 120px/1 "Inika", serif; color: var(--subtle); }
+.quotes blockquote { font-size: 22px; line-height: 1.4; font-weight: 700; letter-spacing: -.04em; }
+.quotes figcaption { margin-top: 30px; font-size: 14px; line-height: 1.4; }
+
+@media (max-width: 1199px) { .section { grid-template-columns: 1fr; gap: 48px; padding-block: 120px; } .heading { text-align: left; } }
+@media (max-width: 809px) { .quotes blockquote { font-size: 18px; } .mark { left: -8px; } }

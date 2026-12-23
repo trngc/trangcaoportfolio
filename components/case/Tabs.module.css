@@ -1,0 +1,9 @@
+.list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 10px 20px; border: 1px solid var(--line); border-radius: 20px; }
+.tab { min-height: 59px; border-radius: 12px; font-size: 14px; line-height: 1.4; color: var(--strong); transition: background .25s, color .25s; }
+.tab span { display: block; margin-top: 4px; color: var(--muted); transition: color .25s; }
+.tab:hover { background: var(--panel); }
+.tab[aria-selected="true"] { background: var(--inverse); color: var(--on-inverse); }
+.tab[aria-selected="true"] span { color: inherit; }
+.panel { margin-top: 10px; overflow: hidden; border-radius: 20px; background: #fff; }
+.panel img { width: 100%; }
+@media (max-width: 809px) { .list { grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; } }

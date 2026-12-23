@@ -1,0 +1,55 @@
+.section { padding: 180px var(--gutter) 0; scroll-margin-top: -80px; }
+.heading { text-align: center; color: var(--strong); font-weight: 400; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; padding-top: 76px; }
+.column { display: grid; gap: 80px; align-content: start; }
+
+/* Every measurement is a share of the 700px card: 7px = 1cqw. */
+.section img { position: absolute; max-width: none; transition: all .7s var(--ease); }
+
+.specApp { left: 5.6cqw; top: 22.1cqw; width: 88.9cqw; }
+.specPreset { left: 112cqw; top: 5.3cqw; width: 27.9cqw; rotate: 8deg; }
+.specProgress { left: 112cqw; top: 55.9cqw; width: 38.4cqw; }
+
+.arturGallery { left: 17cqw; top: 60cqw; width: 78.1cqw; border-radius: 10px; }
+.arturCard { left: 34.6cqw; top: 8.9cqw; width: 30.9cqw; border-radius: 10px; }
+
+.espressoCover { left: 9.6cqw; top: 15.9cqw; width: 80.9cqw; border-radius: 6px; }
+.espressoSignup { left: 1.9cqw; top: 80cqw; width: 96.4cqw; border-radius: 10px; }
+.accordions { position: absolute; left: 115cqw; top: 8cqw; rotate: 6deg; transition: all .7s var(--ease); }
+.accordions img:nth-child(1) { left: 3.4cqw; top: 0; width: 48cqw; }
+.accordions img:nth-child(2) { left: 2.6cqw; top: 1.4cqw; width: 54.1cqw; }
+.accordions img:nth-child(3) { left: 1.7cqw; top: 2.8cqw; width: 60.4cqw; }
+.accordions img:nth-child(4) { left: .9cqw; top: 4.2cqw; width: 66.4cqw; }
+.accordions img:nth-child(5) { left: 0; top: 5.6cqw; width: 73.1cqw; }
+
+.chuchube { left: 21.6cqw; top: 2.7cqw; width: 56.9cqw; border-radius: 10px; }
+.soon { position: absolute; left: 0; right: 0; bottom: 8.4cqw; text-align: center; font: 400 16px/1.2 var(--font-caption); }
+:root[data-theme="dark"] .chuchube { mix-blend-mode: screen; filter: invert(1); }
+
+@media (hover: hover) {
+  .section a:hover .specApp { left: -11.1cqw; top: 20.6cqw; width: 95.4cqw; }
+  .section a:hover .specPreset { left: 65.9cqw; }
+  .section a:hover .specProgress { left: 57.9cqw; }
+  .section a:hover .arturGallery { top: 13cqw; }
+  .section a:hover .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
+  .section a:hover .espressoCover { left: -14.3cqw; top: 3.4cqw; width: 43.1cqw; }
+  .section a:hover .espressoSignup { top: 29.1cqw; }
+  .section a:hover .accordions { left: 52.3cqw; }
+  .section a:hover .chuchube { scale: 1.03; }
+}
+
+/* No hover on touch: show the composed state straight away, as on the phone layout. */
+@media (hover: none) {
+  .specApp { left: -11.1cqw; top: 20.6cqw; width: 95.4cqw; }
+  .specPreset { left: 65.9cqw; }
+  .specProgress { left: 57.9cqw; }
+  .arturGallery { top: 13cqw; }
+  .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
+}
+
+@media (max-width: 809px) {
+  .section { padding-top: 100px; }
+  .columns { grid-template-columns: 1fr; gap: 56px; padding-top: 40px; }
+  .column { gap: 56px; }
+  .soon { bottom: 4cqw; font-size: 14px; }
+}

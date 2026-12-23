@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/radio-canada-big";
+import "@fontsource-variable/inter";
 import "@/styles/tokens.css";
-import "@/styles/system.css";
-import "@/styles/additions.css";
-import "@/styles/site.css";
-import { TopBar } from "@/components/ds";
-import StickyHeader from "@/components/site/StickyHeader";
+import "@/styles/base.css";
+import Footer from "@/components/site/Footer";
+import Header from "@/components/site/Header";
 
 export const metadata: Metadata = {
   title: { default: "Trang Cao — Product Designer", template: "%s — Trang Cao" },
-  description: "Product Designer for startups, non-profit organizations and next-gen brands. Design Content Creator."
+  description: "Product Designer for AI startups, and next-gen brands / Design Content Creator."
 };
+
+/** Runs before first paint: saved choice first, then the system setting. */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
-        <StickyHeader>
-          <TopBar brand="TRANG CAO" place="MONTREAL" timeZone="America/Toronto" />
-        </StickyHeader>
-        <main className="site-main">{children}</main>
+        <Header />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );

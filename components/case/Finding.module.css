@@ -1,0 +1,13 @@
+.finding { position: relative; width: fit-content; margin-inline: auto; border: 1px solid var(--line); }
+.chip {
+  position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 3px 10px;
+  border-radius: 20px; background: rgb(38 38 38 / .66); color: #fafafa; font-size: 11px; line-height: 1.6; font-weight: 500;
+}
+.note {
+  position: absolute; left: 50%; top: 50%; width: min(425px, 90%); padding: 20px; border-radius: 10px;
+  background: #f2f2f2; color: #000; font-size: 15px; line-height: 1.2; box-shadow: 0 10px 30px rgb(0 0 0 / .15);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -44%); transition: opacity .25s, transform .35s var(--ease), visibility .25s;
+}
+.note[data-open] { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+.note > * + * { margin-top: 5px; }
+.note :is(ul, ol) { padding-left: 20px; }

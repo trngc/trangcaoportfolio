@@ -1,0 +1,34 @@
+/* Pinned: the rest of the page slides over it like a sheet. */
+.hero {
+  position: sticky; top: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 473px); align-items: center; gap: 68px;
+  min-height: 100svh; padding: 100px var(--gutter);
+  background: #0f0f0f; color: #fff;
+}
+.place { font-size: 14px; line-height: 1.4; color: #f2f2f2; }
+.name { margin-top: 30px; font: 400 80px/1 var(--font-name); }
+.rule { width: 180px; height: 2px; margin: 51px 0; border: 0; background: #f2f2f2; }
+.lead { font: 500 52px/1.2 var(--font-lead); max-width: 896px; }
+
+.portrait { position: relative; }
+.portrait img { width: 100%; aspect-ratio: 473 / 562; object-fit: cover; }
+.scroll {
+  position: absolute; left: -30px; bottom: -15px;
+  display: grid; gap: 10px; padding: 15px; background: #262626;
+  font-size: 13px; line-height: 1.4; font-weight: 700;
+}
+.scroll svg { transition: transform .4s var(--ease); }
+.scroll:hover svg { transform: translateY(5px); }
+
+@media (max-width: 1199px) {
+  .hero { gap: 48px; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); }
+  .name { font-size: 60px; }
+  .lead { font-size: 38px; }
+}
+@media (max-width: 809px) {
+  .hero { position: static; grid-template-columns: 1fr; gap: 54px; min-height: 0; padding-block: 100px 60px; }
+  .name { margin-top: 24px; font-size: 52px; }
+  .rule { margin: 34px 0; }
+  .lead { font-size: 30px; }
+  .scroll { left: 0; }
+}

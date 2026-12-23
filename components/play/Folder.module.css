@@ -1,0 +1,24 @@
+.folder { position: relative; display: block; width: 212px; height: 201px; color: #000; }
+.folder img { transition: transform .5s var(--ease); }
+
+.photo { position: absolute; border-radius: 15px; object-fit: cover; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+.photo:nth-child(1) { left: 12px; top: 6px; width: 108px; height: 180px; transform: rotate(-6deg); }
+.photo:nth-child(2) { right: 12px; top: 6px; width: 100px; height: 180px; transform: rotate(4deg); }
+.photo:nth-child(3) { left: 50px; top: 4px; width: 104px; height: 180px; transform: rotate(-3deg); }
+.cover { position: absolute; inset: 0; width: 212px; height: 201px; border-radius: 28px; object-fit: cover; }
+
+.front { position: absolute; left: 0; bottom: 0; width: 212px; height: 144px; filter: drop-shadow(0 2px 6px rgb(0 0 0 / .06)); }
+.front img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 27px; }
+.front span { position: absolute; left: 22px; right: 16px; }
+.label { top: 15px; font-size: 11px; line-height: 1.4; }
+.meta { top: 29px; font-size: 11px; line-height: 1.4; color: #999; }
+.title { bottom: 19px; font-size: 15px; line-height: 1.2; font-weight: 500; }
+
+@media (hover: hover) {
+  .folder:hover .photo:nth-child(1) { transform: translate(-22px, -74px) rotate(-11deg); }
+  .folder:hover .photo:nth-child(2) { transform: translate(22px, -80px) rotate(8deg); }
+  .folder:hover .photo:nth-child(3) { transform: translate(0, -92px) rotate(-2deg); }
+}
+.folder:focus-visible .photo:nth-child(1) { transform: translate(-22px, -74px) rotate(-11deg); }
+.folder:focus-visible .photo:nth-child(2) { transform: translate(22px, -80px) rotate(8deg); }
+.folder:focus-visible .photo:nth-child(3) { transform: translate(0, -92px) rotate(-2deg); }

@@ -1,0 +1,43 @@
+.section { padding: 250px var(--gutter) 190px; }
+.heading { font-weight: 400; color: var(--strong); }
+.window { overflow: hidden; margin-top: 10px; }
+
+.track { display: flex; width: max-content; list-style: none; animation: slide 57s linear infinite; }
+.track li { padding-right: 40px; }
+.window:hover .track, .window:focus-within .track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.card {
+  position: relative; display: block; width: 432px; height: 520px; overflow: hidden;
+  border-radius: 10px; text-align: center;
+}
+.client { padding-top: 60px; }
+.title { padding: 15px 40px 0; text-wrap: balance; }
+.image { position: absolute; transition: scale .6s var(--ease); }
+.card:hover .image { scale: 1.04; }
+.action {
+  position: absolute; left: 50%; bottom: 37px; translate: -50% 0;
+  padding: 15px 20px; border-radius: 20px; font-size: 18px; line-height: 1.4; font-weight: 500; white-space: nowrap;
+}
+
+.light { background: var(--panel); }
+.light .client { color: var(--faint); }
+.light .image { left: 0; bottom: -27px; width: 432px; height: 324px; object-fit: cover; }
+.light .action { background: var(--ink); color: var(--bg); }
+
+.dark { background: #262626; color: #fafafa; }
+.dark .title { padding-inline: 60px; }
+.dark .image { left: 59px; top: 225px; width: 314px; height: 235px; border-radius: 80px; object-fit: cover; }
+.dark .action { background: #fafafa; color: #08080a; }
+.pending { opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .window { overflow-x: auto; }
+  .track { animation: none; }
+}
+@media (max-width: 809px) {
+  .section { padding-block: 120px 90px; }
+  .window { margin-inline: calc(var(--gutter) * -1); }
+  .track li { padding-right: 20px; }
+  .card { zoom: .75; }
+}

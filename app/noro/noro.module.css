@@ -1,0 +1,8 @@
+.cover { width: 100%; margin: 100px 0 80px; }
+.source { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.pair { display: grid; grid-template-columns: 486fr 481fr; gap: 73px; align-items: center; }
+.panels { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.panels > div { display: grid; gap: 12px; align-content: center; justify-items: center; }
+.video { width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; }
+.credit { margin-top: -22px; text-align: right; }
+@media (max-width: 809px) { .cover { margin: 48px 0; } .pair { grid-template-columns: 1fr; gap: 24px; } }

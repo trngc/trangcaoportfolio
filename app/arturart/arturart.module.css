@@ -1,0 +1,22 @@
+.opening { display: grid; gap: 50px; margin-top: 50px; }
+.opening h2 { margin-bottom: 6px; }
+.stack { display: grid; gap: 10px; align-content: start; }
+
+.scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; list-style: none; }
+.scenarios li { padding: 10px 15px 15px; border: 1px solid var(--line); border-radius: 10px; }
+.number { width: fit-content; padding: 5px 7px; border-radius: 10px; background: var(--panel); font-size: 12px; line-height: 1.1; font-weight: 500; color: #8f8f8f; }
+.scenarios h4 { margin-top: 10px; padding-bottom: 11px; font-size: 18px; line-height: 1.4; font-weight: 500; }
+.scenarios details { padding: 16px 5px; border-top: 1px solid var(--line); }
+.scenarios summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; line-height: 1.4; list-style: none; }
+.scenarios summary::-webkit-details-marker { display: none; }
+.scenarios summary::after { content: ""; margin: 0 8px 0 auto; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; transition: rotate .2s; }
+.scenarios details[open] summary::after { rotate: 180deg; }
+.scenarios details p { margin-top: 5px; font-size: 12px; line-height: 1.4; font-weight: 700; color: var(--muted); }
+.good { color: #6d9c16; }
+.bad { color: #b3261e; }
+
+.kit { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 5px; background: #fff; }
+.kit img { min-width: 0; }
+.kitBefore { background: #f2f2f2; }
+
+@media (max-width: 809px) { .scenarios { grid-template-columns: 1fr; } }

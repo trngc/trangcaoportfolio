@@ -1,0 +1,32 @@
+.intro { display: grid; grid-template-columns: 293px minmax(0, 1fr); align-items: center; gap: 46px; padding: 158px 100px 138px; }
+.portrait { width: 293px; height: 370px; object-fit: cover; border-radius: 10px; }
+.hello { margin-bottom: 5px; font-weight: 500; color: var(--strong); }
+.story { margin: 40px 0 38px; font-size: 32px; line-height: 1.8; font-weight: 500; letter-spacing: -.03em; color: var(--strong); }
+.story img {
+  display: inline-block; vertical-align: middle; width: 40px; height: 40px; margin: -8px 2px 0;
+  border: 1.5px solid var(--strong); border-radius: 10px; object-fit: cover;
+  transition: scale .4s var(--ease);
+}
+.story img:hover { scale: 2.6; position: relative; z-index: 2; }
+.link { color: var(--gold); }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.experience { padding: 80px 100px; }
+.chip {
+  display: inline-block; margin-bottom: 20px; padding: 4px 10px; border: 1px solid var(--ink); border-radius: 20px;
+  font: 400 16px/1.2 "Podkova", serif;
+}
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+.group { color: var(--muted); }
+.entries { display: grid; gap: 14px; margin-top: 25px; }
+.entries dd { margin-top: 10px; }
+
+@media (max-width: 1199px) {
+  .intro, .experience { padding-inline: 40px; }
+}
+@media (max-width: 809px) {
+  .intro { grid-template-columns: 1fr; padding: 60px 20px; }
+  .story { font-size: 24px; }
+  .experience { padding: 40px 20px 80px; }
+  .columns { grid-template-columns: 1fr; gap: 48px; }
+}

@@ -1,0 +1,19 @@
+.opening { display: grid; gap: 40px; margin-top: 50px; }
+.opening h2 { margin-bottom: 6px; }
+.aside { max-width: 392px; margin-top: -30px !important; }
+.insight { display: grid; gap: 30px; padding: 50px 0 0; }
+.insight p { font-size: 18px; }
+
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; }
+.rules li { display: grid; gap: 12px; align-content: start; padding: 0 10px; }
+.rules li + li { border-left: 1px solid var(--line); }
+.rules h3 { min-height: 38px; font-size: 16px; line-height: 1.2; font-weight: 500; }
+
+.flow { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 38px 20px; background: var(--bg-pure); text-align: center; font-size: 18px; line-height: 1.2; }
+
+@media (max-width: 809px) {
+  .rules { grid-template-columns: 1fr; gap: 40px; }
+  .rules li { padding: 0; }
+  .rules li + li { border: 0; }
+  .rules h3 { min-height: 0; }
+}

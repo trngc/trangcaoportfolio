@@ -1,0 +1,23 @@
+.hero h1 { font-size: 52px; letter-spacing: -.03em; margin-bottom: 10px; }
+.opening { display: grid; gap: 68px; margin-top: 80px; }
+.why { display: grid; grid-template-columns: 550fr 178fr; gap: 32px; align-items: center; }
+.why h2 { margin-bottom: 10px; }
+.team { width: 178px; height: 224px; object-fit: cover; border-radius: 10px; box-shadow: 0 6px 18px rgb(0 0 0 / .18); rotate: 8deg; }
+
+.points { display: grid; gap: 40px; margin-top: 20px; list-style: none; counter-reset: point; color: var(--muted); }
+.point { display: grid; grid-template-columns: 284fr 456fr; gap: 20px; align-items: center; counter-increment: point; }
+.point p { position: relative; padding-left: 22px; }
+.point p::before { content: counter(point) "."; position: absolute; left: 0; }
+
+.principles { display: grid; gap: 12px; }
+.states { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+.states p + p { margin-top: 12px; }
+.insight { margin-inline: -40px; }
+.insight p { max-width: 380px; margin-inline: auto; }
+
+@media (max-width: 809px) {
+  .hero h1 { font-size: 40px; }
+  .why, .point { grid-template-columns: minmax(0, 1fr); }
+  .team { margin: 16px auto; }
+  .insight { margin-inline: 0; }
+}

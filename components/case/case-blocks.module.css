@@ -1,0 +1,14 @@
+/* Small one-off layouts shared by the case studies. */
+.rounded { border-radius: 20px; }
+.rounded10 { border-radius: 10px; }
+.rounded5 { border-radius: 5px; }
+.lifted { border-radius: 20px; box-shadow: 0 2px 12px rgb(0 0 0 / .08); }
+.fill { width: 100%; }
+.mid { margin-inline: auto; }
+
+.panel { padding: 20px; border-radius: 20px; background: var(--panel); overflow: hidden; }
+.insight { padding: 40px; border-radius: 20px; background: var(--panel); text-align: center; }
+.insight > * + * { margin-top: 12px; }
+.statement { display: grid; justify-items: center; gap: 20px; text-align: center; }
+.rule { height: 1px; border: 0; background: var(--line); }
+.solve { display: grid; gap: 20px; padding: 20px; border-radius: 10px; background: #262626; color: #fafafa; font-size: 18px; line-height: 1.2; }

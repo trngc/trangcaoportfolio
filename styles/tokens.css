@@ -1,75 +1,59 @@
-/* Fold — design tokens
-   Extracted from the hero. Every value below appears there; nothing is invented.
-   Import this once at the root of the app, before system.css. */
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-500-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("/fonts/satoshi-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Raveo"; src: url("/fonts/raveo-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  /* ---- colour ---------------------------------------------------------
-     Two neutrals and two accents. The accents mark interactive or shifting
-     content only — never decoration. If a new colour is needed, question
-     the need before adding one. */
-  --paper:  #ffffff;
-  --ink:    #000000;
-  --muted:  #8a8a8a;   /* secondary mono text, list indices, captions */
-  --hair:   #000000;   /* every rule, border and wire is pure ink, 1px */
+  color-scheme: light;
 
-  --neon:   #ccff00;   /* primary accent — black text on it */
-  --violet: #a855f7;   /* secondary accent — white text on it */
-  --on-neon:   var(--ink);
-  --on-violet: #ffffff;
+  --bg: #fafafa;
+  --bg-pure: #ffffff;
+  --panel: #f4f4f5;
+  --soft: #f0f0f2;
+  --subtle: #f2f2f2;
+  --ink: #08080a;
+  --strong: #262626;
+  --muted: #696969;
+  --faint: #999999;
+  --line: #ebebeb;
+  --gold: #bf9619;
+  --yellow: #fce146;
 
-  /* ---- type -----------------------------------------------------------
-     Two families doing clearly separate jobs: a tight grotesk for display,
-     a monospace for everything small. The mono is not decorative — it is
-     what makes labels, readouts and annotations read as instrument text. */
-  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
+  /* Buttons and chips: always the opposite of the page. */
+  --inverse: #262626;
+  --on-inverse: #fafafa;
 
-  --size-display: clamp(38px, 5vw, 84px);
-  --size-body:    13px;
-  --size-label:   12px;
-  --size-micro:   11px;
+  --font: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-name: "Raveo", var(--font);
+  --font-lead: "Radio Canada Big Variable", var(--font);
+  --font-caption: "Inter Variable", var(--font);
 
-  --leading-display: .94;
-  --leading-body:   1.65;
-
-  --track-display: -0.035em;
-  --track-body:     0.04em;
-  --track-label:    0.10em;
-
-  --weight-display: 700;
-  --weight-body:    400;
-
-  /* ---- space ----------------------------------------------------------
-     Coarse scale. The layout is sparse, so most gaps are large and the
-     small end is only for padding inside boxes. */
-  --space-1:  4px;
-  --space-2:  8px;
-  --space-3: 12px;
-  --space-4: 20px;
-  --space-5: 24px;
-  --space-6: 40px;
-  --space-7: 64px;
-
-  /* ---- line & shape ---------------------------------------------------
-     No radius anywhere. Hard corners are the whole point of the drawing
-     language — a rounded corner reads as a different system. */
-  --radius: 0;
-  --border: 1px solid var(--hair);
-  --stroke: 1px;
-
-  /* ---- motion ---------------------------------------------------------
-     Motion answers an action. Nothing animates on its own. */
+  --header-h: 62px;
+  --gutter: 40px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --fast: 160ms;
-  --base: 220ms;
-
-  /* ---- layout ---------------------------------------------------------- */
-  --measure: 58ch;     /* maximum line length for mono body copy */
-  --btn-min: 108px;    /* floor width for a button label — fits an 8-character word */
-  --page-max: 1560px;
-  --page-gutter: var(--space-5);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root { --fast: 0ms; --base: 0ms; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #09090b;
+  --bg-pure: #000000;
+  --panel: #1e1e21;
+  --soft: #27272a;
+  --subtle: #212121;
+  --ink: #fafafa;
+  --strong: #fcfcfc;
+  --muted: #f5f5f5;
+  --faint: #c7c7c7;
+  --line: #545454;
+  --yellow: #f5d000;
+
+  --inverse: #fcfcfc;
+  --on-inverse: #09090b;
+}
+
+@media (max-width: 809px) {
+  :root { --gutter: 20px; }
 }
