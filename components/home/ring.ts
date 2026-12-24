@@ -45,9 +45,9 @@ void main() {
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07;
   float mask = 1. - smoothstep(-fwidth(d), 0., d);
   vec3 image = texture(uImage, vUv).rgb;
-  float light = uBack > .5 ? .34 : mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06;
-  // Far cards all but vanish where they cross the name, so it stays readable.
-  float far = mix(.8, .07, smoothstep(uText.x, uText.y, gl_FragCoord.y));
+  float light = uBack > .5 ? .52 : mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06;
+  // Far cards thin out where they cross the name, so it stays readable.
+  float far = mix(.92, .26, smoothstep(uText.x, uText.y, gl_FragCoord.y));
   float alpha = mask * uFade * (uBack > .5 ? far : 1.);
   color = vec4(image * light * alpha, alpha);
 }`;
@@ -165,7 +165,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
     const bottom = headline ? headline.getBoundingClientRect().bottom - box.top : 0;
     // Down to the tail of the g, which hangs about a quarter of the type size below the box.
     const type = headline ? parseFloat(getComputedStyle(headline).fontSize) : 0;
-    gl.uniform2f(u.text, (height - bottom - type * 0.36) * dpr, (height - bottom - type * 0.12) * dpr);
+    gl.uniform2f(u.text, (height - bottom - type * 0.3) * dpr, (height - bottom - type * 0.02) * dpr);
     const portrait = width < 810;
     // Ring diameter on screen, in px. On phones it runs past both edges.
     const diameter = portrait ? width * 1.12 : Math.min(width * 0.64, height * 0.98);

@@ -29,7 +29,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header className={hidden ? `${s.header} ${s.hidden}` : s.header}>
+    <header className={hidden ? `${s.header} ${s.hidden}` : s.header} data-shown={!hidden}>
       <Link href="/" className={s.logo} aria-label="Trang Cao, home">
         <Pic name="site/logo" alt="" eager />
       </Link>

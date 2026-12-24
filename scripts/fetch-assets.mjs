@@ -29,7 +29,8 @@ const all = process.argv.includes("--all");
 const media = JSON.parse(await readFile("content/media.json", "utf8"));
 
 const jobs = [
-  ...Object.values(media).map(m => ({ to: join("public", m.file), from: ORIGIN + m.source })),
+  // Pictures made for this site have no source: they are committed.
+  ...Object.values(media).filter(m => m.source).map(m => ({ to: join("public", m.file), from: ORIGIN + m.source })),
   ...Object.entries(FONTS).map(([name, source]) => ({ to: `public/fonts/${name}.woff2`, from: ORIGIN + source }))
 ];
 

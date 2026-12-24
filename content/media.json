@@ -1300,5 +1300,9 @@
     "width": 645,
     "height": 275,
     "source": "images/0pZuDjoPVkBMzSvbHt1eAY4CaSA.gif"
-  }
+  },
+  "health-check/card-table": {"file": "/media/health-check/card-table.webp", "width": 1552, "height": 956},
+  "health-check/card-review": {"file": "/media/health-check/card-review.webp", "width": 1064, "height": 656},
+  "zeroleet/card-sphere": {"file": "/media/zeroleet/card-sphere.webp", "width": 700, "height": 700},
+  "zeroleet/card-heard": {"file": "/media/zeroleet/card-heard.webp", "width": 646, "height": 558}
 }

@@ -9,30 +9,16 @@ export default function FeaturedWork() {
       <div className={s.columns}>
         <div className={s.column}>
           <ProjectCard
-            href="/specai"
-            title="SPEC AI"
-            summary="A UX-led redesign improving clarity through restructured information architecture."
-            height={[687, 366]}
-            hover="linear-gradient(136deg, #ebe5fd 0%, #eff6ff 100%)"
+            href="/health-check"
+            title="Financial Health Check"
+            summary="AI checks the books. The accountant makes the call."
+            height={[505, 280]}
+            hover="linear-gradient(140deg, #eef9da 0%, #dfeaff 100%)"
           >
-            <Pic name="home/spec-app" alt="Spec AI start screen asking what you would like to review" className={s.specApp} />
-            <Pic name="home/spec-preset" alt="" className={s.specPreset} />
-            <Pic name="home/spec-progress" alt="" className={s.specProgress} />
+            <Pic name="health-check/card-table" alt="Balance sheet with an AI check result on every line" className={s.checkTable} />
+            <Pic name="health-check/card-review" alt="" className={s.checkReview} />
           </ProjectCard>
 
-          <ProjectCard
-            href="/arturart"
-            title="Artur.art"
-            summary="Improving the E-commerce experience to make art discovery and purchase easier."
-            height={[370, 370]}
-            hover="#2d5252"
-          >
-            <Pic name="home/artur-gallery" alt="" className={s.arturGallery} />
-            <Pic name="home/artur-card" alt="Art card with a painting of an eye and an add to cart button" className={s.arturCard} />
-          </ProjectCard>
-        </div>
-
-        <div className={s.column}>
           <ProjectCard
             href="/espressoui"
             title="Espresso UI"
@@ -48,16 +34,30 @@ export default function FeaturedWork() {
               ))}
             </span>
           </ProjectCard>
+        </div>
+
+        <div className={s.column}>
+          <ProjectCard
+            href="/zeroleet"
+            title="Zeroleet"
+            summary="A voice AI onboarding that knows when to talk and when to just show you."
+            height={[640, 380]}
+            hover="#0a0a0a"
+            backdrop="#0a0a0a"
+          >
+            <Pic name="zeroleet/card-sphere" alt="A glowing sphere of dots, the face of the voice AI" className={s.sphere} />
+            <Pic name="zeroleet/card-heard" alt="" className={s.sphereHeard} />
+          </ProjectCard>
 
           <ProjectCard
-            href="/chuchube"
-            title="Chuchube Workflow"
-            summary="Building user experience for the very first AI Orchestrator for Software Engineering team."
-            height={[514, 372]}
-            cursor="soon"
+            href="/arturart"
+            title="Artur.art"
+            summary="Improving the E-commerce experience to make art discovery and purchase easier."
+            height={[370, 370]}
+            hover="#2d5252"
           >
-            <Pic name="home/chuchube" alt="Chuchube mascot, a bird in a top hat" className={s.chuchube} />
-            <span className={s.soon}>Coming Soon!</span>
+            <Pic name="home/artur-gallery" alt="" className={s.arturGallery} />
+            <Pic name="home/artur-card" alt="Art card with a painting of an eye and an add to cart button" className={s.arturCard} />
           </ProjectCard>
         </div>
       </div>
