@@ -1,7 +1,7 @@
 /**
  * Zeroleet's sphere: a grid of dots on a folded, noisy shell with loose dust at
  * the rim. Quiet while idle. While it speaks, one to three bumps wander over the
- * face. Ported from the product prototype (dark look only).
+ * face. Ported from the product prototype, in both of its themes.
  */
 const NOISE = `vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}
 vec4 perm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
@@ -16,7 +16,7 @@ vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=nm.x;p1*=nm.y
 vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
 
 const VERTEX = `precision highp float;attribute vec3 d;attribute float sd;
-uniform float uT,uA,uPx,uRY,uRX,uAsp,uS;uniform vec3 uMs,uP0,uP1,uP2;varying vec4 vc;
+uniform float uT,uA,uPx,uRY,uRX,uAsp,uS,uL;uniform vec3 uMs,uP0,uP1,uP2;varying vec4 vc;
 ${NOISE}
 vec3 ramp(float x){x=clamp(x,0.,1.)*5.;
  vec3 c0=vec3(.37,.78,1.),c1=vec3(.31,.49,1.),c2=vec3(.545,.361,1.),c3=vec3(.88,.36,1.),c4=vec3(1.,.47,.5),c5=vec3(.96,.75,.33);
@@ -48,12 +48,16 @@ void main(){
  if(fl>.5){a=(.06+.3*edge)*back;sz*=.85;}
  if(fract(sd*731.3)>.9985){col=vec3(1.);a=.8;sz*=1.6;}
  vec2 cp=vec2(sp.x*uS/uAsp,sp.y*uS);
+ /* Light theme: frosted white body, colour gathers at the rim. */
+ if(uL>.5){float rr=smoothstep(.15,.85,fres);
+  col=col/max(1.,max(col.r,max(col.g,col.b)));if(col.r>.9&&col.g>.9&&col.b>.9)col=ramp((1.-d.y)/2.);
+  float rc=smoothstep(.0,.55,fres);col=mix(vec3(1.),col,.62+.38*rc)*mix(.96,.86,rc);a=min(1.,a*(1.5+.6*(1.-rr)));}
  gl_Position=vec4(cp,0.,1.);gl_PointSize=sz*uPx;vc=vec4(col,a*uA);}`;
 
 const FRAGMENT = `precision mediump float;varying vec4 vc;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.15,d);gl_FragColor=vec4(vc.rgb*vc.a*a,vc.a*a);}`;
 
 const LATITUDES = 96;
-const UNIFORMS = ["uT", "uA", "uPx", "uRY", "uRX", "uMs", "uAsp", "uS", "uP0", "uP1", "uP2"] as const;
+const UNIFORMS = ["uT", "uA", "uPx", "uRY", "uRX", "uMs", "uAsp", "uS", "uL", "uP0", "uP1", "uP2"] as const;
 
 export type Orb = { speak(on: boolean): void; destroy(): void };
 
@@ -107,7 +111,6 @@ export function createOrb(canvas: HTMLCanvasElement): Orb | null {
   }
   const at = Object.fromEntries(UNIFORMS.map(name => [name, gl.getUniformLocation(program, name)])) as Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniform1f(at.uA, 1);
   gl.uniform1f(at.uS, 1);
   gl.uniform3f(at.uMs, 0, 0, 0);
@@ -140,6 +143,9 @@ export function createOrb(canvas: HTMLCanvasElement): Orb | null {
       bump.x = Math.cos(angle) * radius;
       bump.y = Math.sin(angle) * radius;
     });
+    const light = document.documentElement.dataset.theme !== "dark";
+    gl.blendFunc(gl.ONE, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+    gl.uniform1f(at.uL, light ? 1 : 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(at.uT, t);
     gl.uniform1f(at.uPx, 1.9 * dpr * Math.max(.45, Math.min(1.1, canvas.clientWidth / 460)));
@@ -161,6 +167,8 @@ export function createOrb(canvas: HTMLCanvasElement): Orb | null {
   observer.observe(canvas);
   const resize = new ResizeObserver(queue);
   resize.observe(canvas);
+  const theme = new MutationObserver(queue);
+  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
   return {
     speak(on) { speaking = on; },
@@ -168,6 +176,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb | null {
       cancelAnimationFrame(frame);
       observer.disconnect();
       resize.disconnect();
+      theme.disconnect();
       gl.deleteProgram(program);
     }
   };

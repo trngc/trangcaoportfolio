@@ -9,23 +9,34 @@ export type DemoProps = {
   /** What the demo shows, for people who cannot see it. */
   label: string;
   caption?: ReactNode;
-  tone?: "light" | "dark" | "photo" | "aurora";
+  /** Name in the menu bar and on the window. */
+  app: string;
+  title?: string;
+  /** Extra content on the desktop, under the window. */
+  below?: ReactNode;
   /** Where the pretend pointer is: the data-spot of an element inside, or null to hide it. */
   pointer?: string | null;
   press?: boolean;
-  className?: string;
   children: ReactNode;
 };
 
-/** Frame around an animated interface: stage, pretend pointer, caption and a pause button. */
-export default function Demo({ timeline, label, caption, tone = "light", pointer, press, className, children }: DemoProps) {
+/**
+ * An animated interface, shown whole: a Mac desktop with the app in its window.
+ * Desktop and app follow the light or dark theme of the page.
+ */
+export default function Demo({ timeline, label, caption, app, title = app, below, pointer, press, children }: DemoProps) {
   const { ref, playing, toggle } = timeline;
   return (
     <figure className={s.demo}>
-      <div className={s.stage} data-tone={tone} ref={ref}>
+      <div className={s.desktop} ref={ref}>
         <p className="sr-only">{label}</p>
-        <div className={className ? `${s.scene} ${className}` : s.scene} aria-hidden="true">
-          {children}
+        <div className={s.scene} aria-hidden="true">
+          <div className={s.menubar}><b>{app}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><time>Thu 9:41</time></div>
+          <div className={s.window}>
+            <div className={s.titlebar}><i /><i /><i /><span>{title}</span></div>
+            <div className={s.screen}>{children}</div>
+          </div>
+          {below}
           {pointer !== undefined && <Pointer spot={pointer} press={press} />}
         </div>
       </div>

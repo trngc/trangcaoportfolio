@@ -2,10 +2,12 @@
 
 import type { ReactNode } from "react";
 import Demo, { Typed } from "./Demo";
-import { useTimeline } from "./timeline";
+import { useTimeline, type Timeline } from "./timeline";
 import s from "./HealthCheck.module.css";
 
-/* Every company, name and figure below is invented for the portfolio. */
+/* Every company, name and figure below is invented for the portfolio. Never replace them with client data. */
+
+const APP = "Fidorn";
 
 type Mark = "a" | "q" | "r" | "i" | "j";
 const MARKS: Record<Mark, string> = { a: "Agreed", q: "Query drafted", r: "Needs review", i: "Issue", j: "Adjusted" };
@@ -14,18 +16,77 @@ function Tick({ mark }: { mark: Mark }) {
   return <span className={s.mark} data-mark={mark}>{mark}</span>;
 }
 
-function Window({ title = "Meridian Traders", sub = "Year end · 28 February 2026", children, className }: { title?: string; sub?: string; children: ReactNode; className?: string }) {
+/* ---- the whole app -------------------------------------------------------- */
+
+type Stage = "collect" | "verify" | "finalize";
+const STAGES: readonly { id: Stage | "review" | "report"; name: string; count: string }[] = [
+  { id: "collect", name: "Collect & prepare data", count: "0/4" },
+  { id: "verify", name: "Verify & resolve", count: "0/7" },
+  { id: "finalize", name: "Finalize statements", count: "0/6" },
+  { id: "review", name: "Review & sign off", count: "0/2" },
+  { id: "report", name: "Report to the client", count: "0/1" }
+];
+/** Sam's steps in the menu. The last two need a person. */
+const STEPS = [
+  "Check fixed assets", "Agree the stock count", "Flag old customer balances", "Verify bank balances",
+  "Review supplier balances", "Agree the VAT return", "Investigate rounding"
+] as const;
+
+type ShellProps = {
+  stage?: Stage;
+  /** Steps done in "Verify & resolve". */
+  done?: number;
+  running?: boolean;
+  /** Steps that wait for a person. */
+  yours?: readonly number[];
+  /** Folds the step menu away, as the app does when a document opens. */
+  folded?: boolean;
+  reviewer?: boolean;
+  view?: "AFS" | "Xero";
+  children: ReactNode;
+};
+
+function Shell({ stage = "verify", done = STEPS.length, running, yours = [], folded, reviewer, view = "Xero", children }: ShellProps) {
+  const order = STAGES.findIndex(item => item.id === stage);
   return (
-    <div className={className ? `${s.window} ${className}` : s.window}>
-      <div className={s.top}><b>{title}</b><span>{sub}</span></div>
-      {children}
+    <div className={s.app} data-folded={folded ? "" : undefined}>
+      <div className={s.rail}><i>◧</i><i>◆</i><i data-on="">▦</i><b>{reviewer ? "J" : "M"}</b></div>
+      <div className={s.menu}><div>
+        <div className={s.run}><span className={s.button} data-ready="">{running ? "❚❚ Pause" : "▶ Launch Sam"}</span><span>↻</span></div>
+        <div className={s.people}>
+          <p><span>Preparer</span><b>Mai Tran</b></p>
+          <p><span>Reviewer</span><b>Jonas Reed</b></p>
+          <p className={s.role} data-reviewer={reviewer ? "" : undefined}><span>Preparer</span><span data-spot="reviewer">Reviewer</span></p>
+        </div>
+        {STAGES.map((item, index) => (
+          <div key={item.id} className={s.stage} data-on={item.id === stage ? "" : undefined}>
+            <p><b>{item.name}</b><span>{index < order ? "✓" : item.id === "verify" && stage === "verify" ? `${Math.max(0, done - yours.length)}/${STEPS.length}` : item.count}</span></p>
+            {item.id === "verify" && stage === "verify" && STEPS.map((step, at) => (
+              <p key={step} className={s.step} data-state={yours.includes(at) ? "yours" : at < done ? "done" : at === done && running ? "now" : undefined}>
+                <i />{step}{yours.includes(at) && <em>Review</em>}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div></div>
+      <div className={s.main}>
+        <div className={s.head}>
+          <h4>Meridian Traders</h4><span className={s.chip}>{reviewer ? "Reviewing" : "Editing"}</span>
+          <span className={s.chip}>Year end <b>28 February 2026</b></span>
+          <span className={s.toggle} data-afs={view === "AFS" ? "" : undefined}><span data-spot="xero">Xero</span><span data-spot="afs">AFS</span></span>
+        </div>
+        {children}
+        <div className={s.chat}>Ask Sam anything…<i>↑</i></div>
+      </div>
     </div>
   );
 }
 
-/* ---- opening: Sam works down the balance sheet -------------------------- */
+const TABS = ["Balance Sheet", "Profit or Loss", "AR", "AP", "FAR"];
+const Tabs = () => <div className={s.tabs}>{TABS.map((tab, index) => <span key={tab} data-on={index === 0 ? "" : undefined}>{tab}</span>)}</div>;
 
-const LINES: readonly { name: string; now: string; before: string; mark: Mark; note: string }[] = [
+type LineItem = { name: string; now: string; before: string; mark: Mark; note: string };
+const LINES: readonly LineItem[] = [
   { name: "Property and equipment", now: "412,300.00", before: "458,100.00", mark: "a", note: "Agrees to the asset register" },
   { name: "Inventory", now: "286,450.00", before: "251,080.00", mark: "a", note: "Agrees to the stock count" },
   { name: "Trade receivables", now: "198,720.00", before: "164,300.00", mark: "r", note: "One balance is over 90 days old" },
@@ -34,229 +95,270 @@ const LINES: readonly { name: string; now: string; before: string; mark: Mark; n
   { name: "VAT control", now: "31,440.00", before: "28,915.00", mark: "a", note: "Agrees to the VAT return" },
   { name: "Rounding", now: "−2.97", before: "0.00", mark: "i", note: "Should be nil at year end" }
 ];
-const OPENING = [900, ...LINES.map(() => 950), 4200];
 
-export function ReviewRun() {
-  const timeline = useTimeline(OPENING);
-  const { step } = timeline;
-  const count = (mark: Mark) => LINES.filter((line, index) => index < step - 1 && line.mark === mark).length;
+type SheetProps = {
+  /** Lines checked so far; the next one is being checked. */
+  checked?: number;
+  running?: boolean;
+  /** Changes to a line, by name. */
+  edit?: Readonly<Record<string, Partial<LineItem> & { editing?: boolean }>>;
+  /** Line with something open under it. */
+  open?: string;
+  /** Line that `under` belongs to, and whether it is unfolded. */
+  slot?: string;
+  unfolded?: boolean;
+  under?: ReactNode;
+  /** Lines the reader should look at; the others step back. */
+  focus?: readonly string[];
+};
+
+function Sheet({ checked = LINES.length, running, edit = {}, open, slot, unfolded, under, focus }: SheetProps) {
   return (
-    <Demo timeline={timeline} tone="photo" className={s.opening}
-      label="Sam checks a balance sheet line by line and marks each line as agreed, needs review, query drafted or issue."
-      caption="Sam checks every line and says what it found. Company and figures are made up.">
-      <Window>
-        <div className={s.table} role="presentation">
-          <div className={`${s.row} ${s.th}`}><span>Account</span><span>2026</span><span className={s.wide}>2025</span><span>Check</span><span>Comment</span></div>
-          {LINES.map((line, index) => {
-            const done = index < step - 1;
-            const live = index === step - 1;
-            return (
-              <div key={line.name} className={s.row} data-live={live ? "" : undefined}>
+    <>
+      <Tabs />
+      <div className={s.sheet}>
+        <div className={`${s.row} ${s.th}`}><span>Account</span><span>2026</span><span>2025</span><span>Check</span><span>Comment</span></div>
+        {LINES.map((base, index) => {
+          const { editing, ...change } = edit[base.name] ?? {};
+          const line = { ...base, ...change };
+          const done = index < checked;
+          const live = Boolean(running) && index === checked;
+          return (
+            <div key={base.name} className={s.line} data-dim={focus && !focus.includes(base.name) ? "" : undefined}>
+              <div className={s.row} data-live={live || open === base.name ? "" : undefined} data-spot={base.name}>
                 <span>{line.name}</span>
-                <span><i className={s.sum} data-mark={done ? line.mark : undefined}>{line.now}</i></span>
-                <span className={s.wide}>{line.before}</span>
+                <span><i className={s.sum} data-spot={`${base.name} sum`} data-mark={done ? line.mark : undefined} data-edit={editing ? "" : undefined}>{line.now}</i></span>
+                <span>{line.before}</span>
                 <span className={s.pop} data-in={done ? "" : undefined}><Tick mark={line.mark} /></span>
                 <span className={s.note}>
                   <em className={s.live} data-in={live ? "" : undefined}>Checking against the evidence…</em>
                   <em data-in={done ? "" : undefined}>{line.note}</em>
                 </span>
               </div>
+              {base.name === slot && <div className={s.fold} data-in={unfolded ? "" : undefined}><div>{under}</div></div>}
+            </div>
+          );
+        })}
+      </div>
+      <div className={s.legend}>{(["a", "q", "r", "i", "j"] as const).map(mark => <span key={mark}><Tick mark={mark} />{MARKS[mark]}</span>)}</div>
+    </>
+  );
+}
+
+type FrameProps = { timeline: Timeline; label: string; caption: string; pointer?: string | null; press?: boolean; children: ReactNode };
+const Frame = ({ children, ...rest }: FrameProps) => <Demo app={APP} title="Financial Health Check" {...rest}>{children}</Demo>;
+
+/* ---- opening: Sam works down the balance sheet -------------------------------- */
+
+const OPENING = [900, ...LINES.map(() => 950), 4200];
+
+export function ReviewRun() {
+  const timeline = useTimeline(OPENING);
+  const checked = Math.max(0, timeline.step - 1);
+  const running = timeline.step > 0 && timeline.step <= LINES.length;
+  return (
+    <Frame timeline={timeline}
+      label="The Financial Health Check app. Sam works down the balance sheet line by line, ticks its steps in the menu and marks each line as agreed, needs review, query drafted or issue."
+      caption="Sam checks every line and says what it found. Company and figures are made up.">
+      <Shell done={timeline.step > LINES.length ? LINES.length : checked} running={running} yours={timeline.step > LINES.length ? [2, 6] : []}>
+        <Sheet checked={timeline.step > LINES.length ? LINES.length : checked} running={running} />
+      </Shell>
+    </Frame>
+  );
+}
+
+/* ---- context: the evidence comes from everywhere -------------------------------- */
+
+const FILES = [
+  ["XLSX", "Balance_Sheet_Feb2026.xlsx", "Xero"], ["PDF", "Statement_Feb.pdf", "Bank"], ["XLSX", "Stock_Count.xlsx", "Client email"],
+  ["XLSX", "Asset_Register.xlsx", "Shared drive"], ["PDF", "VAT_Return_Feb.pdf", "Tax portal"], ["PDF", "Payslips_Feb.pdf", "Payroll"],
+  ["XLSX", "Aged_Receivables.xlsx", "Xero"], ["PDF", "Loan_Agreement.pdf", "Shared drive"], ["PDF", "Supplier_Statement.pdf", "Client email"]
+] as const;
+const MISSING = FILES.length - 1;
+const GATHER = [1200, ...FILES.map(() => 520), 3400];
+
+export function Scattered() {
+  const timeline = useTimeline(GATHER);
+  const read = Math.min(timeline.step, MISSING);
+  const over = timeline.step > MISSING;
+  return (
+    <Frame timeline={timeline}
+      label="The source documents screen. Nine files from Xero, the bank, client emails, a shared drive, the tax portal and payroll are read one by one. Eight are verified and one is missing."
+      caption="One year end, evidence from six places. Sam finds it and says what is missing.">
+      <Shell stage="collect" running={!over}>
+        <div className={s.docsHead}><b>Source documents</b><span>{read} of {FILES.length} verified{over ? " · 1 missing" : ""}</span></div>
+        <div className={s.docs}>
+          {FILES.map(([type, name, from], index) => {
+            const missing = index === MISSING;
+            const state = index < timeline.step ? (missing ? "missing" : "ok") : index === timeline.step && timeline.step > 0 ? "now" : undefined;
+            return (
+              <div key={name} data-state={state}>
+                <i>{type}</i><b>{name}</b><span>{from}</span>
+                <em>{state === "ok" ? "✓ Verified" : state === "missing" ? "Missing · request drafted" : state === "now" ? "Reading…" : "Not checked yet"}</em>
+              </div>
             );
           })}
         </div>
-        <div className={s.legend}>
-          {(["a", "q", "r", "i"] as const).map(mark => <span key={mark}><Tick mark={mark} />{MARKS[mark]} <b>{count(mark)}</b></span>)}
-        </div>
-      </Window>
-    </Demo>
+      </Shell>
+    </Frame>
   );
 }
 
-/* ---- context: the evidence is scattered ---------------------------------- */
+/* ---- who does what ----------------------------------------------------------------- */
 
-const EVIDENCE = [
-  { file: "statement_feb.pdf", from: "Bank", line: "Bank", sum: "64,218.40" },
-  { file: "stock_count.xlsx", from: "Client email", line: "Inventory", sum: "286,450.00" },
-  { file: "asset_register.xlsx", from: "Shared drive", line: "Property and equipment", sum: "412,300.00" },
-  { file: "vat_return.pdf", from: "Tax portal", line: "VAT control", sum: "31,440.00" },
-  { file: "payslips_feb.pdf", from: "Payroll", line: "Salaries payable", sum: "18,960.00" }
-] as const;
-const SCATTER = [1300, 700, 700, 700, 700, 3200];
-
-export function Scattered() {
-  const timeline = useTimeline(SCATTER);
-  return (
-    <Demo timeline={timeline} className={s.scatter}
-      label="Five files from five different places are matched, one by one, to lines on the balance sheet."
-      caption="Five balances, five places to look.">
-      {EVIDENCE.map((item, index) => (
-        <div key={item.file} className={s.match} data-in={timeline.step > index ? "" : undefined} style={{ "--i": index } as React.CSSProperties}>
-          <span className={s.file}><b>{item.file}</b><small>{item.from}</small></span>
-          <span className={s.wire} />
-          <span className={s.line}><b>{item.line}</b><span>{item.sum}</span></span>
-        </div>
-      ))}
-    </Demo>
-  );
-}
-
-/* ---- who does what -------------------------------------------------------- */
-
-const JOBS: readonly { ask: string; who: "sam" | "you" }[] = [
-  { ask: "Does the bank balance match the statement?", who: "sam" },
-  { ask: "Will this customer ever pay?", who: "you" },
-  { ask: "Which documents are missing?", who: "sam" },
-  { ask: "Is this a repair or a new asset?", who: "you" },
-  { ask: "Does the balance sheet still balance?", who: "sam" },
-  { ask: "Is the file ready to sign?", who: "you" }
-];
-const SORT = [700, ...JOBS.map(() => 1150), 3200];
+const SPLIT = [1500, 2200, 2200, 4200];
+const YOURS = ["Trade receivables", "Trade payables", "Rounding"];
 
 export function WhoDoesWhat() {
-  const timeline = useTimeline(SORT);
-  const column = (who: "sam" | "you") => (
-    <div className={s.lane} data-who={who}>
-      <div className={s.laneHead}><b>{who === "sam" ? "Sam" : "Accountant"}</b><span>{who === "sam" ? "Has a right answer" : "Needs judgment"}</span></div>
-      {JOBS.map((job, index) => job.who === who && (
-        <p key={job.ask} className={s.job} data-in={index < timeline.step ? "" : undefined}>{job.ask}</p>
-      ))}
-    </div>
-  );
+  const timeline = useTimeline(SPLIT);
+  const { step } = timeline;
   return (
-    <Demo timeline={timeline} className={s.lanes}
-      label="Six review questions sort themselves into two columns. Questions with a right answer go to Sam. Questions that need judgment go to the accountant."
-      caption="One rule decides who gets the question.">
-      {column("sam")}{column("you")}
-    </Demo>
+    <Frame timeline={timeline}
+      label="The checked balance sheet. First the four lines Sam settled are in focus. Then the three lines that need judgment are in focus, each with a question for the accountant, and the menu marks two steps as Review."
+      caption="Four lines had a right answer. Three need a person.">
+      <Shell yours={step >= 2 ? [2, 6] : []}>
+        <div className={s.banner}>
+          <b>✦ {step < 2 ? "Sam" : "You"}</b>
+          <span>{step === 0 ? "7 lines checked" : step === 1 ? "4 lines have a right answer · settled" : "3 lines need your judgment"}</span>
+        </div>
+        <Sheet
+          focus={step === 1 ? LINES.filter(line => line.mark === "a").map(line => line.name) : step >= 2 ? YOURS : undefined}
+          edit={step >= 2 ? {
+            "Trade receivables": { note: "Will this customer ever pay?" },
+            "Trade payables": { note: "Send the request to the client?" },
+            Rounding: { note: "Write it off?" }
+          } : {}}
+        />
+      </Shell>
+    </Frame>
   );
 }
 
-/* ---- Sam shows its work ----------------------------------------------------- */
+/* ---- Sam shows its work --------------------------------------------------------------- */
 
-const SHEET = [
+const STATEMENT = [
   ["Opening balance", "70,118.25"], ["Card sales", "130,126.90"], ["Supplier payments", "−96,412.75"],
   ["Salaries", "−38,200.00"], ["Bank charges", "−1,414.00"], ["Closing balance", "64,218.40"]
 ] as const;
-const PROOF = [1300, 1100, 2400, 1200, 4200];
+const PROOF = [1300, 1100, 2400, 1200, 4600];
 
 export function ShowsItsWork() {
   const timeline = useTimeline(PROOF);
   const { step } = timeline;
+  const doc = step >= 4;
   return (
-    <Demo timeline={timeline} className={s.proof}
-      pointer={step === 1 ? "bank" : step === 3 ? "source" : null} press={step === 1 || step === 3}
-      label="The accountant opens the Bank line, sees the sources Sam compared and the reasons, then opens the bank statement beside it with the closing balance highlighted."
+    <Frame timeline={timeline}
+      pointer={step === 1 ? "Bank" : step === 3 ? "source" : null} press={step === 1 || step === 3}
+      label="The accountant opens the Bank line and sees the sources Sam compared and why they agree. A click on the bank statement opens it beside the table with the closing balance highlighted."
       caption="From a tick, to the reason, to the document.">
-      <div className={s.split} data-doc={step >= 4 ? "" : undefined}>
-        <Window sub="Balance sheet">
-          <div className={s.table}>
-            <div className={`${s.row} ${s.slim}`}><span>Inventory</span><span><i className={s.sum} data-mark="a">286,450.00</i></span><span><Tick mark="a" /></span></div>
-            <div className={`${s.row} ${s.slim}`} data-live={step >= 1 ? "" : undefined} data-spot="bank"><span>Bank</span><span><i className={s.sum} data-mark="a">64,218.40</i></span><span><Tick mark="a" /></span></div>
-            <div className={s.fold} data-in={step >= 2 ? "" : undefined}><div>
-              <div className={s.card}>
-                <h4>Compare sources</h4>
-                <p className={s.pair}><span>Accounting system<small>Balance sheet</small></span><span>64,218.40</span></p>
-                <p className={s.pair} data-live={step >= 3 ? "" : undefined}><span><u data-spot="source">Bank statement ↗</u><small>Closing balance, page 4</small></span><span>64,218.40<small className={s.ok}>✓ agrees</small></span></p>
-                <h4>Why it agrees</h4>
-                <p className={s.why}>Closing balance matches to the cent</p>
-                <p className={s.why}>No unmatched lines up to year end</p>
-              </div>
-            </div></div>
-            <div className={`${s.row} ${s.slim}`}><span>VAT control</span><span><i className={s.sum} data-mark="a">31,440.00</i></span><span><Tick mark="a" /></span></div>
+      <Shell folded={doc}>
+        <div className={s.split} data-doc={doc ? "" : undefined}>
+          <div className={s.left}>
+            <Sheet open={step >= 1 ? "Bank" : undefined} slot="Bank" unfolded={step >= 2} under={
+                <div className={s.card}>
+                  <div>
+                    <h5>Compare sources</h5>
+                    <p><span>Xero · Balance sheet</span><span>64,218.40</span></p>
+                    <p data-live={step >= 3 ? "" : undefined}><u data-spot="source">Bank statement, page 4 ↗</u><span>64,218.40 <em>✓ agrees</em></span></p>
+                  </div>
+                  <div>
+                    <h5>Why it agrees</h5>
+                    <p>✓ Closing balance matches to the cent</p>
+                    <p>✓ No unmatched lines up to year end</p>
+                  </div>
+                </div>
+            } />
           </div>
-        </Window>
-        <div className={s.doc}>
-          <div className={s.top}><b>statement_feb.pdf</b><span>Page 4</span></div>
-          <div className={s.paper}>
-            {SHEET.map(([name, sum], index) => <p key={name} data-hit={index === SHEET.length - 1 ? "" : undefined}><span>{name}</span><span>{sum}</span></p>)}
-          </div>
+          <div className={s.doc}><div>
+            <div className={s.docHead}><b>Statement_Feb.pdf</b><span>Opened from Bank</span></div>
+            {STATEMENT.map(([name, sum], index) => <p key={name} data-hit={index === STATEMENT.length - 1 ? "" : undefined}><span>{name}</span><span>{sum}</span></p>)}
+          </div></div>
         </div>
-      </div>
-    </Demo>
+      </Shell>
+    </Frame>
   );
 }
 
-/* ---- Sam says when it isn't sure ------------------------------------------- */
+/* ---- Sam says when it isn't sure ---------------------------------------------------------- */
 
-const UNSURE = [1500, 1500, 1500, 1500, 3600];
+const UNSURE = [1300, 1100, 2800, 1300, 4000];
 
 export function NotSure() {
   const timeline = useTimeline(UNSURE);
   const { step } = timeline;
+  const decided = step >= 4;
   return (
-    <Demo timeline={timeline} className={s.unsure}
-      pointer={step === 3 ? "allow" : null} press={step === 3}
-      label="Sam marks a customer balance as needs review, lists what it found and suggests a next step. The accountant chooses, and the line shows who decided."
+    <Frame timeline={timeline}
+      pointer={step === 1 ? "Trade receivables" : step === 3 ? "allow" : null} press={step === 1 || step === 3}
+      label="The accountant opens Trade receivables, which Sam marked as needs review. Sam lists what it found and suggests an allowance. The accountant chooses it, and the line shows who decided."
       caption="Sam brings the facts. The accountant picks.">
-      <Window title="Harbour Lane Studio" sub="Trade receivables">
-        <div className={s.verdict}>
-          <span className={s.flip} data-in={step < 4 ? "" : undefined}><Tick mark="r" /> Needs review</span>
-          <span className={s.flip} data-in={step >= 4 ? "" : undefined}><Tick mark="j" /> Decided by the accountant</span>
-          <b>24,600.00</b>
-        </div>
-        <ul className={s.found}>
-          <li data-in="">Invoice is 97 days old</li>
-          <li data-in={step >= 1 ? "" : undefined}>No payment since year end</li>
-          <li data-in={step >= 1 ? "" : undefined} style={{ transitionDelay: ".25s" }}>Two reminders, no reply</li>
-        </ul>
-        <div className={s.ask} data-in={step >= 2 ? "" : undefined}>
-          <p><b>Sam can’t tell if they will pay.</b> It suggests an allowance.</p>
-          <div className={s.choice} data-picked={step >= 4 ? "" : undefined}>
-            <span>They will pay</span><span data-spot="allow">Make an allowance</span>
-          </div>
-        </div>
-      </Window>
-      <div className={s.states}>
-        {(["a", "q", "r", "i", "j"] as const).map(mark => <span key={mark} data-on={mark === (step >= 4 ? "j" : "r") ? "" : undefined}><Tick mark={mark} />{MARKS[mark]}</span>)}
-      </div>
-    </Demo>
+      <Shell yours={decided ? [6] : [2, 6]}>
+        <Sheet open={step >= 1 ? "Trade receivables" : undefined} slot="Trade receivables" unfolded={step >= 2}
+          edit={decided ? { "Trade receivables": { mark: "j", note: "Allowance · decided by Mai" } } : {}}
+          under={
+              <div className={s.card}>
+                <div>
+                  <h5>Why it needs a person</h5>
+                  <p><b>Harbour Lane Studio</b><span>24,600.00</span></p>
+                  <p>! Invoice is 97 days old</p>
+                  <p>! No payment since year end, two reminders</p>
+                </div>
+                <div>
+                  <h5>Sam can’t tell if they will pay. It suggests an allowance.</h5>
+                  <div className={s.choice} data-picked={decided ? "" : undefined}><span>They will pay</span><span data-spot="allow">Make an allowance</span></div>
+                </div>
+              </div>
+          } />
+      </Shell>
+    </Frame>
   );
 }
 
-/* ---- people stay responsible -------------------------------------------------- */
+/* ---- people stay responsible ----------------------------------------------------------------- */
 
-const ADJUST = [1200, 1100, 1300, 2700, 1100, 1900, 1200, 3400];
+const ADJUST = [1200, 1100, 1300, 2700, 1100, 1900, 1300, 1300, 3600];
 
 export function Adjust() {
   const timeline = useTimeline(ADJUST);
   const { step, loop } = timeline;
   const proposed = step >= 5;
-  const approved = step >= 7;
+  const reviewer = step >= 7;
+  const approved = step >= 8;
   return (
-    <Demo timeline={timeline} className={s.adjust}
-      pointer={step === 1 ? "cell" : step === 4 ? "propose" : step === 6 ? "approve" : null} press={step === 1 || step === 4 || step === 6}
-      label="The accountant changes the rounding balance to zero. A journal line opens with an account Sam suggests, the accountant types the reason and proposes it, and a reviewer approves it."
+    <Frame timeline={timeline}
+      pointer={step === 1 ? "Rounding sum" : step === 4 ? "propose" : step === 6 ? "reviewer" : step === 7 ? "approve" : null} press={step === 1 || step === 4 || step === 6 || step === 7}
+      label="The accountant changes the rounding balance to zero. A journal line opens with an account Sam suggests. The accountant types the reason and proposes it. The view switches to the reviewer, who approves it."
       caption="A number changes only with a journal, a reason and a second person.">
-      <Window sub="Balance sheet">
-        <div className={s.table}>
-          <div className={`${s.row} ${s.slim}`}><span>VAT control</span><span><i className={s.sum} data-mark="a">31,440.00</i></span><span><Tick mark="a" /></span></div>
-          <div className={`${s.row} ${s.slim}`} data-live="">
-            <span>Rounding</span>
-            <span><i className={s.sum} data-spot="cell" data-mark={approved ? "a" : proposed ? "j" : "i"} data-edit={step >= 1 && !proposed ? "" : undefined}>{step >= 2 ? "0.00" : "−2.97"}</i></span>
-            <span><Tick mark={approved ? "a" : proposed ? "j" : "i"} /></span>
-          </div>
-          <div className={s.fold} data-in={step >= 2 && step < 5 ? "" : undefined}><div>
-            <div className={s.journal}>
-              <span><small>Credit</small>Rounding 2.97</span>
-              <span><small>Debit</small><em>✦</em> Bank charges</span>
-              <span className={s.reason}><small>Why</small><Typed key={loop} on={step >= 3} text="Cents left by bank fee rounding" speed={55} /></span>
-              <span className={s.button} data-spot="propose" data-ready={step >= 4 ? "" : undefined}>Propose</span>
-            </div>
-          </div></div>
-          <div className={s.fold} data-in={proposed ? "" : undefined}><div>
-            <div className={s.trail}>
-              <p><b>AJE-01</b> proposed by the preparer<small>Cents left by bank fee rounding</small></p>
-              <span className={s.button} data-ready="" data-spot="approve" data-done={approved ? "" : undefined}>{approved ? "Approved by the reviewer" : "Approve"}</span>
-            </div>
-          </div></div>
-          <div className={`${s.row} ${s.slim}`}><span>Trade payables</span><span><i className={s.sum} data-mark="q">143,905.10</i></span><span><Tick mark="q" /></span></div>
-        </div>
-      </Window>
-    </Demo>
+      <Shell reviewer={reviewer} yours={approved ? [] : [6]}>
+        <Sheet open="Rounding" slot="Rounding" unfolded={step >= 2}
+          edit={{
+            Rounding: {
+              now: step >= 2 ? "0.00" : "−2.97", editing: step >= 1 && !proposed,
+              mark: approved ? "a" : proposed ? "j" : "i",
+              note: approved ? "AJE-01 · approved by Jonas" : proposed ? "AJE-01 · needs approval" : "Should be nil at year end"
+            }
+          }}
+          under={
+              proposed ? (
+                <div className={s.journal} data-trail="">
+                  <span><small>AJE-01 · proposed by Mai</small>Cents left by bank fee rounding</span>
+                  <span className={s.button} data-ready={reviewer ? "" : undefined} data-spot="approve">{approved ? "✓ Approved" : "Approve"}</span>
+                </div>
+              ) : (
+                <div className={s.journal}>
+                  <span><small>Credit</small>Rounding 2.97</span>
+                  <span><small>Debit</small>✦ Bank charges</span>
+                  <span className={s.reason}><small>Why</small><Typed key={loop} on={step >= 3} text="Cents left by bank fee rounding" speed={55} /></span>
+                  <span className={s.button} data-spot="propose" data-ready={step >= 4 ? "" : undefined}>Propose</span>
+                </div>
+              )
+          } />
+      </Shell>
+    </Frame>
   );
 }
 
-/* ---- beyond Xero ----------------------------------------------------------------- */
+/* ---- beyond Xero --------------------------------------------------------------------------------- */
 
 const GROUPS = [
   { name: "Property and equipment", sum: "412,300.00", from: [["Motor vehicles", "394,000.00"], ["Computer equipment", "18,300.00"]] },
@@ -264,30 +366,28 @@ const GROUPS = [
   { name: "Cash and cash equivalents", sum: "64,218.40", from: [["Current account", "52,018.40"], ["Savings account", "12,200.00"]] },
   { name: "Borrowings", sum: "220,000.00", from: [["Vehicle loan", "120,000.00"], ["Equipment loan", "100,000.00"]] }
 ] as const;
-const VIEWS = [2600, 1000, 3800, 900];
+const VIEWS = [2800, 1000, 4600];
 
 export function TwoViews() {
   const timeline = useTimeline(VIEWS);
   const afs = timeline.step >= 2;
   return (
-    <Demo timeline={timeline} className={s.views}
-      pointer={timeline.step === 1 ? "afs" : timeline.step === 3 ? "accounts" : null} press={timeline.step === 1 || timeline.step === 3}
-      label="Switching from the Xero view to the annual financial statements view folds single accounts into statement lines, with the same totals."
+    <Frame timeline={timeline}
+      pointer={timeline.step === 1 ? "afs" : null} press={timeline.step === 1}
+      label="Switching from the Xero view to the annual financial statements view folds eight single accounts into four statement lines with the same totals."
       caption="Same numbers, two shapes: the books, and the statements they turn into.">
-      <Window sub={afs ? "Annual Financial Statements view" : "Xero view"}>
-        <div className={s.switch} data-afs={afs ? "" : undefined}>
-          <span data-spot="accounts">Xero view</span>
-          <span data-spot="afs">AFS view</span>
-        </div>
+      <Shell stage="finalize" view={afs ? "AFS" : "Xero"}>
+        <Tabs />
         <div className={s.groups} data-afs={afs ? "" : undefined}>
+          <p className={s.groupsHead}><span>{afs ? "Annual Financial Statements" : "Accounts in Xero"}</span><span>2026</span></p>
           {GROUPS.map((group, index) => (
-            <div key={group.name} className={s.group} style={{ "--i": index } as React.CSSProperties}>
+            <div key={group.name} style={{ "--i": index } as React.CSSProperties}>
               <div className={s.folded}><p><b>{group.name}</b><b>{group.sum}</b></p></div>
               <div className={s.accounts}><div>{group.from.map(([name, sum]) => <p key={name}><span>{name}</span><span>{sum}</span></p>)}</div></div>
             </div>
           ))}
         </div>
-      </Window>
-    </Demo>
+      </Shell>
+    </Frame>
   );
 }

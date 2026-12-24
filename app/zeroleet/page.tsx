@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Call, Interview, LastWord, Relay, Setup, TalkOrShow, Visible } from "@/components/demo/Zeroleet";
+import { Interview, LastWord, Opening, Relay, Setup, TalkOrShow, Visible } from "@/components/demo/Zeroleet";
 import Story, { Say, type StorySection } from "@/components/story/Story";
 
 export const metadata: Metadata = {
@@ -88,7 +88,7 @@ export default function ZeroleetPage() {
       title={"When should an AI talk,\nand when should it just show you?"}
       lead="Voice AI onboarding for companies getting their SOC 2 report."
       facts={[["Company", "Fidorn"], ["Role", "Product design, end to end"], ["Year", "2026"]]}
-      hero={<Call />}
+      hero={<Opening />}
       sections={SECTIONS}
     />
   );
