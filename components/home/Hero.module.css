@@ -3,7 +3,7 @@
 .hero {
   position: relative; z-index: 2; overflow: hidden;
   height: calc(100svh - var(--header-h)); min-height: 640px;
-  background: #0f0f0f; color: #f4f3ef;
+  background: var(--hero-bg); color: var(--hero-ink);
 }
 
 /* The name lies behind the ring, so the cards pass in front of it. */

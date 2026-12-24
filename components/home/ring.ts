@@ -43,6 +43,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uImage;
 uniform float uBack, uFade, uHover;
+uniform vec3 uPaper; // the page behind the ring
 uniform vec2 uText; // where far cards start and finish fading, in pixels from the bottom
 in vec2 vUv;
 in float vFacing;
@@ -53,11 +54,12 @@ void main() {
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07;
   float mask = 1. - smoothstep(-fwidth(d), 0., d);
   vec3 image = texture(uImage, vUv).rgb;
-  float light = uBack > .5 ? .52 : mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06;
+  // Far cards sink into the page, whichever theme it is in; near cards turn into shade.
+  vec3 lit = uBack > .5 ? mix(uPaper, image, .52) : image * (mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06);
   // Far cards dim where they cross the name, so it stays readable.
   float far = mix(.92, .26, smoothstep(uText.x, uText.y, gl_FragCoord.y));
   float alpha = mask * uFade * (uBack > .5 ? far : 1.);
-  color = vec4(image * light * alpha, alpha);
+  color = vec4(min(lit, 1.) * alpha, alpha);
 }`;
 
 type Mat3 = readonly number[]; // column-major
@@ -109,7 +111,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, footer
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     angle: at("uAngle"), width: at("uWidth"), half: at("uHalf"), tilt: at("uTilt"), view: at("uView"),
-    back: at("uBack"), fade: at("uFade"), hover: at("uHover"), text: at("uText")
+    back: at("uBack"), fade: at("uFade"), hover: at("uHover"), text: at("uText"), paper: at("uPaper")
   };
 
   const strip = new Float32Array((SEGMENTS + 1) * 4);
@@ -301,6 +303,15 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, footer
   const play = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
   const pause = () => { cancelAnimationFrame(frame); frame = 0; };
 
+  const paint = () => {
+    const hex = getComputedStyle(canvas).getPropertyValue("--hero-bg").trim();
+    const rgb = parseInt(hex.slice(1), 16);
+    gl.uniform3f(u.paper, (rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255);
+  };
+  paint();
+  const theme = new MutationObserver(paint);
+  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
   if (headline) sizes.observe(headline);
@@ -336,6 +347,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, footer
       alive = false;
       pause();
       sizes.disconnect();
+      theme.disconnect();
       visible.disconnect();
       cards.forEach(card => gl.deleteTexture(card.texture));
       gl.deleteBuffer(buffer);
