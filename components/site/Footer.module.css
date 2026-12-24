@@ -17,7 +17,7 @@
 
 @media (max-width: 809px) {
   .footer {
-    display: grid; grid-template-columns: 150px minmax(0, 1fr); grid-template-areas: "name links" "legal legal";
+    display: grid; grid-template-columns: minmax(0, 150px) auto; grid-template-areas: "name links" "legal legal";
     align-items: center; gap: 49px 0; padding: 60px 20px; min-height: 317px;
   }
   .footer > div { display: contents; }

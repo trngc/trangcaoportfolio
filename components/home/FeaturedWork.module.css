@@ -23,7 +23,6 @@
 .accordions img:nth-child(5) { left: 0; top: 5.6cqw; width: 73.1cqw; }
 
 .chuchube { left: 22.8cqw; top: 4.8cqw; width: 54.4cqw; border-radius: 10px; }
-.soon { position: absolute; left: 0; right: 0; bottom: 8.4cqw; text-align: center; font: 400 16px/1.2 var(--font-caption); }
 :root[data-theme="dark"] .chuchube { mix-blend-mode: screen; filter: invert(1); }
 
 @media (hover: hover) {
@@ -51,7 +50,6 @@
   .section { padding-top: 140px; }
   .columns { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; }
   .column { gap: 55px; }
-  .soon { bottom: 4cqw; font-size: 16px; }
 
   /* The phone layout composes the artwork differently. */
   .specApp { left: -11.7cqw; top: 28.6cqw; width: 88.6cqw; }

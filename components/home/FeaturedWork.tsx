@@ -54,10 +54,8 @@ export default function FeaturedWork() {
             title="Chuchube Workflow"
             summary="Building user experience for the very first AI Orchestrator for Software Engineering team."
             height={[514, 372]}
-            cursor="soon"
           >
             <Pic name="home/chuchube" alt="Chuchube mascot, a bird in a top hat" className={s.chuchube} />
-            <span className={s.soon}>Coming Soon!</span>
           </ProjectCard>
         </div>
       </div>
