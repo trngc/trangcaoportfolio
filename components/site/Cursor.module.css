@@ -1,0 +1,15 @@
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: 100; pointer-events: none;
+  opacity: 0; scale: .6; transition: opacity .15s, scale .25s var(--ease);
+}
+.cursor[data-on] { opacity: 1; scale: 1; }
+.cursor[data-pressed] { scale: .9; }
+
+.cursor span {
+  display: none; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 20px;
+  background: #fafafa; color: #131415; box-shadow: 0 4px 16px rgb(0 0 0 / .2);
+  font-size: 14px; line-height: 1; font-weight: 500; white-space: nowrap;
+}
+.cursor[data-kind="view"] [data-for="view"],
+.cursor[data-kind="soon"] [data-for="soon"],
+.cursor[data-kind="drag"] [data-for="drag"] { display: flex; }

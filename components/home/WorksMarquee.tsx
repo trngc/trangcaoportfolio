@@ -17,9 +17,9 @@ function Card({ work, copy }: { work: Work; copy: boolean }) {
   return (
     <li aria-hidden={copy || undefined}>
       {href ? (
-        <Link href={href} className={className} tabIndex={copy ? -1 : undefined}>{body}</Link>
+        <Link href={href} className={className} tabIndex={copy ? -1 : undefined} data-cursor="view">{body}</Link>
       ) : (
-        <div className={`${className} ${s.pending}`}>{body}</div>
+        <div className={`${className} ${s.pending}`} data-cursor="soon">{body}</div>
       )}
     </li>
   );

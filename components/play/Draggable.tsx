@@ -55,6 +55,7 @@ export default function Draggable({ x, y, rotate = 0, children }: DraggableProps
   return (
     <div
       className={s.item}
+      data-cursor="drag"
       style={{ "--x": `${x}px`, "--y": `${y}px`, "--r": `${rotate}deg` } as CSSProperties}
       onPointerDown={down}
       onPointerMove={move}

@@ -37,6 +37,11 @@ b, strong { font-weight: 700; }
   clip-path: inset(50%); white-space: nowrap;
 }
 
+/* The custom cursor replaces the system one only inside its zones, and only once
+   it is running (components/site/Cursor.tsx). */
+:root[data-custom-cursor] :is([data-cursor], [data-cursor] *) { cursor: none !important; }
+summary { cursor: pointer; }
+
 /* ---- type ------------------------------------------------------------- */
 .t-h2    { font-size: 32px; line-height: 1.4; font-weight: 500; letter-spacing: -.03em; }
 .t-h3    { font-size: 24px; line-height: 1.1; font-weight: 500; letter-spacing: -.04em; }

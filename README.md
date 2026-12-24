@@ -37,6 +37,10 @@ library, no CSS framework, no animation library.
   the saved choice first, then the system setting.
 - **Hover artwork on the home cards** is positioned in `cqw`, so one set of numbers works at
   every card width.
+- **Hero ring** (`components/home/ring.ts`) is plain WebGL 2: drag or flick to spin, click a card
+  to open it. Cards are listed in `content/ring.ts`, files (720x780) in `public/media/ring`.
+- **Cursor.** One component, `components/site/Cursor.tsx`. Put `data-cursor="view"`, `"soon"` or
+  `"drag"` on an element to use it; the system pointer is hidden only there.
 - **Dragging** writes CSS variables from refs and never re-renders. A drag swallows the click
   after it, so dropping a folder does not open its link.
 - **Scroll reveal and the reading bar** are CSS scroll-driven animations. Browsers without
