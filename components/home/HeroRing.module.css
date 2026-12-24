@@ -7,7 +7,7 @@
 
 .caption {
   position: absolute; right: var(--gutter); bottom: 36px; z-index: 2; pointer-events: none;
-  font-size: 15px; line-height: 1.4; color: rgb(255 255 255 / .7);
+  font-size: 15px; line-height: 1.4; color: color-mix(in srgb, var(--hero-ink) 70%, transparent);
 }
 @media (max-width: 809px) { .caption { bottom: 24px; font-size: 14px; } }
 /* With a mouse the cursor says it. */

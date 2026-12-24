@@ -21,6 +21,10 @@
   --gold: #bf9619;
   --yellow: #fce146;
 
+  /* The hero on the home page. The ring fades its far cards towards --hero-bg. */
+  --hero-bg: #f4f3ef;
+  --hero-ink: #0f0f0f;
+
   /* Buttons and chips: always the opposite of the page. */
   --inverse: #262626;
   --on-inverse: #fafafa;
@@ -49,6 +53,9 @@
   --faint: #c7c7c7;
   --line: #545454;
   --yellow: #f5d000;
+
+  --hero-bg: #0f0f0f;
+  --hero-ink: #f4f3ef;
 
   --inverse: #fcfcfc;
   --on-inverse: #09090b;

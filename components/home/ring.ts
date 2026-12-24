@@ -14,6 +14,14 @@ const CARD_RATIO = 780 / 720;
 /** Camera distance in ring radii. Smaller is more dramatic. */
 const CAMERA = 3.6;
 const FOCAL = 2.6;
+/** Sideways lean of the ring, in radians. */
+const ROLL = -0.13;
+/** Phone layout: how far the ring may tip towards the viewer, [flattest, steepest]. */
+const PITCH = [0.2, 0.56] as const;
+/** Phone layout: how much larger the ring may get on tall screens, where tipping is not enough. */
+const GROW = 1.15;
+/** Phone layout: how far the ring reaches up into the name, in ems of the name. */
+const OVERLAP = 0.3;
 
 const VERTEX = `#version 300 es
 layout(location = 0) in vec2 uv;
@@ -35,6 +43,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uImage;
 uniform float uBack, uFade, uHover;
+uniform vec3 uPaper; // the page behind the ring
 uniform vec2 uText; // where far cards start and finish fading, in pixels from the bottom
 in vec2 vUv;
 in float vFacing;
@@ -45,11 +54,12 @@ void main() {
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07;
   float mask = 1. - smoothstep(-fwidth(d), 0., d);
   vec3 image = texture(uImage, vUv).rgb;
-  float light = uBack > .5 ? .52 : mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06;
-  // Far cards thin out where they cross the name, so it stays readable.
+  // Far cards sink into the page, whichever theme it is in; near cards turn into shade.
+  vec3 lit = uBack > .5 ? mix(uPaper, image, .52) : image * (mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06);
+  // Far cards dim where they cross the name, so it stays readable.
   float far = mix(.92, .26, smoothstep(uText.x, uText.y, gl_FragCoord.y));
   float alpha = mask * uFade * (uBack > .5 ? far : 1.);
-  color = vec4(image * light * alpha, alpha);
+  color = vec4(min(lit, 1.) * alpha, alpha);
 }`;
 
 type Mat3 = readonly number[]; // column-major
@@ -64,6 +74,8 @@ export type RingOptions = {
   images: readonly string[];
   /** The headline behind the ring. Far cards fade out over it. */
   headline: HTMLElement | null;
+  /** The text under the ring. On phones the ring fills the space between the two. */
+  footer: HTMLElement | null;
   /** Radians per second while nobody is touching it. */
   speed: number;
   onHover: (index: number | null) => void;
@@ -80,7 +92,7 @@ export type Ring = {
 };
 
 /** Returns null when WebGL 2 is not available; the caller keeps its fallback. */
-export function createRing(canvas: HTMLCanvasElement, { images, headline, speed, onHover }: RingOptions): Ring | null {
+export function createRing(canvas: HTMLCanvasElement, { images, headline, footer, speed, onHover }: RingOptions): Ring | null {
   const gl = canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: true });
   if (!gl) return null;
 
@@ -99,7 +111,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     angle: at("uAngle"), width: at("uWidth"), half: at("uHalf"), tilt: at("uTilt"), view: at("uView"),
-    back: at("uBack"), fade: at("uFade"), hover: at("uHover"), text: at("uText")
+    back: at("uBack"), fade: at("uFade"), hover: at("uHover"), text: at("uText"), paper: at("uPaper")
   };
 
   const strip = new Float32Array((SEGMENTS + 1) * 4);
@@ -145,7 +157,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
   let height = 1;
   let scale = 1;
   let centerY = 0;
-  let tilt = tiltMatrix(0.42, -0.13);
+  let tilt = tiltMatrix(0.38, ROLL);
 
   let spin = 0;
   let velocity = speed;
@@ -165,13 +177,54 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
     const bottom = headline ? headline.getBoundingClientRect().bottom - box.top : 0;
     // Down to the tail of the g, which hangs about a quarter of the type size below the box.
     const type = headline ? parseFloat(getComputedStyle(headline).fontSize) : 0;
-    gl.uniform2f(u.text, (height - bottom - type * 0.3) * dpr, (height - bottom - type * 0.02) * dpr);
+    gl.uniform2f(u.text, (height - bottom - type * 0.24) * dpr, (height - bottom - type * 0.02) * dpr);
     const portrait = width < 810;
     // Ring diameter on screen, in px. On phones it runs past both edges.
-    const diameter = portrait ? width * 1.12 : Math.min(width * 0.64, height * 0.98);
+    const diameter = portrait ? width * 1.45 : Math.min(width * 0.64, height * 0.98);
     scale = (diameter / 2) * (CAMERA / FOCAL) * 0.96;
-    centerY = portrait ? 0.02 : -0.2;
-    tilt = tiltMatrix(portrait ? 0.5 : 0.38, -0.13);
+    centerY = -0.2;
+    tilt = tiltMatrix(0.38, ROLL);
+    if (portrait && headline && footer) {
+      const word = (headline.lastElementChild ?? headline).getBoundingClientRect();
+      const x = (word.left + word.right) / 2 - box.left;
+      fit(x, bottom - type * OVERLAP, footer.getBoundingClientRect().top - box.top - 20);
+    }
+  };
+
+  /**
+   * Phone layout: tilt and place the ring so its far edge is at `top` (measured
+   * at `x`, under the last word of the name) and its near edge at `bottom`.
+   */
+  const fit = (x: number, top: number, bottom: number) => {
+    const edges = () => {
+      let far = { x: Infinity, y: 0 };
+      let near = -Infinity;
+      for (let k = 0; k < 120; k++) {
+        const a = (k / 120) * Math.PI * 2;
+        if (Math.cos(a) > 0) near = Math.max(near, project(a, -half).y);
+        else {
+          const p = project(a, half);
+          if (Math.abs(p.x - x) < Math.abs(far.x - x)) far = p;
+        }
+      }
+      return { far: far.y, near };
+    };
+    centerY = 0;
+    // More pitch opens the ring up, so it gets taller: bisect for the height we have.
+    let [low, high]: readonly number[] = PITCH;
+    for (let i = 0; i < 12; i++) {
+      const pitch = (low + high) / 2;
+      tilt = tiltMatrix(pitch, ROLL);
+      const { far, near } = edges();
+      if (near - far < bottom - top) low = pitch;
+      else high = pitch;
+    }
+    const { far, near } = edges();
+    const grow = Math.min(GROW, Math.max(1, (bottom - top) / (near - far)));
+    scale *= grow;
+    // Any height still left over is shared between the two ends.
+    const placed = edges();
+    centerY = (placed.far + placed.near - top - bottom) / height;
   };
 
   /** Ring point to canvas pixels, matching the vertex shader. */
@@ -250,6 +303,15 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
   const play = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
   const pause = () => { cancelAnimationFrame(frame); frame = 0; };
 
+  const paint = () => {
+    const hex = getComputedStyle(canvas).getPropertyValue("--hero-bg").trim();
+    const rgb = parseInt(hex.slice(1), 16);
+    gl.uniform3f(u.paper, (rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255);
+  };
+  paint();
+  const theme = new MutationObserver(paint);
+  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
   if (headline) sizes.observe(headline);
@@ -285,6 +347,7 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, speed,
       alive = false;
       pause();
       sizes.disconnect();
+      theme.disconnect();
       visible.disconnect();
       cards.forEach(card => gl.deleteTexture(card.texture));
       gl.deleteBuffer(buffer);

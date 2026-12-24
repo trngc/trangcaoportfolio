@@ -11,7 +11,7 @@ export default function Hero() {
       </a>
       <h1 id="hero-name" className={s.name}><span>Trang</span> <span>Cao</span></h1>
       <HeroRing />
-      <p className={s.lead}>
+      <p id="hero-lead" className={s.lead}>
         Product Designer for AI startups, and next-gen brands / Design Content Creator.
       </p>
     </section>

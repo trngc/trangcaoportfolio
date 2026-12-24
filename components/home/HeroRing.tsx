@@ -29,6 +29,7 @@ export default function HeroRing() {
     ring.current = createRing(canvas.current!, {
       images: RING.map(card => card.file),
       headline: document.getElementById("hero-name"),
+      footer: document.getElementById("hero-lead"),
       speed: still ? 0 : SPEED,
       onHover: setActive
     });

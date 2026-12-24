@@ -3,7 +3,7 @@
 .hero {
   position: relative; z-index: 2; overflow: hidden;
   height: calc(100svh - var(--header-h)); min-height: 640px;
-  background: #0f0f0f; color: #f4f3ef;
+  background: var(--hero-bg); color: var(--hero-ink);
 }
 
 /* The name lies behind the ring, so the cards pass in front of it. */
@@ -24,7 +24,7 @@
 @media (max-width: 1199px) { .lead { max-width: 220px; font-size: 17px; } }
 @media (max-width: 809px) {
   .hero { min-height: 600px; }
-  .name { inset-block-start: 76px; flex-direction: column; font-size: 32vw; }
+  .name { inset-block-start: 76px; flex-direction: column; gap: .14em; font-size: 24vw; }
   .name span:last-child { align-self: flex-end; }
   .lead { right: var(--gutter); bottom: 60px; max-width: none; font-size: 18px; }
 }
