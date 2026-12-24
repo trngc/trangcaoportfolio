@@ -47,3 +47,10 @@ library, no CSS framework, no animation library.
   support just show the content.
 - **Assets.** `scripts/fetch-assets.mjs` downloads anything missing and also runs before
   `build`. Once `public/media` and `public/fonts` are committed it has nothing to do.
+
+## Case studies with a sticky menu
+
+`/health-check` and `/zeroleet` use `components/story/Story.tsx`: a list of sections (`id`, `title`, `gist`, `body`) on the right and
+the sticky menu on the left (a bar on phones). The animated interfaces are real markup in `components/demo/`: each one is a list
+of steps with durations (`useTimeline`), plays only while on screen, has a pause button and rests on its last step with reduced
+motion. All companies and figures in them are invented. Never replace them with client data.

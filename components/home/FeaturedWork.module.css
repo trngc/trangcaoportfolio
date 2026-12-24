@@ -6,9 +6,11 @@
 /* Every measurement is a share of the card's width (cqw), measured from the Framer site. */
 .section img { position: absolute; max-width: none; transition: all .7s var(--ease); }
 
-.specApp { left: 5.9cqw; top: 25.2cqw; width: 88.2cqw; }
-.specPreset { left: 112cqw; top: 5.3cqw; width: 27.9cqw; rotate: 8deg; }
-.specProgress { left: 112cqw; top: 55.9cqw; width: 38.4cqw; }
+.checkTable { left: 8cqw; top: 13cqw; width: 84cqw; border-radius: 10px; box-shadow: 0 14px 40px -14px rgb(0 0 0 / .2); }
+.checkReview { left: 112cqw; top: 38cqw; width: 52cqw; border-radius: 10px; box-shadow: 0 14px 40px -10px rgb(0 0 0 / .28); }
+
+.sphere { left: 17cqw; top: 16cqw; width: 66cqw; }
+.sphereHeard { left: 26cqw; top: 125cqw; width: 48cqw; }
 
 .arturGallery { left: 17cqw; top: 60cqw; width: 78.1cqw; border-radius: 10px; }
 .arturCard { left: 33.7cqw; top: 9.4cqw; width: 32.7cqw; border-radius: 10px; }
@@ -22,26 +24,24 @@
 .accordions img:nth-child(4) { left: .9cqw; top: 4.2cqw; width: 66.4cqw; }
 .accordions img:nth-child(5) { left: 0; top: 5.6cqw; width: 73.1cqw; }
 
-.chuchube { left: 22.8cqw; top: 4.8cqw; width: 54.4cqw; border-radius: 10px; }
-:root[data-theme="dark"] .chuchube { mix-blend-mode: screen; filter: invert(1); }
-
 @media (hover: hover) {
-  .section a:hover .specApp { left: -11.1cqw; top: 20.6cqw; width: 95.4cqw; }
-  .section a:hover .specPreset { left: 65.9cqw; }
-  .section a:hover .specProgress { left: 57.9cqw; }
+  .section a:hover .checkTable { left: -12cqw; top: 7cqw; }
+  .section a:hover .checkReview { left: 43cqw; }
+  .section a:hover .sphere { left: 25cqw; top: 4cqw; width: 50cqw; }
+  .section a:hover .sphereHeard { top: 52cqw; }
   .section a:hover .arturGallery { top: 13cqw; }
   .section a:hover .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
   .section a:hover .espressoCover { left: -14.3cqw; top: 3.4cqw; width: 43.1cqw; }
   .section a:hover .espressoSignup { top: 29.1cqw; }
   .section a:hover .accordions { left: 52.3cqw; }
-  .section a:hover .chuchube { scale: 1.03; }
 }
 
 /* No hover on touch, and always on the phone layout: show the composed state straight away. */
 @media (hover: none), (max-width: 809px) {
-  .specApp { left: -11.1cqw; top: 20.6cqw; width: 95.4cqw; }
-  .specPreset { left: 65.9cqw; }
-  .specProgress { left: 57.9cqw; }
+  .checkTable { left: -12cqw; top: 7cqw; }
+  .checkReview { left: 43cqw; }
+  .sphere { left: 25cqw; top: 4cqw; width: 50cqw; }
+  .sphereHeard { top: 52cqw; }
   .arturGallery { top: 13cqw; }
   .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
 }
@@ -52,9 +52,6 @@
   .column { gap: 55px; }
 
   /* The phone layout composes the artwork differently. */
-  .specApp { left: -11.7cqw; top: 28.6cqw; width: 88.6cqw; }
-  .specPreset { left: 56.4cqw; top: 14cqw; width: 37.5cqw; rotate: 6deg; }
-  .specProgress { left: 53.1cqw; top: 58.2cqw; width: 40.9cqw; }
   .arturGallery { left: 20.4cqw; top: 40.3cqw; width: 75.9cqw; }
   .arturCard { left: 2cqw; top: 8cqw; width: 36.6cqw; }
   .espressoCover { left: -28.6cqw; top: 7.4cqw; width: 61.7cqw; }

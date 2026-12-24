@@ -1,0 +1,33 @@
+.demo { display: grid; gap: 12px; min-width: 0; }
+.stage {
+  position: relative; overflow: hidden; border-radius: 14px;
+  container-type: inline-size; background: #f0f0f2; /* the product is light in both themes */
+  font-family: var(--font-caption); color: #171717;
+}
+.stage[data-tone="dark"] { background: #0a0a0a; color: #fafafa; }
+:root[data-theme="dark"] .stage[data-tone="dark"] { box-shadow: 0 0 0 1px #2a2a2c; }
+.stage[data-tone="aurora"] { background: #050508 url("/media/zeroleet/aurora.webp") center / cover; color: #fafafa; }
+.stage[data-tone="photo"] { background: #d9d6d1 url("/media/health-check/desk.webp") center / cover; }
+.scene { position: relative; }
+
+.caption { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.caption button { flex: none; padding: 6px 0; margin: -6px 0; color: var(--muted); transition: color .2s; }
+.caption button:hover { color: var(--gold); }
+
+.pointer {
+  position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; opacity: 0;
+  transition: translate .75s cubic-bezier(.45, 0, .2, 1), opacity .3s;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / .3));
+}
+.pointer[data-shown] { opacity: 1; }
+.pointer svg { display: block; transition: scale .15s; transform-origin: 4px 3px; }
+.pointer[data-press] svg { animation: press .4s .75s; }
+@keyframes press { 40% { scale: .78; } }
+
+.typed { display: grid; }
+.typed > * { grid-area: 1 / 1; }
+.ghost { visibility: hidden; }
+.caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: currentColor; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .pointer { display: none; } }
