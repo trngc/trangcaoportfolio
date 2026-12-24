@@ -54,3 +54,11 @@ library, no CSS framework, no animation library.
 the sticky menu on the left (a bar on phones). The animated interfaces are real markup in `components/demo/`: each one is a list
 of steps with durations (`useTimeline`), plays only while on screen, has a pause button and rests on its last step with reduced
 motion. All companies and figures in them are invented. Never replace them with client data.
+
+Every demo shows the whole app in a window on a Mac desktop (`Demo.tsx`), and follows the page's light or dark theme. The
+desktop pictures are in `public/media/desktop`.
+
+## Bookshelf
+
+"Additional works" is `components/home/Bookshelf.tsx`: CSS 3D books that turn to their cover. To add one, put a 640x854 cover
+with a plain top third in `public/media/books` and add an entry to `content/works.ts`.

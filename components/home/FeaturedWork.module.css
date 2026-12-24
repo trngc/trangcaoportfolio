@@ -6,11 +6,12 @@
 /* Every measurement is a share of the card's width (cqw), measured from the Framer site. */
 .section img { position: absolute; max-width: none; transition: all .7s var(--ease); }
 
-.checkTable { left: 8cqw; top: 13cqw; width: 84cqw; border-radius: 10px; box-shadow: 0 14px 40px -14px rgb(0 0 0 / .2); }
-.checkReview { left: 112cqw; top: 38cqw; width: 52cqw; border-radius: 10px; box-shadow: 0 14px 40px -10px rgb(0 0 0 / .28); }
-
-.sphere { left: 17cqw; top: 16cqw; width: 66cqw; }
-.sphereHeard { left: 26cqw; top: 125cqw; width: 48cqw; }
+/* The new case studies show the whole app window on its desktop. */
+.desk { position: absolute; inset: 0; background: url("/media/desktop/light.webp") center / cover; transition: scale .9s var(--ease); }
+:root[data-theme="dark"] .desk { background-image: url("/media/desktop/dark.webp"); }
+.section .window { left: 6cqw; top: 50%; width: 88cqw; translate: 0 -50%; border-radius: 1.2cqw; box-shadow: 0 2.4cqw 6cqw -1.5cqw rgb(0 0 0 / .45); }
+.dark, :root[data-theme="dark"] .light { display: none; }
+:root[data-theme="dark"] .dark { display: block; }
 
 .arturGallery { left: 17cqw; top: 60cqw; width: 78.1cqw; border-radius: 10px; }
 .arturCard { left: 33.7cqw; top: 9.4cqw; width: 32.7cqw; border-radius: 10px; }
@@ -25,10 +26,8 @@
 .accordions img:nth-child(5) { left: 0; top: 5.6cqw; width: 73.1cqw; }
 
 @media (hover: hover) {
-  .section a:hover .checkTable { left: -12cqw; top: 7cqw; }
-  .section a:hover .checkReview { left: 43cqw; }
-  .section a:hover .sphere { left: 25cqw; top: 4cqw; width: 50cqw; }
-  .section a:hover .sphereHeard { top: 52cqw; }
+  .section a:hover .desk { scale: 1.06; }
+  .section a:hover .window { left: 3cqw; width: 94cqw; }
   .section a:hover .arturGallery { top: 13cqw; }
   .section a:hover .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
   .section a:hover .espressoCover { left: -14.3cqw; top: 3.4cqw; width: 43.1cqw; }
@@ -38,10 +37,6 @@
 
 /* No hover on touch, and always on the phone layout: show the composed state straight away. */
 @media (hover: none), (max-width: 809px) {
-  .checkTable { left: -12cqw; top: 7cqw; }
-  .checkReview { left: 43cqw; }
-  .sphere { left: 25cqw; top: 4cqw; width: 50cqw; }
-  .sphereHeard { top: 52cqw; }
   .arturGallery { top: 13cqw; }
   .arturCard { left: 2.9cqw; top: 2.9cqw; width: 21.1cqw; }
 }

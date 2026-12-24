@@ -137,5 +137,5 @@
   .stage { margin: 0 12px 12px; padding: 0 14px; } .pane { height: 260px; }
   .dmg { padding: 26px 6px; }
   .dmg:is([data-step="1"], [data-step="2"]) .z { translate: 49cqw 0; }
-  .flow { grid-template-columns: minmax(0, 1fr); gap: 10px; } .flow ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .flow li { font-size: 11px; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 10px; } .flow ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .flow li { font-size: 10px; }
 }

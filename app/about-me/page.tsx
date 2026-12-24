@@ -1,6 +1,5 @@
 import "@fontsource/podkova/latin-400.css";
 import type { Metadata } from "next";
-import ContactCta from "@/components/site/ContactCta";
 import { Pic } from "@/components/ui/Media";
 import { LINKS } from "@/lib/site";
 import s from "./about.module.css";
@@ -76,7 +75,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <ContactCta action="START A PROJECT" />
     </>
   );
 }

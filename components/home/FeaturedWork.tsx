@@ -13,10 +13,10 @@ export default function FeaturedWork() {
             title="Financial Health Check"
             summary="AI checks the books. The accountant makes the call."
             height={[505, 280]}
-            hover="linear-gradient(140deg, #eef9da 0%, #dfeaff 100%)"
           >
-            <Pic name="health-check/card-table" alt="Balance sheet with an AI check result on every line" className={s.checkTable} />
-            <Pic name="health-check/card-review" alt="" className={s.checkReview} />
+            <span className={s.desk} />
+            <Pic name="health-check/window-light" alt="Balance sheet in the Financial Health Check app, with an AI check result on every line" className={`${s.window} ${s.light}`} />
+            <Pic name="health-check/window-dark" alt="" className={`${s.window} ${s.dark}`} />
           </ProjectCard>
 
           <ProjectCard
@@ -42,11 +42,10 @@ export default function FeaturedWork() {
             title="Zeroleet"
             summary="A voice AI onboarding that knows when to talk and when to just show you."
             height={[640, 380]}
-            hover="#0a0a0a"
-            backdrop="#0a0a0a"
           >
-            <Pic name="zeroleet/card-sphere" alt="A glowing sphere of dots, the face of the voice AI" className={s.sphere} />
-            <Pic name="zeroleet/card-heard" alt="" className={s.sphereHeard} />
+            <span className={s.desk} />
+            <Pic name="zeroleet/window-light" alt="Zeroleet app during a voice call, with a glowing sphere of dots" className={`${s.window} ${s.light}`} />
+            <Pic name="zeroleet/window-dark" alt="" className={`${s.window} ${s.dark}`} />
           </ProjectCard>
 
           <ProjectCard

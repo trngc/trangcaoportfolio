@@ -13,7 +13,7 @@ export type CursorKind = "view" | "soon" | "drag";
  *
  * Position and label are written straight to the DOM. The zone is read again on
  * every frame, because content can move under a still mouse (the ring, the
- * marquee, scrolling).
+ * bookshelf, scrolling).
  */
 export default function Cursor() {
   const chip = useRef<HTMLDivElement>(null);
