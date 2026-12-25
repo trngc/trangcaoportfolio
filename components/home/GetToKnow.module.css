@@ -1,5 +1,5 @@
 /* The whole picture is laid out in shares of its own width (cqw), so it scales as one. */
-.section { --paper: #d3d3d1; container-type: inline-size; background: var(--paper); overflow: hidden; }
+.section { --paper: #d4d4d5; container-type: inline-size; background: var(--paper); overflow: hidden; }
 :root[data-theme="dark"] .section { --paper: #161617; }
 .stage { --x: 40cqw; --y: 19.6cqw; --size: 21cqw; position: relative; height: 58cqw; color: var(--ink); }
 
@@ -11,7 +11,7 @@
 
 /* The card hides the first words and turns the last ones light. */
 .card { position: absolute; left: var(--x); top: var(--y); display: flex; flex-direction: column; width: var(--size); height: var(--size); padding: 1.7cqw; background: #0b0b0c; color: #fafafa; font-size: max(15px, 1.32cqw); line-height: 1.25; }
-:root[data-theme="dark"] .card { background: #f4f4f2; color: #0b0b0c; }
+:root[data-theme="dark"] .card { background: #f4f4f5; color: #0b0b0c; }
 .inner { position: absolute; inset: 0; overflow: hidden; }
 .inner .words { inset: auto; left: calc(var(--x) * -1); top: calc(var(--y) * -1); width: 100cqw; height: 58cqw; }
 .logo { width: 3.2cqw; height: auto; margin: -.4cqw 0 1.4cqw -.3cqw; filter: invert(1); }

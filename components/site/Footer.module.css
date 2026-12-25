@@ -1,5 +1,5 @@
 .footer {
-  --pale: #8f8f8f; --mist: #d9d6d6;
+  --pale: #8f8f8f; --mist: #d8d8d9;
   position: relative; z-index: 1; overflow: hidden; container-type: inline-size;
   display: grid; grid-template-rows: auto 1fr auto; min-height: max(680px, 100svh); padding: 28px var(--gutter) 34px;
   background: var(--bg-pure); color: var(--ink); font-weight: 700; letter-spacing: -.05em;
