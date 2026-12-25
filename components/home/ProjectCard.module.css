@@ -1,17 +1,29 @@
-.card { display: grid; gap: 16px; }
+.card { display: grid; gap: 16px; align-content: start; }
 .text { display: grid; gap: 8px; }
 .summary { font: 400 16px/1.2 var(--font-caption); color: var(--muted); }
 
 .art {
-  position: relative; display: block; overflow: hidden; width: 100%;
-  height: var(--h); container-type: inline-size; background: var(--soft);
+  display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; container-type: inline-size;
+  background: var(--soft) var(--light) center / cover;
 }
-@media (max-width: 809px) { .art { height: var(--h-phone); } }
-.art::before {
-  content: ""; position: absolute; inset: 0; background: var(--hover, none);
-  opacity: 0; transition: opacity .5s;
-}
+:root[data-theme="dark"] .art { background-image: var(--dark); }
 
-@media (hover: hover) {
-  .card:hover .art::before { opacity: 1; }
+/* The same window on every card, measured in shares of the card's width. */
+.window {
+  width: 82cqw; aspect-ratio: 1600 / 995; overflow: hidden; border-radius: 1.3cqw; background: var(--bg-pure);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 2.6cqw 5cqw -1.6cqw rgb(0 0 0 / .28); transition: scale 1.2s var(--ease);
+}
+.window img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.window .dark, :root[data-theme="dark"] .window .light { display: none; }
+:root[data-theme="dark"] .window .dark { display: block; }
+
+.app { display: grid; grid-template-rows: 2.97cqw minmax(0, 1fr); height: 100%; background: #fff; }
+.app p { position: relative; display: flex; align-items: center; gap: .6cqw; padding-left: 1.1cqw; border-bottom: 1px solid #e6e6e8; background: #f5f5f6; }
+.app i { width: 1cqw; height: 1cqw; border-radius: 50%; background: #ff5f57; }
+.app i:nth-child(2) { background: #febc2e; } .app i:nth-child(3) { background: #28c840; }
+.app span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 1.12cqw/1 var(--font-caption); color: #77777c; }
+:root[data-theme="dark"] .app { filter: brightness(.9); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .window { scale: 1.025; }
 }

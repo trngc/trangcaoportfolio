@@ -35,30 +35,6 @@
     "height": 370,
     "source": "images/qAwoSSw52mCRFzscbMrG6LC2eY.png"
   },
-  "home/artur-card": {
-    "file": "/media/home/artur-card.png",
-    "width": 216,
-    "height": 246,
-    "source": "images/iTo7QvaZ7A7efYYWUg0ALaTdDhc.png"
-  },
-  "home/espresso-cover": {
-    "file": "/media/home/espresso-cover.png",
-    "width": 566,
-    "height": 283,
-    "source": "images/G6K5K4mfF8qdTA9rX78lw20t6E.png"
-  },
-  "home/espresso-signup": {
-    "file": "/media/home/espresso-signup.jpg",
-    "width": 675,
-    "height": 519,
-    "source": "images/USRimeRoYwzM83P0qu18OfXesM.jpg"
-  },
-  "home/espresso-accordion": {
-    "file": "/media/home/espresso-accordion.png",
-    "width": 512,
-    "height": 105,
-    "source": "images/pbWVwH1kHS9pJPZYWQW1fgFP3g.png"
-  },
   "home/chuchube": {
     "file": "/media/home/chuchube.png",
     "width": 398,
@@ -1301,8 +1277,24 @@
     "height": 275,
     "source": "images/0pZuDjoPVkBMzSvbHt1eAY4CaSA.gif"
   },
-  "health-check/window-light": {"file": "/media/health-check/window-light.webp", "width": 1600, "height": 995},
-  "health-check/window-dark": {"file": "/media/health-check/window-dark.webp", "width": 1600, "height": 995},
-  "zeroleet/window-light": {"file": "/media/zeroleet/window-light.webp", "width": 1600, "height": 995},
-  "zeroleet/window-dark": {"file": "/media/zeroleet/window-dark.webp", "width": 1600, "height": 995}
+  "health-check/window-light": {
+    "file": "/media/health-check/window-light.webp",
+    "width": 1600,
+    "height": 995
+  },
+  "health-check/window-dark": {
+    "file": "/media/health-check/window-dark.webp",
+    "width": 1600,
+    "height": 995
+  },
+  "zeroleet/window-light": {
+    "file": "/media/zeroleet/window-light.webp",
+    "width": 1600,
+    "height": 995
+  },
+  "zeroleet/window-dark": {
+    "file": "/media/zeroleet/window-dark.webp",
+    "width": 1600,
+    "height": 995
+  }
 }

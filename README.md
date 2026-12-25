@@ -62,3 +62,8 @@ desktop pictures are in `public/media/desktop`.
 
 "Additional works" is `components/home/Bookshelf.tsx`: CSS 3D books that turn to their cover. To add one, put a 640x854 cover
 with a plain top third in `public/media/books` and add an entry to `content/works.ts`.
+
+## Featured cards
+
+The four featured projects share one card (`components/home/ProjectCard.tsx`): the same app window on a plain wall, with the same
+small hover. Only the wall changes, from `public/media/walls` (one light and one dark picture per colour).
