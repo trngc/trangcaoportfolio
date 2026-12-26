@@ -71,7 +71,7 @@ function Shell({ stage = "verify", done = STEPS.length, running, yours = [], fol
       </div></div>
       <div className={s.main}>
         <div className={s.head}>
-          <h4>Meridian Traders</h4><span className={s.chip}>{reviewer ? "Reviewing" : "Editing"}</span>
+          <h4>Acme Traders</h4><span className={s.chip}>{reviewer ? "Reviewing" : "Editing"}</span>
           <span className={s.chip}>Year end <b>28 February 2026</b></span>
           <span className={s.toggle} data-afs={view === "AFS" ? "" : undefined}><span data-spot="xero">Xero</span><span data-spot="afs">AFS</span></span>
         </div>
@@ -146,7 +146,7 @@ function Sheet({ checked = LINES.length, running, edit = {}, open, slot, unfolde
 }
 
 type FrameProps = { timeline: Timeline; label: string; caption: string; pointer?: string | null; press?: boolean; children: ReactNode };
-const Frame = ({ children, ...rest }: FrameProps) => <Demo app={APP} title="Financial Health Check" {...rest}>{children}</Demo>;
+const Frame = ({ children, ...rest }: FrameProps) => <Demo app={APP} title="Financial Health Check" tall {...rest}>{children}</Demo>;
 
 /* ---- opening: Sam works down the balance sheet -------------------------------- */
 

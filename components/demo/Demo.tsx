@@ -12,6 +12,8 @@ export type DemoProps = {
   /** Name in the menu bar and on the window. */
   app: string;
   title?: string;
+  /** A little more height on phones, for screens with a lot of rows. */
+  tall?: boolean;
   /** Extra content on the desktop, under the window. */
   below?: ReactNode;
   /** Where the pretend pointer is: the data-spot of an element inside, or null to hide it. */
@@ -24,7 +26,7 @@ export type DemoProps = {
  * An animated interface, shown whole: a Mac desktop with the app in its window.
  * Desktop and app follow the light or dark theme of the page.
  */
-export default function Demo({ timeline, label, caption, app, title = app, below, pointer, press, children }: DemoProps) {
+export default function Demo({ timeline, label, caption, app, title = app, tall, below, pointer, press, children }: DemoProps) {
   const { ref, playing, toggle } = timeline;
   return (
     <figure className={s.demo}>
@@ -34,7 +36,7 @@ export default function Demo({ timeline, label, caption, app, title = app, below
           <div className={s.menubar}><b>{app}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><time>Thu 9:41</time></div>
           <div className={s.window}>
             <div className={s.titlebar}><i /><i /><i /><span>{title}</span></div>
-            <div className={s.screen}>{children}</div>
+            <div className={s.screen} data-tall={tall ? "" : undefined}>{children}</div>
           </div>
           {below}
           {pointer !== undefined && <Pointer spot={pointer} press={press} />}

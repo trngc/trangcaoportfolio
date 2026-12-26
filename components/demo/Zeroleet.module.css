@@ -47,7 +47,9 @@
 .fields li[data-in] { background: color-mix(in srgb, #3ec27f 16%, var(--z-bg)); }
 .fields li[data-in] span { font-size: 12px; translate: 0 0; }
 .fields li[data-in] b { opacity: 1; translate: 0 0; }
-.heard { width: min(400px, 100%); margin-top: 2px; padding: 14px 18px 16px; border-radius: 13px; background: var(--z-card); text-align: left; }
+/* The read-back is two lines at most, so the card can sit higher, clear of the chapter label. */
+.call:has(.heard) .say > div { min-height: 54px; }
+.heard { width: min(400px, 100%); margin-top: 10px; padding: 14px 18px 16px; border-radius: 13px; background: var(--z-card); text-align: left; }
 .heard h4 { font-size: 15px; font-weight: 600; }
 .heard p, .plan p { display: flex; justify-content: space-between; padding: 7px 8px; margin-inline: -8px; border-radius: 7px; }
 .heard p span, .plan span { color: var(--ui-muted); }
@@ -130,6 +132,7 @@
   .plan { top: 216px; width: calc(100% - 32px); padding-inline: 20px; }
   .say > div { font-size: 17px; }
   .call[data-sphere="small"] .say > div { min-height: 116px; }
+  .heard { margin-top: 2px; }
   .fields { gap: 6px; margin-top: 4px; } .fields li { padding: 9px 11px; } .fields span { font-size: 12px; line-height: 1.25; } .fields li[data-in] span { font-size: 11px; } .fields b { margin-top: 32px; font-size: 13px; }
   .call[data-rough] .ball { width: 230px; } .call[data-rough] .say > div { font-size: 31px; }
   .setup { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }

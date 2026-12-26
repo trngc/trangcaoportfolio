@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { WORKS } from "@/content/works";
 import s from "./Bookshelf.module.css";
@@ -13,6 +13,9 @@ import s from "./Bookshelf.module.css";
  */
 export default function Bookshelf() {
   const [open, setOpen] = useState(2);
+  // Whether the pressed book was already open. Focus lands between press and click and
+  // opens the book, so by the time of the click `open` can no longer tell.
+  const wasOpen = useRef<boolean | null>(null);
 
   return (
     <section className={s.section}>
@@ -32,6 +35,8 @@ export default function Bookshelf() {
           );
           const shared = {
             className: s.slot,
+            onPointerDown: () => { wasOpen.current = index === open; },
+            onPointerCancel: () => { wasOpen.current = null; },
             onFocus: () => setOpen(index),
             "aria-label": `${title}, ${client}${href ? "" : ", coming soon"}`
           };
@@ -45,7 +50,10 @@ export default function Bookshelf() {
               {href ? (
                 <Link href={href} {...shared} onClick={(event: MouseEvent) => {
                   // On touch, the first tap turns the book and the second one opens the case study.
-                  if (index !== open) { event.preventDefault(); setOpen(index); }
+                  // The keyboard has no press, and focus has opened the book by then.
+                  const ready = wasOpen.current ?? index === open;
+                  wasOpen.current = null;
+                  if (!ready) { event.preventDefault(); setOpen(index); }
                 }}>{body}</Link>
               ) : (
                 <button type="button" {...shared} onClick={() => setOpen(index)}>{body}</button>

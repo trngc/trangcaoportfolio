@@ -31,7 +31,8 @@
   .menubar span { display: none; }
   .scene { padding-inline: 10px; padding-bottom: 14px; gap: 12px; }
   .menubar { margin-inline: -10px; }
-  .screen { height: 600px; }
+  .titlebar span { inset-inline: 60px; white-space: nowrap; }
+  .screen { height: 600px; } .screen[data-tall] { height: 648px; }
 }
 
 .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 14px; line-height: 1.4; color: var(--muted); }

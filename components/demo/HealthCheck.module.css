@@ -145,15 +145,18 @@
   .app, .app[data-folded] { grid-template-columns: 0 0 minmax(0, 1fr); }
   .rail { visibility: hidden; overflow: hidden; }
   .main { border: 0; }
-  .head { flex-wrap: wrap; gap: 6px; padding: 12px 14px; }
-  .head h4 { width: 100%; font-size: 17px; }
-  .chip:nth-of-type(1) { display: none; }
+  .head { flex-wrap: wrap; gap: 6px; padding: 12px 10px 6px; }
+  .head h4 { flex: 1; font-size: 17px; white-space: nowrap; }
+  .chip:nth-of-type(1) { display: none; } .toggle { width: 96px; }
+  /* Name and view switch share the first line, the year end goes under them. */
+  .chip { order: 1; margin-right: auto; }
   .tabs { padding: 0 8px; } .tabs span { padding: 8px; } .tabs span:nth-child(n + 4) { display: none; }
-  .row { grid-template-columns: minmax(0, 1fr) 92px 34px; column-gap: 4px; min-height: 46px; padding: 4px 14px; }
+  .row { grid-template-columns: minmax(0, 1fr) 84px 34px; column-gap: 4px; min-height: 41px; padding: 3px 10px; }
+  .th { min-height: 30px; }
   .row > :nth-child(3), .th > :last-child, .legend { display: none; }
   .line .row > :nth-child(2), .line .row > :nth-child(4) { grid-row: 1 / span 2; }
   .row .note { grid-area: 2 / 1; font-size: 12px; line-height: 1.3; }
-  .card { grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 8px 10px; padding: 12px; }
+  .card { grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 8px; padding: 10px 12px; font-size: 12px; } .card p { gap: 6px; padding: 3px 0; } .card h5 { margin-bottom: 3px; }
   .journal { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 14px; }
   .reason { grid-column: 1 / -1; margin: 0; }
   .journal:not([data-trail]) .button { grid-column: 1 / -1; text-align: center; }
