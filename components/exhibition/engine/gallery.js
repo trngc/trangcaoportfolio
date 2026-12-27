@@ -1840,7 +1840,12 @@ function lookThrough() {
   const eye = 2.2,
     back = 12.5,
     start = { playground: -236.7, writing: -211.7, about: -184.7 },
-    cam = new THREE.PerspectiveCamera((2 * Math.atan(eye / back) * 180) / Math.PI, 2.6 / 4.4, back, 120),
+    cam = new THREE.PerspectiveCamera(
+      (2 * Math.atan(eye / back) * 180) / Math.PI,
+      2.6 / 4.4,
+      back + 0.02,
+      120
+    ) /* starts inside the room, clear of the wall behind you */,
     k = small ? 0.6 : 1;
   setTable(true, 0, 0.68);
   playing(false, null);
