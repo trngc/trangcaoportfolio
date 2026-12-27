@@ -41,9 +41,9 @@ export const works = [
 ];
 /** The three side rooms, all in greys: colour belongs to the work. `paint` is how light the walls are, so the lit letters stand out. */
 export const rooms = [
-  { key: 'playground', title: 'Playground', paint: '#949493', label: 'Enter' },
-  { key: 'writing', title: 'Writing', paint: '#b4b4b3', label: 'Enter' },
-  { key: 'about', title: 'About me', paint: '#9c9c9b', label: 'Enter' }
+  { key: 'playground', title: 'Playground', paint: '#c6c6c4', label: 'Enter' },
+  { key: 'writing', title: 'Writing', paint: '#e4e4e2', label: 'Enter' },
+  { key: 'about', title: 'About me', paint: '#c4c4c2', label: 'Enter' }
 ];
 export const more = [
   { img: 'spec-ai', title: 'AI Document Review', from: 'Spec AI', href: '/specai' },

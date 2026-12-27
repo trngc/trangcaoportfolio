@@ -29,7 +29,7 @@ const scene = new THREE.Scene(),
 /* How far the loading is, from 0 to 1: every picture and file counts as it arrives, then every texture as it goes to the graphics card. */
 let arrived = 0,
   tell = () => {};
-const PIECES = 118;
+const PIECES = 115;
 export const onProgress = f => {
   tell = f;
 };
@@ -74,11 +74,11 @@ const wall = (o = {}) =>
   void main(){ if(vR.x>-.5&&distance(vR,vec2(.5))>.5) discard; float l=texture2D(map,vU).r; l=mix(l,pow(l,2.6)*.42,night); vec2 m=vM.xy, px=fwidth(m); float t=1.; vec2 gx=dFdx(m),gy=dFdy(m);
   ${
     o.floor
-      ? `t=.5*(textureGrad(rock,m/4.2,gx/4.2,gy/4.2).r+textureGrad(rock,m.yx/9.7+.3,gy.yx/9.7,gx.yx/9.7).r)/.588; t=1.+(t-1.)*.8; vec2 T=vec2(1.8,.9), j=abs(fract(m/T+.5)-.5)*T; t*=.95+.1*hash(floor(m/T+.5)); t*=1.-.3*max(line(j.x,.003,px.x),line(j.y,.003,px.y)); if(vM.z>.5) t=1.;`
+      ? `t=.5*(textureGrad(rock,m/4.2,gx/4.2,gy/4.2).r+textureGrad(rock,m.yx/9.7+.3,gy.yx/9.7,gx.yx/9.7).r)/.588; t=1.+(t-1.)*.8; vec2 T=vM.z>2.5?vec2(4.,3.):vec2(1.8,.9), j=abs(fract(m/T+.5)-.5)*T; t*=.95+.1*hash(floor(m/T+.5)); t*=1.-.3*max(line(j.x,.003,px.x),line(j.y,.003,px.y)); if(vM.z>2.5) t=1.02+(t-1.)*.42; else if(vM.z>.5) t=1.;`
       : `if(vM.z<.5){ float far=clamp(1.-max(px.x,px.y)*30.,0.,1.); t=mix(.16,1.,smoothstep(.05,.05+px.y,m.y)); t*=1.+.018*(noise(m*.8)-.5)+.03*far*(noise(m*46.)-.5); }
-      `
+      if(vM.z>1.5){ float far=clamp(1.-max(px.x,px.y)*22.,0.,1.); t=1.+.03*(noise(m*.5+3.)-.5)+.028*(noise(m*vec2(1.1,2.6)+9.)-.5)+far*(.034*(noise(m*vec2(6.,15.))-.5)+.045*(noise(m*48.)-.5)); }`
   }
-  vec3 c=vec3(l*t)*vP*mix(vec3(1.,.997,.99),vec3(.99,.99,1.),night); float al=1.; ${o.floor ? 'vec3 e=normalize(cameraPosition-vW); al=mix(.95,.6,pow(1.-abs(e.y),3.));' : ''} gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,al); }`
+  vec3 c=vec3(l*t)*vP*mix(vec3(1.,.997,.99),vec3(.99,.99,1.),night); float al=1.; ${o.floor ? 'vec3 e=normalize(cameraPosition-vW); al=mix(.95,.6,pow(1.-abs(e.y),3.)); if(vM.z>2.5) al=mix(.99,.8,pow(1.-abs(e.y),4.));' : ''} gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,al); }`
   });
 let light,
   polished,
@@ -108,7 +108,7 @@ function rooms(quads, size, floor, skip = () => false) {
     me = [],
     co = [];
   const plain = [1, 1, 1],
-    facade = [0.6, 0.6, 0.6],
+    facade = [0.68, 0.68, 0.68],
     glowing = [1.35, 1.35, 1.35], // the wall with the three doors is grey, so the lit openings in it glow
     painted = [...works, ...doors].map(w => [1, 3, 5].map(i => (parseInt(w.paint.slice(i, i + 2), 16) / 255) * 1.12));
   let n = 0;
@@ -119,7 +119,7 @@ function rooms(quads, size, floor, skip = () => false) {
       flat = Math.abs(q.v[1]) < 0.01,
       L = Math.hypot(...q.u),
       front = !floor && Math.abs(q.o[2] + 131.5) < 0.01 && Math.abs(q.u[2]) < 0.01,
-      kind = q.k === 'light' || q.k === 'plain' || (floor && q.c === 7) ? 1 : 0,
+      kind = q.k === 'light' || q.k === 'plain' || (floor && q.c === 7) ? 1 : floor && q.c === 9 ? 3 : q.k === 'plaster' ? 2 : flat ? 1 : 0,
       sx = Math.sign(q.u[0] + q.u[2]) || 1;
     for (const [a, b] of [
       [0, 0],
@@ -618,7 +618,7 @@ const cast = new THREE.ShaderMaterial({
   float s=a.z*stone(q.xy)+a.x*stone(q.zy+.4)+a.y*stone(q.xz+.7), h=max(a.z*pits(q.xy*34.),max(a.x*pits(q.zy*34.+9.),a.y*pits(q.xz*34.+4.))); h=max(h,.7*(a.z*pits(q.xy*83.+2.)+a.x*pits(q.zy*83.)));
   float g=noise(q.xy*70.+q.z*50.)-.5; N=normalize(N+vec3(g,noise(q.yz*70.+q.x*50.)-.5,0.)*.16);
   float l=.415+.53*max(N.y,0.)+.36*max(-N.x,0.)+.3*max(N.x,0.)-.2*max(-N.y,0.); l*=1.+(s/.588-1.)*.55; l*=1.-.3*h; l*=mix(.72,1.,smoothstep(0.,.35,abs(vW.y))); if(vW.y<0.) l=mix(l*.72,.3,smoothstep(0.,.8,-vW.y)); l*=.97+.06*hash(gl_FragCoord.xy);
-  gl_FragColor=vec4(vec3(l)*vec3(1.,.998,.99),1.); }`
+  gl_FragColor=vec4(vec3(1.-exp(-l*1.75))*vec3(1.,.995,.98),1.); }`
 });
 async function sculpture() {
   cast.uniforms.rock.value = tex(FILES + 'img/concrete.webp');
@@ -717,29 +717,51 @@ function stand(em, gap) {
   return left + a + gap / 2;
 }
 
+/** The morning sky over the building, pale and bright. The rooms have no roof, so it is over all of them. */
+let sky = null;
+function makeSky() {
+  sky = new THREE.Mesh(
+    new THREE.SphereGeometry(190, 32, 24),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader:
+        'varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader:
+        HASH +
+        'varying vec3 vP; void main(){ float h=abs(vP.y); vec3 c=mix(vec3(.985,.985,.98),vec3(.80,.885,.975),smoothstep(.05,.75,h)); c=mix(c,vec3(1.,.985,.95),.5*smoothstep(.35,-1.,vP.x)*(1.-h)); gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,1.); }'
+    })
+  );
+  sky.position.set(0, 0, -20);
+  sky.renderOrder = -5;
+  scene.add(sky);
+}
 async function entrance() {
   await sculpture();
   const shade = soft(300, 640, 9, x => x.fillRect(40, 40, 220, 560));
-  shade.opacity = 0.46;
+  shade.opacity = 0.4;
   const w1 = 3,
-    h1 = 7.2;
+    h1 = 7.2,
+    OFF = 1.05; // clear of the panels
   for (const [i, it] of banners.entries()) {
     const g = new THREE.Group(),
       s = new THREE.Mesh(new THREE.PlaneGeometry((w1 * 300) / 220, (h1 * 640) / 560), shade);
-    s.position.set(0.16, -h1 / 2 - 0.24, 0.012);
+    s.position.set(0.42, -h1 / 2 - 0.5, 0.86);
+    s.renderOrder = 1.2;
     g.add(s);
     const c = new THREE.Mesh(new THREE.PlaneGeometry(w1, h1, 36, 48), cloth(print(await drawBanner(it))));
-    c.position.set(0, -h1 / 2, 0.42);
+    c.position.set(0, -h1 / 2, OFF);
     c.userData = { item: it, w: w1, h: h1 };
     g.add(c);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, w1 + 0.24, 10), steel);
     rod.rotation.z = Math.PI / 2;
-    rod.position.set(0, 0, 0.42);
+    rod.position.set(0, 0, OFF);
     g.add(rod);
     for (const e of [-1, 1]) {
-      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 6, 6), steel);
-      wire.position.set(e * (w1 / 2 + 0.05), 3, 0.42);
-      g.add(wire);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, OFF, 8), steel);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(e * (w1 / 2 + 0.05), 0, OFF / 2);
+      g.add(arm);
     }
     const down = g.clone();
     down.userData.twin = true;
@@ -750,8 +772,8 @@ async function entrance() {
 }
 function hang(small, tight) {
   for (const f of flags) {
-    const k = small ? 0.82 : 1,
-      y = small ? 6.75 : 10.05,
+    const k = small ? 0.8 : 0.86,
+      y = small ? 7.3 : 8.75,
       x = f.side * (small ? 3.62 : tight ? 6.2 : 6.45);
     f.g.position.set(x, y, -26);
     f.down.position.set(x, -y, -26);
@@ -847,27 +869,6 @@ async function boards() {
       })
   );
 }
-function lamps() {
-  // black track lamps, exactly where the baked light comes from
-  const black = new THREE.MeshBasicMaterial({ color: 0x101012 }),
-    glow = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (const [p, to] of data.spots.filter(([p]) => p[2] > -132 || p[2] < -149)) {
-    const g = new THREE.Group(),
-      can = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.36, 14), black),
-      eye = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), glow);
-    can.rotation.x = Math.PI / 2;
-    can.position.z = -0.18;
-    eye.position.z = 0.004;
-    g.add(can, eye);
-    g.position.set(...p);
-    g.lookAt(...to);
-    scene.add(g);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), black);
-    stem.position.set(p[0], p[1] + 0.4, p[2]);
-    scene.add(stem);
-  }
-}
-
 /* ---------- The last room: a gift shop with an information desk in it ---------- */
 const LAST = V(5.9, 0, -149); // the middle of the back wall of the last room
 const sheet = (w, h, W, H, paint) => {
@@ -1168,9 +1169,11 @@ async function shop() {
 
 /* ---------- The playground: a big table seen from the ceiling, with folders and small things to drag around ---------- */
 const PX = 0.0061,
-  TOP = V(0, 0.86, -156.3),
+  TOP = V(0, 0.86, -243.3),
   items = [];
-let top,
+let tilt,
+  flatBed,
+  top,
   tall = null,
   order = 0,
   held = null;
@@ -1207,7 +1210,8 @@ function thing(it, w, h, shadow) {
   g.add(flat);
   shadow.renderOrder = 4;
   flat.add(shadow);
-  scene.add(g);
+  g.position.copy(TOP);
+  flatBed.add(g);
   const o = { it, g, flat, w, h, shadow, parts: [], x: 0, z: 0, turn: 0, up: 0, fan: 0, spread: 0, lit: 1, open: false, order: order++ };
   items.push(o);
   return o;
@@ -1227,10 +1231,10 @@ async function playground() {
     new THREE.MeshBasicMaterial({
       map: print(
         (() => {
-          const [c, x] = sheet2d(1024, 640, '#f4f4f3'),
+          const [c, x] = sheet2d(1024, 640, '#ffffff'),
             l = x.createRadialGradient(512, 300, 80, 512, 320, 640);
           l.addColorStop(0, 'rgba(255,255,255,.75)');
-          l.addColorStop(1, 'rgba(120,120,124,.13)');
+          l.addColorStop(1, 'rgba(120,120,124,.05)');
           x.fillStyle = l;
           x.fillRect(0, 0, 1024, 640);
           return c;
@@ -1244,14 +1248,25 @@ async function playground() {
   slab.position.y = -0.035;
   slab.name = 'slab';
   top.add(slab);
-  for (const i of [-1, 1])
-    for (const j of [-1, 1]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.8, 0.08), tone(0.16));
-      leg.userData.leg = [i, j];
-      leg.position.y = -0.46;
-      top.add(leg);
-    }
-  scene.add(top);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1, TOP.y - 0.07, 1), [
+    tone(0.8),
+    tone(0.8),
+    tone(0.95),
+    tone(0.3),
+    tone(0.88),
+    tone(0.7)
+  ]);
+  plinth.name = 'plinth';
+  plinth.position.set(TOP.x, (TOP.y - 0.07) / 2, TOP.z);
+  scene.add(plinth);
+  top.userData.plinth = plinth;
+  tilt = new THREE.Group();
+  flatBed = new THREE.Group();
+  flatBed.position.copy(TOP).negate();
+  tilt.position.copy(TOP);
+  tilt.add(flatBed);
+  scene.add(tilt);
+  flatBed.add(top);
   const ground = onFloor(
     blur(1.16, 1.24, 34, 0.62, x => x.fillRect(0.1, 0.12, 0.96, 1)),
     0,
@@ -1352,18 +1367,20 @@ async function playground() {
   }
 }
 let fit = 0;
-function setTable(narrow, high) {
+function setTable(narrow, high, size) {
   // lengthwise on a phone; always small enough to be seen whole
-  const k = narrow ? Math.min(1, (high * W) / H / 5.05, high / 11.3) : Math.min(1, (high * W) / H / 9.1, (high * 0.78) / 4.95);
+  const k = size
+    ? size
+    : narrow
+      ? Math.min(1, (high * W) / H / 5.05, high / 11.3)
+      : Math.min(1, (high * W) / H / 9.1, (high * 0.78) / 4.95);
   if (narrow === tall && Math.abs(k - fit) < 0.01) return;
   tall = narrow;
   fit = k;
   const [w, d] = narrow ? [4.75 * k, 8.9 * k] : [8.5 * k, 4.95 * k];
   top.userData.size = [w, d];
-  top.children.forEach(m => {
-    if (m.name === 'slab') m.scale.set(w, 1, d);
-    else m.position.set(m.userData.leg[0] * (w / 2 - 0.25), -0.46, m.userData.leg[1] * (d / 2 - 0.25));
-  });
+  top.children[0].scale.set(w, 1, d);
+  top.userData.plinth.scale.set(w * 0.62, 1, d * 0.5);
   top.userData.ground.scale.set(w, d, 1);
   for (const o of items) {
     const p = narrow ? o.it.tall : o.it.at;
@@ -1374,11 +1391,23 @@ function setTable(narrow, high) {
       o.z = p[1] * PX * k;
       o.home = (-p[2] * Math.PI) / 180;
       o.scale = narrow ? (o.it.loose ? 1.05 : 1.02) * k : (o.it.loose ? 1 : 0.86) * k;
-      o.g.position.set(o.x, TOP.y, TOP.z + o.z);
+      o.g.position.set(TOP.x + o.x, TOP.y, TOP.z + o.z);
     }
   }
   stack();
 }
+/** From the door the tabletop leans towards you, so you can see what is on it. It lies down as you walk up to it. */
+const lean = k => {
+  const a = k * 0.98,
+    half = top.userData.size[1] / 2;
+  tilt.rotation.x = a;
+  tilt.position.y = TOP.y + Math.sin(a) * Math.max(0, half - 0.5);
+  top.userData.ground.scale.y = top.userData.size[1] * Math.cos(a);
+  const p = top.userData.plinth,
+    s = 1 - k * 0.5;
+  p.scale.y = s;
+  p.position.y = ((TOP.y - 0.07) / 2) * s;
+};
 const stack = () => {
   [...items]
     .sort((a, b) => a.order - b.order)
@@ -1710,15 +1739,21 @@ async function writing() {
     art.push({ m: a, mat: m.material, on: 1 });
     for (const s of [-1, 1]) {
       const at = V(x + Math.cos(yaw) * s * 1.2, 0, z - Math.sin(yaw) * s * 1.2),
-        wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.3, 5), steel),
+        wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 2.7, 5), steel),
         clip = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.1), tone(0.07));
-      wire.position.set(at.x, 6.4, at.z);
+      wire.position.set(at.x, 7.1, at.z);
       clip.position.set(at.x, 5.74, at.z);
       clip.rotation.y = yaw;
       scene.add(wire);
       for (const o of [wire, ...both(clip)]) sidePages.push([o, o.position.x]);
     }
   }
+  for (const d of [-0.4, 0.4]) {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 18, 8), steel);
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(0, 8.45, L[1] + d);
+    scene.add(rail);
+  } // the pages hang from two rails across the open roof
   // the machine is one picture; the paper goes in behind its rod
   const px = 4.9 / 1393,
     z = M[1] + 1.1,
@@ -1799,6 +1834,38 @@ function typing() {
 }
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
+const doorways = {};
+/** What you see through a door is the room itself, drawn once from the spot where you stand in the hall. All three share one eye height and one distance, and the rooms are equally deep, so floor lines and wall tops meet. */
+function lookThrough() {
+  const eye = 2.2,
+    back = 12.5,
+    start = { playground: -236.7, writing: -211.7, about: -184.7 },
+    cam = new THREE.PerspectiveCamera((2 * Math.atan(eye / back) * 180) / Math.PI, 2.6 / 4.4, back, 120),
+    k = small ? 0.6 : 1;
+  setTable(true, 0, 0.68);
+  playing(false, null);
+  lean(1);
+  fig.forEach(o => (o.visible = false));
+  figGlow.visible = false;
+  for (const [name, z] of Object.entries(start)) {
+    const to = new THREE.WebGLRenderTarget(780 * k, 1320 * k, {
+      samples: 4,
+      generateMipmaps: true,
+      minFilter: THREE.LinearMipmapLinearFilter
+    });
+    to.texture.anisotropy = 8;
+    show(name);
+    cam.position.set(name === 'about' ? -2.75 : 0, eye, z + back);
+    sky.position.set(0, 0, z);
+    renderer.setRenderTarget(to);
+    renderer.render(scene, cam);
+    doorways[name].uniforms.map.value = to.texture;
+  }
+  renderer.setRenderTarget(null);
+  lean(0);
+  fig.forEach(o => (o.visible = true));
+  figGlow.visible = true;
+}
 async function hall() {
   const [, , me, play, write] = await lettersFor(),
     names = [play, write, me];
@@ -1806,13 +1873,12 @@ async function hall() {
     const x = [-6.7, -3.1, 0.5][i],
       w = 2.6,
       h = 4.4,
-      view = await picked(`${FILES}img/door-${it.key}.webp`),
-      m = sheet(w, h, 780, 1320, (c, W, H) => {
-        c.fillStyle = it.paint;
+      m = sheet(w, h, 8, 8, (c, W, H) => {
+        c.fillStyle = '#eee';
         c.fillRect(0, 0, W, H);
-        if (view) cover(c, view, 0, 0, W, H);
       });
     m.material = paper(m.material.map);
+    doorways[it.key] = m.material;
     m.position.set(x, h / 2, -132.1);
     m.userData = { item: it, w, h };
     both(m);
@@ -1857,8 +1923,9 @@ async function hall() {
   }
 }
 
-/** The About room and the last room have light maps of their own. */
-const apart = q => (q.o[2] < -132.19 && q.o[2] > -149.1) || q.o[2] < -184.6;
+/** The front of the building, the About room and the last room have light maps of their own. */
+const apart = q =>
+  (q.o[2] < -132.19 && q.o[2] > -149.1) || (q.o[2] < -184.6 && q.o[2] > -205) || q.o[2] + Math.min(0, q.u[2], q.v[2]) > -26.05;
 async function lightRoom(name) {
   const room = await file(`${FILES}data/${name}.json`),
     map = tex(`${FILES}img/${name}.png`, false),
@@ -1881,6 +1948,8 @@ async function build() {
   const f = (floorAll = new THREE.Mesh(rooms(data.quads, data.size, true, apart), wall({ floor: true })));
   f.renderOrder = 1;
   scene.add(f);
+  await lightRoom('front');
+  makeSky();
   await entrance();
   const face = (x, z, yaw, d, y) => V(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d);
   // a screen has soft corners: a rounded case, and a face cut to the same outline
@@ -1916,7 +1985,6 @@ async function build() {
     both(shell);
   });
   await boards();
-  lamps();
   await writing();
   await magazines();
   await signs();
@@ -1968,7 +2036,7 @@ async function build() {
       nav,
       stop: stop || nav
     });
-  K(0, [0, 1.75, -8.4], [0, 4.25, -26], [0, -18.6], -1, 'Start');
+  K(0, [0, 1.75, -5.6], [0, 4.35, -26], [0, -18.6], -1, 'Start');
   K(0.5, [0, 2.6, -19.2], [0, 2.7, -34], [0.3, -28.4]);
   K(0.35, [0, 1.95, -24.5], [0, 2.6, -42], [0.5, -32]);
   data.slabs.forEach(([x, z, yaw], i) => {
@@ -1995,17 +2063,18 @@ async function build() {
   K(0.45, [5.9, 2.3, -157.5], [5.9, 2.75, -171.5], [3.4, -168.6], 8, 'Contact');
   // the side rooms, each a short walk of its own
   keys = tracks.playground;
-  far = -33;
+  far = -120;
   K(0, [0, 1.9, -117.6], [0, 1, -124], [4.9, -119.4]);
   K(0.5, [0, 5, -119.6], [0, 0.8, -123.6], [6.6, -123.6]);
   K(0.5, [0, 7.95, -123.3], [0, 0.8, -123.3], [6.4, -128], 9, 'Playground');
   K(0.4, [0, 7.95, -123.3], [0, 0.8, -123.3], [2.6, -129.4], 9);
   keys.at(-1).still = keys.at(-2).still = true; // the view rests here, square to the table
   keys = tracks.writing;
-  far = -50;
+  far = -95;
   K(0, [0, 2.5, -117.4], [0, 3.15, -129], [3.6, -124.4], 5, 'Writing');
   K(1, [0, 2.7, -119.4], [0, 3.3, -129], [3.7, -125.2], 5);
   keys = tracks.about;
+  far = -50;
   K(0, [0, 4.1, -140.2], [0, 4.25, -154], [6.9, -147.6], 6, 'About', 'About me');
   K(1, [-2.4, 4.75, -149.15], [9, 4.75, -149.15], [-7, -144], 7, '', 'Work experience');
   K(0.8, [-2.4, 4.75, -139.6], [9, 4.75, -139.6], [-7, -144], 11, '', 'Education'); // each view faces its wall straight on
@@ -2047,8 +2116,9 @@ export async function layout() {
   camera.updateProjectionMatrix();
   hang(W < 600, W / H < 1.2);
   setTable(W / H < 0.8, 2 * Math.tan((base * Math.PI) / 360) * 7.05);
-  const home = tracks.main;
-  home[0].cam.z = W < 600 ? -12.6 : -8.4;
+  tracks.playground.slice(2).forEach((k, i) => (k.who.x = upright ? 8.4 : [6.4, 2.6][i]));
+  /* out of the picture on a phone */ const home = tracks.main;
+  home[0].cam.z = W < 600 ? -11.4 : -5.6;
   const em = W < 600 ? 1.03 : mix(1.72, 1.9, clamp((W / H - 1) / 0.55));
   home[0].who.set(stand(em, em * 0.27), 0, -23.2);
   for (const k of home)
@@ -2069,8 +2139,8 @@ export async function layout() {
       const k = home.at(-1);
       k.cam.z = -135 + near * 2.7;
     }
-    tracks.writing[1].cam.z = -169.4 + near * 2.1;
-    tracks.writing[0].cam.z = -167.4 + near * 0.3;
+    tracks.writing[1].cam.z = -214.4 + near * 2.1;
+    tracks.writing[0].cam.z = -212.4 + near * 0.3;
   }
   for (const k of home) k.lens = k.cap === 8 ? 9 : k.stop === 'More work' || k.stop === 'Four more' ? 6 : 0;
   tracks.about[0].lens = 5;
@@ -2078,6 +2148,11 @@ export async function layout() {
   if (!ready) {
     sortZones();
     await warmUp();
+    {
+      const t = tall;
+      lookThrough();
+      setTable(t, 2 * Math.tan((base * Math.PI) / 360) * 7.05);
+    }
     show('main');
     ready = true;
   }
@@ -2106,11 +2181,12 @@ function sortZones() {
     mid = V();
   scene.updateMatrixWorld(true);
   for (const o of scene.children) {
-    if (o === figGlow || fig.includes(o) || o.children.some(k => fig.includes(k) || solid[0] === k) || o === floorAll) continue;
+    if (o === sky || o === figGlow || fig.includes(o) || o.children.some(k => fig.includes(k) || solid[0] === k) || o === floorAll)
+      continue;
     box.setFromObject(o);
     if (box.isEmpty()) continue;
     const z = box.getCenter(mid).z;
-    zones[z > -149.2 ? 'main' : z > -163.6 ? 'playground' : z > -184.6 ? 'writing' : 'about'].push(o);
+    zones[z > -150 ? 'main' : z > -208 ? 'about' : z > -234 ? 'writing' : 'playground'].push(o);
   }
 }
 const show = name => {
@@ -2329,6 +2405,7 @@ export function frame() {
       camera.updateProjectionMatrix();
     }
   }
+  sky.position.set(camera.position.x, 0, camera.position.z);
   if (first) lastFig.copy(C);
   const step = Math.hypot(C.x - lastFig.x, C.z - lastFig.z),
     back = C.z > lastFig.z + 1e-4;
@@ -2399,6 +2476,7 @@ export function frame() {
   const above = cap === 9 && A.y > 7.4;
   document.body.classList.toggle('play', above);
   document.body.classList.toggle('climb', cap === 9 && !above);
+  if (keys === tracks.playground) lean(1 - ease(clamp((A.y - 2) / 5.6)));
   playing(above, hit);
   typing();
   document.body.classList.toggle('turned', Math.abs(yaw) > 0.45);

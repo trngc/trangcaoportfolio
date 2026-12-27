@@ -516,7 +516,7 @@ body[data-tone='dark'] .cur:not(.view) {
   .last .caption p,
   .play .caption p {
     margin: 0;
-    color: #fff;
+    color: var(--ink);
   }
   .last .caption p {
     color: var(--ink);
@@ -555,6 +555,13 @@ body[data-tone='dark'] .cur:not(.view) {
 }
 .play .top {
   mix-blend-mode: normal;
+  color: #0b0b0c;
+}
+.play .top img {
+  filter: none;
+}
+.play .hint {
+  color: #0b0b0c;
 }
 .play .top nav a {
   opacity: 1;
@@ -676,6 +683,7 @@ body[data-tone='dark'] .cur:not(.view) {
 }
 [data-room='about']:not(.reading) .top {
   mix-blend-mode: normal;
+  color: #0b0b0c;
 }
 [data-room='about']:not(.reading) .top nav a {
   opacity: 1;
@@ -895,6 +903,24 @@ body[data-tone='dark'] .cur:not(.view) {
   .detail {
     overflow-y: auto;
   }
+}
+/* Outside, in daylight, the first words are dark */
+.hint {
+  color: #0b0b0c;
+}
+
+/* Every room is bright now, so the menu and the hints are always dark. */
+.top,
+body[data-tone='dark'] .top {
+  mix-blend-mode: normal;
+  color: #0b0b0c;
+}
+.top img,
+body[data-tone='dark'] .top img {
+  filter: none;
+}
+.top nav a {
+  opacity: 0.9;
 }
 
 .noscript {
