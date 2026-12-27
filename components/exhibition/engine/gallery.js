@@ -931,8 +931,8 @@ const linkCard = (it, w, h, style, photo) => {
   type(x, s);
   while (x.measureText(it.title).width > W - X - 40) type(x, (s -= 4));
   x.fillText(it.title, X, wide ? 150 : photo ? H * 0.5 + 170 : 190);
-  type(x, wide ? 42 : 52);
-  let k = wide ? 42 : 52;
+  type(x, wide ? 60 : 52);
+  let k = wide ? 60 : 52;
   while (x.measureText(it.small).width > W - X - 40) type(x, (k -= 2));
   x.fillText(it.small, X, H - 52);
   x.strokeStyle = x.fillStyle;
@@ -1003,7 +1003,7 @@ async function shop() {
   ];
   for (const [name, c, r, size] of goods) {
     const im = await picked(`${FILES}img/play/${name}.webp`),
-      gw = Math.min((size * im.width) / im.height, cell * 0.84),
+      gw = Math.min((size * 1.3 * im.width) / im.height, (0.72 * im.width) / im.height, cell * 0.94),
       gh = (gw * im.height) / im.width,
       m = new THREE.Mesh(
         new THREE.PlaneGeometry(gw, gh),
@@ -1021,48 +1021,17 @@ async function shop() {
     sh.renderOrder = 1.9;
     g.add(sh, m);
   }
-  // under it: what each thing on the bench is, printed on the wall like in an exhibition
+  // under it, on the bench: four large cards, each one a link
   const all = [links[0], links[1], mail, links[2]],
     shots = await Promise.all(['spec-ai', 'chuchube', 'noro', 'serava'].map(n => picked(`${FILES}img/b-${n}.webp`)));
   all.forEach((it, i) => {
-    const x = (i - 1.5) * 3.7,
-      pw = 3.4,
-      ph = 1.05,
-      cw = 1.62,
-      ch = 1.02,
-      note = document.createElement('canvas');
-    note.width = 1360;
-    note.height = 420;
-    const c = note.getContext('2d');
-    c.fillStyle = '#0b0b0c';
-    type(c, 190, 700);
-    c.fillText(it.title, 0, 168);
-    const ax = c.measureText(it.title).width + 40;
-    c.strokeStyle = '#0b0b0c';
-    c.lineWidth = 15;
-    c.beginPath();
-    c.moveTo(ax, 162);
-    c.lineTo(ax + 92, 70);
-    c.moveTo(ax + 14, 70);
-    c.lineTo(ax + 92, 70);
-    c.lineTo(ax + 92, 148);
-    c.stroke();
-    type(c, 96);
-    c.fillStyle = '#3c3c40';
-    c.fillText(it.small, 4, 306);
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(pw, ph),
-      new THREE.MeshBasicMaterial({ map: print(note), transparent: true, depthWrite: false })
-    );
-    m.position.set(x + pw / 2 - cw / 2, 2.93, 0.02);
-    m.renderOrder = 1.8;
-    m.userData = { item: it, w: pw, h: ph };
-    hits.push(m);
-    g.add(m);
+    const x = -5.5 + i * 3.3,
+      cw = 2.95,
+      ch = 1.86;
     const card = linkCard(it, cw, ch, it === mail ? 'dark' : 'light', it === mail ? null : shots[i]),
       z = 1.75 - 0.66,
       y = bench + 0.2 + ch / 2 - 0.01,
-      sh = blur(2.1, 0.6, 22, 0.36, x => x.fillRect(0.24, 0.18, 1.62, 0.2));
+      sh = blur(cw + 0.5, 0.6, 22, 0.36, x => x.fillRect(0.25, 0.18, cw, 0.2));
     card.position.set(x, y, z);
     card.rotation.x = -0.12;
     const rest = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, 0.03), tone(it === mail ? 0.1 : 0.8));
@@ -1076,10 +1045,10 @@ async function shop() {
     art.push({ m: card, mat: card.material, on: 1 });
   });
   const vase = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.66, 1.8),
+    new THREE.PlaneGeometry(0.99, 2.7),
     new THREE.MeshBasicMaterial({ map: tex(FILES + 'img/vase.webp'), transparent: true, side: THREE.DoubleSide })
   );
-  vase.position.set(7.18, bench + 0.9, 0.8);
+  vase.position.set(6.72, bench + 1.35, 0.8);
   vase.renderOrder = 2.2;
   g.add(vase);
   // cut into the front of the bench: the light comes from above, so the upper edge of each letter throws a shadow inside it and the lower edge catches the light
@@ -2112,7 +2081,7 @@ async function build() {
   K(0.6, [4.6, 1.95, -125.4], [5.9, 2.1, -146], [5.9, -133]);
   far = 22.5;
   K(0.4, [5.9, 1.9, -153.6], [5.9, 2.4, -171.5], [5.4, -159.2]);
-  K(0.45, [5.9, 2.3, -157.5], [5.9, 2.75, -171.5], [3.4, -168.6], 8, 'Contact');
+  K(0.45, [5.9, 2.3, -157.5], [5.9, 2.75, -171.5], [-2.75, -170.6], 8, 'Contact');
   // the side rooms, each a short walk of its own
   keys = tracks.playground;
   far = -120;
