@@ -35,7 +35,7 @@
   .screen { height: 600px; } .screen[data-tall] { height: 648px; }
 }
 
-.caption { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.caption { display: flex; justify-content: flex-end; align-items: baseline; gap: 20px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .caption button { flex: none; padding: 6px 0; margin: -6px 0; color: var(--muted); transition: color .2s; }
 .caption button:hover { color: var(--gold); }
 

@@ -75,7 +75,7 @@ type Flow = {
   toReview?: number;
 };
 
-function Workflow({ flow, reviewer }: { flow: Flow; reviewer?: boolean }) {
+function Workflow({ flow }: { flow: Flow }) {
   const before = GROUPS.slice(0, flow.group).reduce((sum, group) => sum + group.sam.length + (group.people?.length ?? 0), 0);
   const progress = before + flow.done;
   return (
@@ -89,11 +89,6 @@ function Workflow({ flow, reviewer }: { flow: Flow; reviewer?: boolean }) {
       <div className={s.team}>
         <p><span>Preparer</span><i className={s.av}>M</i><b>Mai Tran</b><Down /></p>
         <p><span>Reviewer</span><i className={s.av} data-rv="">JR</i><b>Jonas Reed</b><Down /></p>
-      </div>
-      <div className={s.role}>
-        <span>View as</span>
-        <span className={s.rb} data-on={reviewer ? undefined : ""}><i className={s.av}>M</i>Preparer</span>
-        <span className={s.rb} data-on={reviewer ? "" : undefined} data-spot="reviewer"><i className={s.av} data-rv="">JR</i>Reviewer</span>
       </div>
       <ol className={s.wflist}>
         {GROUPS.map((group, index) => {
@@ -177,7 +172,7 @@ function Shell({ flow, reviewer, folded, children }: ShellProps) {
           <i><Panel /></i><i>◆</i><i data-on="">▦</i>
           <span className={s.me}>{reviewer ? "J" : "M"}</span><i><Gear /></i>
         </div>
-        <div className={s.wfwrap}><Workflow flow={flow} reviewer={reviewer} /></div>
+        <div className={s.wfwrap}><Workflow flow={flow} /></div>
         <div className={s.main}>
           {folded && (
             <div className={s.minibar}>
@@ -343,7 +338,7 @@ function Detail({ sources, title, children }: { sources: readonly Source[]; titl
   );
 }
 
-type FrameProps = { timeline: Timeline; label: string; caption?: string; pointer?: string | null; press?: boolean; children: ReactNode };
+type FrameProps = { timeline: Timeline; label: string; pointer?: string | null; press?: boolean; children: ReactNode };
 const Frame = ({ children, ...rest }: FrameProps) => <Demo app={APP} title="Fidorn · Financial health check" tall {...rest}>{children}</Demo>;
 
 const VERIFY = 1;
@@ -394,8 +389,7 @@ export function Scattered() {
   const verified = Math.min(step, READ) - (step > MISSING ? 1 : 0);
   return (
     <Frame timeline={timeline}
-      label="The source documents screen. Files from Xero, client emails, a shared drive, the tax portal and payroll are read one by one. Most are verified and one supplier statement is missing, so Sam drafts a request."
-      caption="One year end, evidence from six places. Sam finds it and says what is missing.">
+      label="The source documents screen. Files from Xero, client emails, a shared drive, the tax portal and payroll are read one by one. Most are verified and one supplier statement is missing, so Sam drafts a request.">
       <Shell flow={{ group: 0, done: step === 0 ? 0 : over ? 4 : step < 5 ? 2 : 3, running: step > 0 && !over }}>
         <div className={s.panel} data-docs="">
           <p className={s.ditog}>Source documents · FY Feb 2026<span className={s.dicount}>{step === 0 ? `${FILES.length} documents · not checked yet` : `${verified} of ${FILES.length} verified`}</span><span className={s.btn}><Upload />Upload</span></p>
@@ -431,8 +425,7 @@ export function WhoDoesWhat() {
   const { step } = timeline;
   return (
     <Frame timeline={timeline}
-      label="The checked balance sheet. First the four lines Sam settled are in focus. Then the three lines that need judgment are in focus, each with a question for the accountant, and the workflow marks the person steps."
-      caption="Four lines had a right answer. Three need a person.">
+      label="The checked balance sheet. First the four lines Sam settled are in focus. Then the three lines that need judgment are in focus, each with a question for the accountant, and the workflow marks the person steps.">
       <Shell flow={{ group: VERIFY, done: SAM_STEPS.length, toReview: step >= 2 ? 3 : undefined, cur: step >= 2 ? 0 : undefined }}>
         <Sheet needs={step >= 2 ? 3 : undefined}
           focus={step === 1 ? LINES.filter(line => line.mark === "a").map(line => line.name) : step >= 2 ? YOURS : undefined}
@@ -464,8 +457,7 @@ export function ShowsItsWork() {
   return (
     <Frame timeline={timeline}
       pointer={step === 1 ? "Bank" : step === 3 ? "source" : null} press={step === 1 || step === 3}
-      label="The accountant opens the Bank line and sees the sources Sam compared and why they agree. A click on the bank statement opens it beside the table with the closing balance highlighted."
-      caption="From a tick, to the reason, to the document.">
+      label="The accountant opens the Bank line and sees the sources Sam compared and why they agree. A click on the bank statement opens it beside the table with the closing balance highlighted.">
       <Shell flow={{ group: VERIFY, done: SAM_STEPS.length, toReview: 2 }} folded={doc}>
         <div className={s.split} data-doc={doc ? "" : undefined}>
           <Sheet open={step >= 1 ? "Bank" : undefined} unfolded={step >= 2}
@@ -506,8 +498,7 @@ export function NotSure() {
   return (
     <Frame timeline={timeline}
       pointer={step === 1 ? "Trade receivables" : step === 3 ? "allow" : null} press={step === 1 || step === 3}
-      label="The accountant opens Trade receivables, which Sam marked as needs review. Sam lists what it found and suggests an allowance. The accountant chooses it, and the line shows who decided."
-      caption="Sam brings the facts. The accountant picks.">
+      label="The accountant opens Trade receivables, which Sam marked as needs review. Sam lists what it found and suggests an allowance. The accountant chooses it, and the line shows who decided.">
       <Shell flow={{ group: VERIFY, done: SAM_STEPS.length, toReview: decided ? 1 : 2, cur: 0 }}>
         <Sheet open={step >= 1 ? "Trade receivables" : undefined} unfolded={step >= 2}
           edit={decided ? { "Trade receivables": { mark: "j", note: "Allowance · decided by Mai" } } : {}}
@@ -548,9 +539,8 @@ export function Adjust() {
   const approved = step >= 8;
   return (
     <Frame timeline={timeline}
-      pointer={step === 1 ? "Rounding sum" : step === 4 ? "propose" : step === 6 ? "reviewer" : step === 7 ? "approve" : null} press={step === 1 || step === 4 || step === 6 || step === 7}
-      label="The accountant changes the rounding balance to zero. A journal opens with an account Sam suggests. The accountant types the reason and proposes it. The view switches to the reviewer, who approves it."
-      caption="A number changes only with a journal, a reason and a second person.">
+      pointer={step === 1 ? "Rounding sum" : step === 4 ? "propose" : step === 7 ? "approve" : null} press={step === 1 || step === 4 || step === 7}
+      label="The accountant changes the rounding balance to zero. A journal opens with an account Sam suggests. The accountant types the reason and proposes it. The reviewer then approves it.">
       <Shell flow={{ group: VERIFY, done: SAM_STEPS.length, toReview: approved ? 1 : 2, cur: 0 }} reviewer={reviewer}>
         <Sheet open="Rounding" unfolded={step >= 2}
           edit={{
@@ -621,8 +611,7 @@ export function TwoViews() {
   return (
     <Frame timeline={timeline}
       pointer={timeline.step === 1 ? "afs" : null} press={timeline.step === 1}
-      label="Switching from the Xero view to the annual financial statements view folds eight single accounts into four statement lines with the same totals."
-      caption="Same numbers, two shapes: the books, and the statements they turn into.">
+      label="Switching from the Xero view to the annual financial statements view folds eight single accounts into four statement lines with the same totals.">
       <Shell flow={{ group: 2, done: 3 }}>
         <Sheet view={afs ? "AFS" : "Xero"}
           strip={afs ? <Strip state="grouped" step="As in the financial statements" detail="8 accounts in 4 lines · same totals" />

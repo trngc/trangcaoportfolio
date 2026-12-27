@@ -8,7 +8,6 @@ export type DemoProps = {
   timeline: Timeline;
   /** What the demo shows, for people who cannot see it. */
   label: string;
-  caption?: ReactNode;
   /** Name in the menu bar and on the window. */
   app: string;
   title?: string;
@@ -26,7 +25,7 @@ export type DemoProps = {
  * An animated interface, shown whole: a Mac desktop with the app in its window.
  * Desktop and app follow the light or dark theme of the page.
  */
-export default function Demo({ timeline, label, caption, app, title = app, tall, below, pointer, press, children }: DemoProps) {
+export default function Demo({ timeline, label, app, title = app, tall, below, pointer, press, children }: DemoProps) {
   const { ref, playing, toggle } = timeline;
   return (
     <figure className={s.demo}>
@@ -42,12 +41,11 @@ export default function Demo({ timeline, label, caption, app, title = app, tall,
           {pointer !== undefined && <Pointer spot={pointer} press={press} />}
         </div>
       </div>
-      <figcaption className={s.caption}>
-        <span>{caption}</span>
+      <div className={s.caption}>
         <button type="button" onClick={toggle} aria-label={`${playing ? "Pause" : "Play"} animation: ${label}`}>
           {playing ? "Pause" : "Play"}
         </button>
-      </figcaption>
+      </div>
     </figure>
   );
 }

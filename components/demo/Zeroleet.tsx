@@ -153,7 +153,7 @@ function Call({ speaking, who = "Zeroleet", line, card, reason, status, noted, m
   );
 }
 
-type FrameProps = { timeline: Timeline; label: string; caption: string; pointer?: string | null; press?: boolean; below?: ReactNode; children: ReactNode };
+type FrameProps = { timeline: Timeline; label: string; pointer?: string | null; press?: boolean; below?: ReactNode; children: ReactNode };
 const Frame = ({ children, ...rest }: FrameProps) => <Demo app="Zeroleet" {...rest}>{children}</Demo>;
 
 /* ---- the program panel, chapter by chapter ----------------------------------------- */
@@ -184,8 +184,7 @@ export function Opening() {
   const { who, text } = LINES[step];
   return (
     <Frame timeline={timeline}
-      label="The Zeroleet app during a call. A glowing sphere of dots asks why the company needs a SOC 2 report, the founder answers, and Zeroleet repeats the answer back. Under the words, a small pill shows what Zeroleet is working on."
-      caption="The sphere swells when Zeroleet speaks and settles when it listens. Company and people are made up.">
+      label="The Zeroleet app during a call. A glowing sphere of dots asks why the company needs a SOC 2 report, the founder answers, and Zeroleet repeats the answer back. Under the words, a small pill shows what Zeroleet is working on.">
       <Call speaking={who === "Zeroleet"} who={who}
         line={<Typed key={`${loop}-${step}`} on text={text} speed={38} />}
         reason={["Give Zeroleet the context", "Asking why the program is needed now", "3/39"]}
@@ -246,8 +245,7 @@ export function Setup() {
   return (
     <Frame timeline={timeline}
       pointer={step === 0 ? "install" : null} press={step === 0}
-      label="Setup inside the call. Zeroleet says one short line, then the step shows itself: an Install button, a checklist that ticks off as the app installs, then a QR code that turns into a tick when the phone is linked. The call moves on by itself."
-      caption="One short line, then the step runs by itself and the call moves on.">
+      label="Setup inside the call. Zeroleet says one short line, then the step shows itself: an Install button, a checklist that ticks off as the app installs, then a QR code that turns into a tick when the phone is linked. The call moves on by itself.">
       <Call speaking={step === 0 || step === 5} card={<SetupCard step={step} />}
         line={<Typed key={`${loop}-${phone}`} on text={phone ? "Now let’s link your phone for permissions." : "We’re going to install Zeroleet on this Mac."} speed={30} />}
         reason={phone ? ["Link your phone", "Waiting for the camera scan", "2/39"] : ["Install Zeroleet on this Mac", step === 0 ? "Waiting for the install" : "Installing · Touch ID", "1/39"]}
@@ -277,7 +275,6 @@ export function TalkOrShow() {
   return (
     <Frame timeline={timeline}
       label="The whole onboarding in the app. During Install and Allow access the call shows a checklist and the sphere stays quiet. From the third stage the sphere speaks, Zeroleet asks one question per stage, and the program panel on the right fills in."
-      caption="Eight stages. The voice joins at the third."
       below={
         <div className={s.flow}>
           <div><b>{talking ? "Talk" : "Show"}</b><span className={s.wave} data-on={talking ? "" : undefined}>{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</span></div>
@@ -311,8 +308,7 @@ export function Interview() {
   const noted = got > 0 ? FIELDS[Math.min(got, FIELDS.length) - 1] : null;
   return (
     <Frame timeline={timeline}
-      label="Zeroleet asks one open question about customers. The founder answers in one breath, and four answers are noted one after another in the program panel on the right, so four follow-up questions are skipped."
-      caption="One open question, four answers, no follow-ups.">
+      label="Zeroleet asks one open question about customers. The founder answers in one breath, and four answers are noted one after another in the program panel on the right, so four follow-up questions are skipped.">
       <Call speaking={step === 0} who={step === 0 ? "Zeroleet" : "Maya"}
         line={step === 0
           ? <Typed key={`q${loop}`} on text="Tell me a bit about your customers." />
@@ -343,8 +339,7 @@ export function LastWord() {
   const approved = step >= 4;
   return (
     <Frame timeline={timeline}
-      label="Zeroleet reads back what it heard and shows it on a card, with the word approve in colour. The founder corrects the date by voice, the card updates, and the chapter closes when the founder says Approve."
-      caption="Nothing is final until the person says so.">
+      label="Zeroleet reads back what it heard and shows it on a card, with the word approve in colour. The founder corrects the date by voice, the card updates, and the chapter closes when the founder says Approve.">
       <Call speaking={who === "Zeroleet"} who={who}
         line={<><Typed key={`${loop}-${step}`} on text={text} speed={30} />{asks && <span key={`k${loop}-${step}`} className={s.late} style={{ "--d": `${text.length * 30 + 150}ms` } as CSSProperties}><Say word="approve" heard={false} />.</span>}</>}
         card={
@@ -377,8 +372,7 @@ export function Visible() {
   return (
     <Frame timeline={timeline}
       pointer={step >= 1 && step <= 3 ? "mic" : null} press={step === 1 || step === 3}
-      label="The microphone is muted: the button turns red with a crossed-out icon, and the line above it says the microphone is off. After it is switched back on, the plan opens on the right and the sphere glides over with the call instead of jumping."
-      caption="The mic says when it is off. The sphere travels with you between screens.">
+      label="The microphone is muted: the button turns red with a crossed-out icon, and the line above it says the microphone is off. After it is switched back on, the plan opens on the right and the sphere glides over with the call instead of jumping.">
       <Call speaking={step === 0 || step === 4} muted={muted}
         line={plan ? "Here’s your plan." : "What do customers put into your product?"}
         reason={plan ? ["Build the plan", "SOC 2 Type 2 · ready by April", "6/6"] : ["Your data", "Asking what customers upload", "3/6"]}
@@ -398,7 +392,6 @@ export function Relay() {
   return (
     <Frame timeline={timeline}
       label="The same call screen in the first build and after the clean-up. The first build has a larger type size, a longer speaker label, a mic button without a state and three extra steps in the panel. The cleaned-up screen has one type size, a short label, a labelled mic and only the steps that are needed."
-      caption="One type size, a mic that shows its state, and three steps fewer."
       below={<div className={s.tabs} data-second={clean ? "" : undefined}><span>First build</span><span>After my clean-up</span></div>}>
       <Call rough={!clean} speaking line="So what’s brought SOC 2 up for you now?"
         reason={clean ? ["Give Zeroleet the context", "Asking why the program is needed now", "3/39"] : undefined}

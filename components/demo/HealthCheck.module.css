@@ -52,10 +52,6 @@
 .team svg { color: var(--hc-faint); }
 .av { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--hc-panel2); box-shadow: inset 0 0 0 1px var(--hc-border2); font-size: 9.5px; font-weight: 600; letter-spacing: .19px; color: var(--hc-ink); }
 .av[data-rv] { background: var(--hc-rv-soft); box-shadow: none; color: var(--hc-rv); }
-.role { display: flex; align-items: center; gap: 4px; padding: 8px 14px 10px; border-bottom: 1px solid var(--hc-border); }
-.role > span:first-child { margin-right: 4px; padding: 4px 8px; color: var(--hc-muted); }
-.rb { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--hc-muted); transition: background .35s, color .35s, box-shadow .35s; }
-.rb[data-on] { background: var(--hc-panel2); box-shadow: inset 0 0 0 1px var(--hc-border2); color: var(--hc-ink); }
 
 .wflist { margin: 0; padding: 8px 16px 16px; list-style: none; }
 .wfg { margin: 6px 0 2px; } .wfg:first-child { margin-top: 0; }
