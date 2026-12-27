@@ -57,11 +57,12 @@ function Exhibition() {
           {PAGES.map(page => <li key={page.title}><a href={page.href}>{page.title}</a></li>)}
         </ul>
         <div className="walk" />
-        <div id="veil" className="on wait" aria-hidden="true" />
+        <canvas id="veil" aria-hidden="true" />
+        <div id="wait">Loading</div>
       </main>
       <div className="cur" id="cur" aria-hidden="true"><span>View</span></div>
       <noscript>
-        <style>{"#veil { display: none !important }"}</style>
+        <style>{"#wait { display: none !important }"}</style>
         <p className="noscript"><a href="/classic">Open the simple version of this portfolio</a></p>
       </noscript>
     </>

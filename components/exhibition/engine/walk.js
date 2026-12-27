@@ -34,7 +34,7 @@ $('#nav').onclick = e => {
   else enter('main', { at: 'Work' });
 };
 
-/* The side rooms. Going in or out passes through a sheet of the room's colour, so nobody has to walk past the other rooms. */
+/* The side rooms. The room you leave melts into the one you enter, so nobody has to walk past the other rooms. */
 let now = 'main',
   busy = false;
 const wait = ms => new Promise(f => setTimeout(f, ms)),
@@ -54,29 +54,37 @@ async function enter(room, { through, at, quiet } = {}) {
     const s = at && stops.find(s => s.name === at || s.title === at);
     return s ? s.y : 0;
   };
-  if (room === now) return go(room === 'playground' ? stops.at(-1).y : spot());
+  if (room === now) return go(spot());
   busy = true;
-  const paint = rooms.find(r => r.key === (room === 'main' ? now : room)).paint;
-  veil.style.background = paint;
-  if (through) {
-    gallery.approach(through, true);
-    await wait(still ? 0 : 620);
+  document.body.classList.add('moving');
+  if (through && !still) {
+    gallery.toDoor(through);
+    await wait(640);
   }
-  veil.classList.add('on');
-  await wait(still ? 60 : 420);
+  await gallery.snapshot(veil);
+  veil.className = room === 'main' ? 'on' : 'on in';
   now = room;
   document.body.dataset.room = room;
   gallery.enter(room);
-  stops = await gallery.layout();
+  stops = gallery.stops();
   scrollTo({ top: spot(), behavior: 'instant' });
   if (!quiet)
     try {
       history.pushState({ room }, '', room === 'main' ? '/' : '#' + room);
     } catch {}
+  await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+  veil.classList.add('go');
   await wait(still ? 60 : 260);
-  veil.classList.remove('on');
+  document.body.classList.remove('moving');
+  await wait(still ? 0 : 340);
+  veil.className = '';
   busy = false;
-  if (room === 'playground') go(stops.at(-1).y); // up to the ceiling by itself
+}
+/** At the start of a room, going back means going out. */
+const atStart = () => now !== 'main' && here() <= 0 && scrollY - stops[0].y < 12;
+function backOut() {
+  leave();
+  swiping = true;
 }
 const leave = () => {
   close();
@@ -96,6 +104,7 @@ addEventListener('popstate', () => {
   enter(room, { at: at || (now === 'main' ? undefined : 'Rooms'), quiet: true });
 });
 const step = d => {
+  if (d < 0 && atStart()) return leave();
   const i = here(),
     n = d > 0 ? i + 1 : scrollY - stops[i].y > 40 ? i : i - 1;
   if (stops[n]) go(stops[n].y);
@@ -117,6 +126,9 @@ addEventListener('keydown', e => {
   } else if (e.key === 'ArrowLeft' && !reading) {
     e.preventDefault();
     step(-1);
+  } else if (['ArrowUp', 'PageUp'].includes(e.key) && !reading && !busy && atStart()) {
+    e.preventDefault();
+    leave();
   }
 });
 
@@ -128,7 +140,6 @@ function open(item, here) {
   const place = placeOf(item);
   if (!item.url && place !== now) return enter(place).then(() => open(item));
   if (item.play && !item.url) {
-    if (!here) go(stops.at(-1).y, true);
     return gallery.toggle(item);
   }
   if (item.url) {
@@ -143,7 +154,9 @@ function open(item, here) {
   if (!mesh) return;
   const cap = works.includes(item)
       ? works.indexOf(item)
-      : 4 + [more, articles, story, [...jobs, ...schools]].findIndex(g => g.includes(item)),
+      : schools.includes(item)
+        ? 11
+        : 4 + [more, articles, story, jobs].findIndex(g => g.includes(item)),
     stop = stops.find(s => s.cap === cap);
   const next = stops.slice(stops.indexOf(stop)).find(s => s.cap !== cap);
   home = scrollY;
@@ -222,7 +235,9 @@ addEventListener(
   { passive: true }
 );
 /* While a work is open, a swipe only closes it. The rest of that swipe, trackpad momentum included, is swallowed so the walk stays put. */
-let looked = false,
+let pulled = 0,
+  fromStart = false,
+  looked = false,
   last = 0,
   power = 0,
   axis = '',
@@ -234,9 +249,9 @@ addEventListener(
   e => {
     if (lifted || busy) return e.preventDefault();
     if (e.ctrlKey) return;
-    const now = performance.now(),
+    const when = performance.now(),
       force = Math.abs(e.deltaY) + Math.abs(e.deltaX),
-      gap = now - last;
+      gap = when - last;
     // momentum arrives without a pause and only gets weaker; a pause or a stronger push is a new swipe
     if (reading) {
       e.preventDefault();
@@ -244,17 +259,30 @@ addEventListener(
         close();
         swiping = true;
       }
-    } else if (now - freed < SETTLE || (swiping && (gap < 140 || (gap < 900 && force <= power)))) e.preventDefault();
+    } else if (when - freed < SETTLE || (swiping && (gap < 140 || (gap < 900 && force <= power)))) e.preventDefault();
     else swiping = false;
     if (!e.defaultPrevented) {
       // sideways looks around, up and down walks; one swipe does one or the other
       if (gap > 140 || !axis) axis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 'x' : 'y';
       if (axis === 'x') {
         e.preventDefault();
-        if (gallery.look(e.deltaX * 0.0019)) looked = true;
+        if (now === 'about') travel(e.deltaX * 1.1);
+        else if (gallery.look(e.deltaX * 0.0019)) looked = true;
+      } else if (now !== 'main') {
+        if (gap > 200 || e.deltaY > 0) {
+          pulled = 0;
+          fromStart = atStart();
+        }
+        if (e.deltaY < 0 && atStart()) {
+          e.preventDefault();
+          if (fromStart && (pulled -= e.deltaY) > 50) {
+            pulled = 0;
+            backOut();
+          }
+        }
       }
     }
-    last = now;
+    last = when;
     power = force;
   },
   { passive: false }
@@ -271,6 +299,10 @@ addEventListener(
   'touchmove',
   e => {
     if (lifted) return e.preventDefault();
+    if (!held && !busy && e.touches.length === 1 && e.touches[0].clientY - touchY > 80 && atStart()) {
+      touchY = 1e9;
+      return leave();
+    }
     if (!held || e.touches.length > 1) return;
     e.preventDefault();
     if (reading && Math.abs(e.touches[0].clientY - touchY) > 24) close();
@@ -286,6 +318,17 @@ addEventListener('keydown', e => {
     close();
   }
 });
+/* The About room is one long wall that turns a corner: moving sideways goes along it, and it always comes to rest facing a wall. */
+let rest = 0;
+function travel(px) {
+  looked = true;
+  scrollTo({ top: scrollY + (px * (stops[1].y - stops[0].y)) / innerWidth, behavior: 'instant' });
+  clearTimeout(rest);
+  rest = setTimeout(() => {
+    if (now === 'about' && !grab && !reading) settleView();
+  }, 170);
+}
+const settleView = () => go(stops.reduce((a, b) => (Math.abs(b.y - scrollY) < Math.abs(a.y - scrollY) ? b : a)).y);
 /* The same by dragging with the mouse, or a finger moved sideways */
 let grab = null,
   dragged = false;
@@ -297,7 +340,7 @@ $('#gallery').addEventListener('pointerdown', e => {
     dragged = false;
     return;
   }
-  grab = { x: e.clientX, y: e.clientY, v: 0 };
+  grab = { x: e.clientX, y: e.clientY, v: 0, from: here() };
   dragged = false;
 });
 addEventListener('pointermove', e => {
@@ -314,7 +357,8 @@ addEventListener('pointermove', e => {
     if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - grab.y)) return;
     dragged = true;
   }
-  if (gallery.look(-dx * gallery.perPixel())) looked = true;
+  if (now === 'about') travel(-dx * 1.4);
+  else if (gallery.look(-dx * gallery.perPixel())) looked = true;
   grab.v = mix(grab.v, dx, 0.5);
   grab.x = e.clientX;
 });
@@ -325,8 +369,17 @@ for (const end of ['pointerup', 'pointercancel'])
       gallery.drop();
       return;
     }
-    if (grab && dragged) gallery.look(-grab.v * 7 * gallery.perPixel());
+    const was = grab;
     grab = null;
+    if (was && dragged) {
+      if (now === 'about') {
+        const i = here(),
+          k = stops.reduce((a, b, n) => (Math.abs(b.y - scrollY) < Math.abs(stops[a].y - scrollY) ? n : a), 0),
+          n = Math.abs(was.v) > 5 && k === was.from ? k - Math.sign(was.v) : k;
+        clearTimeout(rest);
+        go((stops[n] || stops[k] || stops[i]).y);
+      } else gallery.look(-was.v * 7 * gallery.perPixel());
+    }
   });
 $('#gallery').addEventListener('click', e => {
   if (dragged) {
@@ -364,12 +417,11 @@ Promise.all(['400', '500', '700'].map(w => document.fonts.load(w + ' 40px Satosh
       now = room;
       document.body.dataset.room = room;
       gallery.enter(room);
-      stops = await gallery.layout();
+      stops = gallery.stops();
     }
     const stop = at && stops.find(s => s.name === at);
     scrollTo({ top: before ? before.y : stop ? stop.y : 0, behavior: 'instant' });
-    veil.classList.remove('on', 'wait');
-    if (room === 'playground' && !before) go(stops.at(-1).y);
+    $('#wait').classList.add('off');
   })
   .catch(error => {
     console.error(error);
@@ -399,7 +451,7 @@ requestAnimationFrame(function loop(t) {
     const last = !n;
     if (last) b.textContent = now === 'main' ? 'Entrance' : 'All rooms';
     $('#next span').textContent = last ? 'Back to' : 'Next';
-    $('#prev').hidden = i < 1;
+    $('#prev').hidden = i < 1 && now === 'main';
     $('#hint').classList.toggle('off', now !== 'main' || scrollY > 60);
     $('#around').classList.toggle('on', !looked && !reading && gallery.canLook());
     const at = now === 'main' ? (i > 0 && stops[i].cap >= 0 && stops[i].cap < 5 ? 'main' : '') : now;

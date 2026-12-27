@@ -226,8 +226,7 @@ export const links = [
     url: 'https://www.linkedin.com/in/thuytrangcao/',
     label: 'Take'
   },
-  { title: 'Instagram', note: 'Design content.', small: '@serenainux', url: 'https://www.instagram.com/serenainux/', label: 'Take' },
-  { title: 'Playground', note: 'Back to the table.', small: 'Small experiments', walk: 'Playground', label: 'Walk' }
+  { title: 'Instagram', note: 'Design content.', small: '@serenainux', url: 'https://www.instagram.com/serenainux/', label: 'Take' }
 ];
 /** Experience, as magazine covers. */
 export const jobs = [
