@@ -222,7 +222,7 @@ export const links = [
   {
     title: 'LinkedIn',
     note: 'Work, and people I met.',
-    small: 'thuytrangcao',
+    small: 'Trang Cao',
     url: 'https://www.linkedin.com/in/thuytrangcao/',
     label: 'Take'
   },

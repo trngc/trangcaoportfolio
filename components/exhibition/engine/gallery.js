@@ -1027,7 +1027,7 @@ async function shop() {
   all.forEach((it, i) => {
     const x = -5.5 + i * 3.3,
       cw = 2.95,
-      ch = 1.86;
+      ch = 1.28;
     const card = linkCard(it, cw, ch, it === mail ? 'dark' : 'light', it === mail ? null : shots[i]),
       z = 1.75 - 0.66,
       y = bench + 0.2 + ch / 2 - 0.01,
@@ -1045,10 +1045,10 @@ async function shop() {
     art.push({ m: card, mat: card.material, on: 1 });
   });
   const vase = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.99, 2.7),
+    new THREE.PlaneGeometry(0.84, 2.29),
     new THREE.MeshBasicMaterial({ map: tex(FILES + 'img/vase.webp'), transparent: true, side: THREE.DoubleSide })
   );
-  vase.position.set(6.72, bench + 1.35, 0.8);
+  vase.position.set(6.72, bench + 1.145, 0.8);
   vase.renderOrder = 2.2;
   g.add(vase);
   // cut into the front of the bench: the light comes from above, so the upper edge of each letter throws a shadow inside it and the lower edge catches the light
