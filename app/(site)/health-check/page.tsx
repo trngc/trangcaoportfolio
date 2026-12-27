@@ -19,6 +19,15 @@ const SECTIONS: readonly StorySection[] = [
     </>
   },
   {
+    id: "role", title: "My role", gist: "The only product designer.",
+    body: (
+      <Say lead="I was the only product designer on Financial Health Check.">
+        <p>Fidorn builds automated accounting tools. Financial Health Check is one of its products, made for an accounting firm in Africa.</p>
+        <p>I have a background in accounting, in tech and in product design. I worked directly with the founders and the engineers, and tested the design with many accountants in Africa.</p>
+      </Say>
+    )
+  },
+  {
     id: "who", title: "Who does what?", gist: "One rule for splitting the work.",
     body: <>
       <Say lead="If a question has a right answer, Sam takes it. If it needs judgment, a person does.">
@@ -80,7 +89,7 @@ export default function HealthCheckPage() {
       name="Financial Health Check"
       title="Financial Health Check"
       lead="A year-end review workspace for an accountant with an AI teammate that checks balance against its evidence."
-      facts={[["Company", "Fidorn"], ["Role", "Product design, end to end"], ["Year", "2026"]]}
+      facts={[["Company", "Fidorn"], ["Role", "Sole product designer"], ["Year", "2026"]]}
       hero={<ReviewRun />}
       sections={SECTIONS}
     />
