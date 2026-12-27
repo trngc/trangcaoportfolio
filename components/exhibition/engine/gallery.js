@@ -29,7 +29,7 @@ const scene = new THREE.Scene(),
 /* How far the loading is, from 0 to 1: every picture and file counts as it arrives, then every texture as it goes to the graphics card. */
 let arrived = 0,
   tell = () => {};
-const PIECES = 115;
+const PIECES = 116;
 export const onProgress = f => {
   tell = f;
 };
@@ -1224,9 +1224,7 @@ const part = (o, m, at = [0, 0, 0], fan = at, wide = fan, size = 1) => {
 async function playground() {
   top = new THREE.Group();
   top.position.copy(TOP);
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(1, 0.07, 1), [
-    tone(0.72),
-    tone(0.72),
+  const slab = new THREE.Mesh(new THREE.BufferGeometry(), [
     new THREE.MeshBasicMaterial({
       map: print(
         (() => {
@@ -1240,25 +1238,36 @@ async function playground() {
         })()
       )
     }),
-    tone(0.25),
-    tone(0.84),
-    tone(0.6)
+    tone(0.86)
   ]);
-  slab.position.y = -0.035;
   slab.name = 'slab';
   top.add(slab);
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1, TOP.y - 0.07, 1), [
-    tone(0.8),
-    tone(0.8),
-    tone(0.95),
-    tone(0.3),
-    tone(0.88),
-    tone(0.7)
-  ]);
-  plinth.name = 'plinth';
-  plinth.position.set(TOP.x, (TOP.y - 0.07) / 2, TOP.z);
-  scene.add(plinth);
-  top.userData.plinth = plinth;
+  const brushed = print(
+    (() => {
+      const [c, x] = sheet2d(512, 8, '#8b8986'),
+        l = x.createLinearGradient(0, 0, 512, 0);
+      [0.42, 0.7, 0.5, 0.86, 0.6, 0.5, 0.72, 0.4, 0.66, 0.9, 0.55, 0.46, 0.42].forEach((v, i, all) => {
+        const g = Math.round(v * 235);
+        l.addColorStop(i / (all.length - 1), `rgb(${g},${g - 2},${g - 5})`);
+      });
+      x.fillStyle = l;
+      x.fillRect(0, 0, 512, 8);
+      return c;
+    })()
+  );
+  const legs = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, TOP.y - THICK, 48, 1, true),
+      new THREE.MeshBasicMaterial({ map: brushed })
+    );
+    leg.userData.side = s;
+    leg.position.y = (TOP.y - THICK) / 2;
+    legs.add(leg);
+  }
+  legs.position.set(TOP.x, 0, TOP.z);
+  scene.add(legs);
+  top.userData.legs = legs;
   flatBed = new THREE.Group();
   scene.add(flatBed);
   flatBed.add(top);
@@ -1362,6 +1371,31 @@ async function playground() {
   }
 }
 let fit = 0;
+const THICK = 0.16;
+/** A thick top with soft corners. */
+function tabletop(w, d) {
+  const r = 0.34,
+    b = 0.03,
+    x = w / 2 - b,
+    y = d / 2 - b,
+    s = new THREE.Shape();
+  s.moveTo(-x + r, -y);
+  s.lineTo(x - r, -y);
+  s.absarc(x - r, -y + r, r, -Math.PI / 2, 0);
+  s.lineTo(x, y - r);
+  s.absarc(x - r, y - r, r, 0, Math.PI / 2);
+  s.lineTo(-x + r, y);
+  s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(-x, -y + r);
+  s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
+  const g = new THREE.ExtrudeGeometry(s, { depth: THICK - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 12 }),
+    p = g.attributes.position,
+    u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / d + 0.5);
+  g.translate(0, 0, -(THICK - b));
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
 function setTable(narrow, high, size) {
   // lengthwise on a phone; always small enough to be seen whole
   const k = size
@@ -1374,8 +1408,13 @@ function setTable(narrow, high, size) {
   fit = k;
   const [w, d] = narrow ? [4.75 * k, 8.9 * k] : [8.5 * k, 4.95 * k];
   top.userData.size = [w, d];
-  top.children[0].scale.set(w, 1, d);
-  top.userData.plinth.scale.set(w * 0.62, 1, d * 0.5);
+  top.children[0].geometry.dispose();
+  top.children[0].geometry = tabletop(w, d);
+  top.userData.legs.children.forEach(l => {
+    const s = l.userData.side;
+    l.position.x = narrow ? 0 : s * w * 0.3;
+    l.position.z = narrow ? s * d * 0.3 : 0;
+  });
   top.userData.ground.scale.set(w, d, 1);
   for (const o of items) {
     const p = narrow ? o.it.tall : o.it.at;
@@ -1818,7 +1857,24 @@ function typing() {
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
 const doorways = {},
-  PEEK = { fov: 46, at: V(TOP.x, TOP.y + 3, TOP.z + 5.2), to: V(TOP.x, TOP.y + 0.1, TOP.z) }; // the walk into the playground starts from this same view
+  stands = [];
+/** The table you glimpse from the hall: one picture, its feet on the floor in the middle of the room, running on past the edge of the door. */
+function standIn(map) {
+  const s = 6.2 / 2074,
+    w = 2200 * s,
+    h = 1320 * s,
+    foot = 1201 * s; // 2074 of the picture's 2200 pixels are the table, which stands on pixel 1201
+  for (const m of [1, -1]) {
+    const o = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    );
+    o.scale.y = m;
+    o.position.set(TOP.x + 1.55, m * (foot - h / 2), TOP.z);
+    o.renderOrder = m > 0 ? 2 : 0.5;
+    stands.push(o);
+  }
+}
 /** What you see through a door is the room itself, drawn once from the spot where you stand in the hall. All three share one eye height and one distance, and the rooms are equally deep, so floor lines and wall tops meet. */
 function lookThrough() {
   const eye = 2.2,
@@ -1831,7 +1887,6 @@ function lookThrough() {
       120
     ) /* starts inside the room, clear of the wall behind you */,
     k = small ? 0.6 : 1;
-  setTable(false, 0, 1);
   playing(false, null);
   fig.forEach(o => (o.visible = false));
   figGlow.visible = false;
@@ -1845,21 +1900,16 @@ function lookThrough() {
     show(name);
     cam.position.set(name === 'about' ? -2.75 : 0, eye, z + back);
     sky.position.set(0, 0, z);
+    const real = [flatBed, top.userData.legs, top.userData.ground];
+    if (name === 'playground') {
+      real.forEach(o => (o.visible = false));
+      scene.add(...stands);
+    }
     renderer.setRenderTarget(to);
     renderer.render(scene, cam);
     if (name === 'playground') {
-      // the table is seen from closer and higher, the middle third of it, so you can tell what lies on it
-      const own = [flatBed, top.userData.plinth, top.userData.ground],
-        seen = scene.children.map(o => o.visible),
-        near = new THREE.PerspectiveCamera(PEEK.fov, 2.6 / 4.4, 0.1, 60);
-      scene.children.forEach(o => (o.visible = own.includes(o)));
-      near.position.copy(PEEK.at);
-      near.lookAt(PEEK.to);
-      renderer.autoClear = false;
-      renderer.clearDepth();
-      renderer.render(scene, near);
-      renderer.autoClear = true;
-      scene.children.forEach((o, i) => (o.visible = seen[i]));
+      scene.remove(...stands);
+      real.forEach(o => (o.visible = true));
     }
     doorways[name].uniforms.map.value = to.texture;
   }
@@ -1950,6 +2000,7 @@ async function build() {
   f.renderOrder = 1;
   scene.add(f);
   await lightRoom('front');
+  standIn(tex(FILES + 'img/table.webp'));
   makeSky();
   await entrance();
   const face = (x, z, yaw, d, y) => V(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d);
