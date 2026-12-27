@@ -1171,8 +1171,7 @@ async function shop() {
 const PX = 0.0061,
   TOP = V(0, 0.86, -243.3),
   items = [];
-let tilt,
-  flatBed,
+let flatBed,
   top,
   tall = null,
   order = 0,
@@ -1260,12 +1259,8 @@ async function playground() {
   plinth.position.set(TOP.x, (TOP.y - 0.07) / 2, TOP.z);
   scene.add(plinth);
   top.userData.plinth = plinth;
-  tilt = new THREE.Group();
   flatBed = new THREE.Group();
-  flatBed.position.copy(TOP).negate();
-  tilt.position.copy(TOP);
-  tilt.add(flatBed);
-  scene.add(tilt);
+  scene.add(flatBed);
   flatBed.add(top);
   const ground = onFloor(
     blur(1.16, 1.24, 34, 0.62, x => x.fillRect(0.1, 0.12, 0.96, 1)),
@@ -1396,18 +1391,6 @@ function setTable(narrow, high, size) {
   }
   stack();
 }
-/** From the door the tabletop leans towards you, so you can see what is on it. It lies down as you walk up to it. */
-const lean = k => {
-  const a = k * 0.98,
-    half = top.userData.size[1] / 2;
-  tilt.rotation.x = a;
-  tilt.position.y = TOP.y + Math.sin(a) * Math.max(0, half - 0.5);
-  top.userData.ground.scale.y = top.userData.size[1] * Math.cos(a);
-  const p = top.userData.plinth,
-    s = 1 - k * 0.5;
-  p.scale.y = s;
-  p.position.y = ((TOP.y - 0.07) / 2) * s;
-};
 const stack = () => {
   [...items]
     .sort((a, b) => a.order - b.order)
@@ -1834,7 +1817,8 @@ function typing() {
 }
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
-const doorways = {};
+const doorways = {},
+  PEEK = { fov: 46, at: V(TOP.x, TOP.y + 3, TOP.z + 5.2), to: V(TOP.x, TOP.y + 0.1, TOP.z) }; // the walk into the playground starts from this same view
 /** What you see through a door is the room itself, drawn once from the spot where you stand in the hall. All three share one eye height and one distance, and the rooms are equally deep, so floor lines and wall tops meet. */
 function lookThrough() {
   const eye = 2.2,
@@ -1843,13 +1827,12 @@ function lookThrough() {
     cam = new THREE.PerspectiveCamera(
       (2 * Math.atan(eye / back) * 180) / Math.PI,
       2.6 / 4.4,
-      back + 0.02,
+      back + 0.005,
       120
     ) /* starts inside the room, clear of the wall behind you */,
     k = small ? 0.6 : 1;
-  setTable(true, 0, 0.68);
+  setTable(false, 0, 1);
   playing(false, null);
-  lean(1);
   fig.forEach(o => (o.visible = false));
   figGlow.visible = false;
   for (const [name, z] of Object.entries(start)) {
@@ -1864,10 +1847,23 @@ function lookThrough() {
     sky.position.set(0, 0, z);
     renderer.setRenderTarget(to);
     renderer.render(scene, cam);
+    if (name === 'playground') {
+      // the table is seen from closer and higher, the middle third of it, so you can tell what lies on it
+      const own = [flatBed, top.userData.plinth, top.userData.ground],
+        seen = scene.children.map(o => o.visible),
+        near = new THREE.PerspectiveCamera(PEEK.fov, 2.6 / 4.4, 0.1, 60);
+      scene.children.forEach(o => (o.visible = own.includes(o)));
+      near.position.copy(PEEK.at);
+      near.lookAt(PEEK.to);
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(scene, near);
+      renderer.autoClear = true;
+      scene.children.forEach((o, i) => (o.visible = seen[i]));
+    }
     doorways[name].uniforms.map.value = to.texture;
   }
   renderer.setRenderTarget(null);
-  lean(0);
   fig.forEach(o => (o.visible = true));
   figGlow.visible = true;
 }
@@ -2069,8 +2065,8 @@ async function build() {
   // the side rooms, each a short walk of its own
   keys = tracks.playground;
   far = -120;
-  K(0, [0, 1.9, -117.6], [0, 1, -124], [4.9, -119.4]);
-  K(0.5, [0, 5, -119.6], [0, 0.8, -123.6], [6.6, -123.6]);
+  K(0, [0, 3.86, -118.1], [0, 0.96, -123.3], [6.9, -119.4]);
+  K(0.5, [0, 5.4, -119.6], [0, 0.8, -123.6], [6.6, -123.6]);
   K(0.5, [0, 7.95, -123.3], [0, 0.8, -123.3], [6.4, -128], 9, 'Playground');
   K(0.4, [0, 7.95, -123.3], [0, 0.8, -123.3], [2.6, -129.4], 9);
   keys.at(-1).still = keys.at(-2).still = true; // the view rests here, square to the table
@@ -2481,7 +2477,6 @@ export function frame() {
   const above = cap === 9 && A.y > 7.4;
   document.body.classList.toggle('play', above);
   document.body.classList.toggle('climb', cap === 9 && !above);
-  if (keys === tracks.playground) lean(1 - ease(clamp((A.y - 2) / 5.6)));
   playing(above, hit);
   typing();
   document.body.classList.toggle('turned', Math.abs(yaw) > 0.45);
