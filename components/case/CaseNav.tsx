@@ -36,7 +36,7 @@ export default function CaseNav({ items }: { items: readonly CaseNavItem[] }) {
 
   return (
     <nav className={s.nav} aria-label="On this page">
-      <Link href="/#project" className={s.edge}><ArrowLeft /> Back</Link>
+      <Link href="/#work" className={s.edge}><ArrowLeft /> Back</Link>
       <ul>
         {items.map(({ id, label }) => (
           <li key={id}>

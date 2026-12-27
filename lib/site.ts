@@ -9,9 +9,10 @@ export const LINKS = {
   chuchubeCafe: "https://chuchubecoffee.web.app/"
 } as const;
 
+/** The rooms of the exhibition, which is the home page. */
 export const NAV = [
-  { label: "Work", href: "/#project" },
-  { label: "About", href: "/about-me" },
+  { label: "Work", href: "/#work" },
+  { label: "Playground", href: "/#playground" },
   { label: "Writing", href: "/#writing" },
-  { label: "Play", href: "/play" }
+  { label: "About", href: "/#about" }
 ] as const;

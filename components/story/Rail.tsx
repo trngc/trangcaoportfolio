@@ -63,7 +63,7 @@ export default function Rail({ items }: { items: readonly RailItem[] }) {
           </li>
         ))}
       </ol>
-      <Link href="/#project" className={s.back}><ArrowLeft /> All work</Link>
+      <Link href="/#work" className={s.back}><ArrowLeft /> All work</Link>
     </nav>
   );
 }

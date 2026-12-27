@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Plain JavaScript that drives the 3D scene and the DOM directly.
+    "components/exhibition/engine/**",
   ]),
 ]);
 
