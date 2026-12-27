@@ -39,11 +39,11 @@ export const works = [
     more: 'A redesign of an online art gallery, to make it clearer and more consistent before its launch.'
   }
 ];
-/** The three side rooms. Each has its own colour: on its door in the hall, and on the walls or floor inside. */
+/** The three side rooms, all in greys: colour belongs to the work. `paint` is how light the walls are, so the lit letters stand out. */
 export const rooms = [
-  { key: 'playground', title: 'Playground', paint: '#f3cf6d', label: 'Enter' },
-  { key: 'writing', title: 'Writing', paint: '#a9c1f0', label: 'Enter' },
-  { key: 'about', title: 'About me', paint: '#f2bcc6', label: 'Enter' }
+  { key: 'playground', title: 'Playground', paint: '#949493', label: 'Enter' },
+  { key: 'writing', title: 'Writing', paint: '#b4b4b3', label: 'Enter' },
+  { key: 'about', title: 'About me', paint: '#9c9c9b', label: 'Enter' }
 ];
 export const more = [
   { img: 'spec-ai', title: 'AI Document Review', from: 'Spec AI', href: '/specai' },
@@ -57,7 +57,7 @@ export const more = [
 ];
 export const articles = [
   {
-    paint: '#f6cdd3',
+    paint: '#dededc',
     title: 'Why hard work in UX often goes unseen',
     date: 'Jan 6, 2026',
     from: 'Jan 6, 2026',
@@ -65,7 +65,7 @@ export const articles = [
     more: 'Many young designers put in endless hours and still struggle to get hired.'
   },
   {
-    paint: '#f4d57e',
+    paint: '#dededc',
     title: 'Dating / Job / Real Estate? Which Market Is the Worst?',
     date: 'Oct 18, 2025',
     from: 'Oct 18, 2025',
@@ -73,7 +73,7 @@ export const articles = [
     more: 'Viewed through the lens of a young, single product designer.'
   },
   {
-    paint: '#c3d3f2',
+    paint: '#dededc',
     title: 'Being single while all the group chats are In Love',
     date: 'Dec 19, 2024',
     from: 'Dec 19, 2024',
@@ -208,18 +208,26 @@ export const things = [
   ['bowlie', 122, [112, 164, 7], [264, 632, 8]],
   ['gift', 104, [-178, 128, -7], null]
 ].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true, label: 'Drag' }));
-/** The last room: the desk is her email, the card rack holds every other link. */
-export const mail = { title: 'Email', small: EMAIL, url: 'mailto:' + EMAIL, label: 'Write' };
+/** The last room: every link, on the bench. */
+export const LEGAL = '© 2026 Trang Cao. All rights reserved.';
+export const mail = { title: 'Email', note: 'Say hello, any time.', small: EMAIL, url: 'mailto:' + EMAIL, label: 'Write' };
 export const links = [
   {
     title: 'Resume',
+    note: 'Take a copy home.',
     small: 'PDF',
     url: 'https://drive.google.com/file/d/1nNPVnEA-fD6dIYaR7BwW_xuEKn2l7Jlf/view?usp=sharing',
     label: 'Take'
   },
-  { title: 'LinkedIn', small: 'thuytrangcao', url: 'https://www.linkedin.com/in/thuytrangcao/', label: 'Take' },
-  { title: 'Instagram', small: '@serenainux', url: 'https://www.instagram.com/serenainux/', label: 'Take' },
-  { title: 'Playground', small: 'Small experiments', walk: 'Playground', label: 'Walk' }
+  {
+    title: 'LinkedIn',
+    note: 'Work, and people I met.',
+    small: 'thuytrangcao',
+    url: 'https://www.linkedin.com/in/thuytrangcao/',
+    label: 'Take'
+  },
+  { title: 'Instagram', note: 'Design content.', small: '@serenainux', url: 'https://www.instagram.com/serenainux/', label: 'Take' },
+  { title: 'Playground', note: 'Back to the table.', small: 'Small experiments', walk: 'Playground', label: 'Walk' }
 ];
 /** Experience, as magazine covers. */
 export const jobs = [

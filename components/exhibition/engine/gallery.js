@@ -7,6 +7,7 @@ import {
   banners,
   links,
   mail,
+  LEGAL,
   rooms as doors,
   folders,
   things,
@@ -53,7 +54,7 @@ const wall = (o = {}) =>
   void main(){ if(vR.x>-.5&&distance(vR,vec2(.5))>.5) discard; float l=texture2D(map,vU).r; l=mix(l,pow(l,2.6)*.42,night); vec2 m=vM.xy, px=fwidth(m); float t=1.; vec2 gx=dFdx(m),gy=dFdy(m);
   ${
     o.floor
-      ? `t=.5*(textureGrad(rock,m/4.2,gx/4.2,gy/4.2).r+textureGrad(rock,m.yx/9.7+.3,gy.yx/9.7,gx.yx/9.7).r)/.588; t=1.+(t-1.)*.8; vec2 T=vec2(1.8,.9), j=abs(fract(m/T+.5)-.5)*T; float plainF=step(.01,1.-min(vP.r,min(vP.g,vP.b))); t=mix(t,1.13+(t-1.)*.12,plainF); t*=mix(.95+.1*hash(floor(m/T+.5)),1.,plainF); t*=1.-.3*max(line(j.x,.003,px.x),line(j.y,.003,px.y));`
+      ? `t=.5*(textureGrad(rock,m/4.2,gx/4.2,gy/4.2).r+textureGrad(rock,m.yx/9.7+.3,gy.yx/9.7,gx.yx/9.7).r)/.588; t=1.+(t-1.)*.8; vec2 T=vec2(1.8,.9), j=abs(fract(m/T+.5)-.5)*T; t*=.95+.1*hash(floor(m/T+.5)); t*=1.-.3*max(line(j.x,.003,px.x),line(j.y,.003,px.y)); if(vM.z>.5) t=1.;`
       : `if(vM.z<.5){ float far=clamp(1.-max(px.x,px.y)*30.,0.,1.); t=mix(.16,1.,smoothstep(.05,.05+px.y,m.y)); t*=1.+.018*(noise(m*.8)-.5)+.03*far*(noise(m*46.)-.5); }
       `
   }
@@ -79,7 +80,7 @@ let light,
 const raw = hex => new THREE.Color(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)); // colours straight to the screen, as the shaders do
 const solid = [],
   vinyl = []; // vinyl: lettering on concrete, dark by day and light by night
-function rooms(quads, size, floor) {
+function rooms(quads, size, floor, skip = () => false) {
   const p = [],
     uv = [],
     r = [],
@@ -87,15 +88,18 @@ function rooms(quads, size, floor) {
     me = [],
     co = [];
   const plain = [1, 1, 1],
+    facade = [0.6, 0.6, 0.6],
+    glowing = [1.35, 1.35, 1.35], // the wall with the three doors is grey, so the lit openings in it glow
     painted = [...works, ...doors].map(w => [1, 3, 5].map(i => (parseInt(w.paint.slice(i, i + 2), 16) / 255) * 1.12));
   let n = 0;
   for (const q of quads) {
-    if ((q.k === 'floor') !== floor || (q.c >= 0 && q.c < 4)) continue; // 0 to 3 are the blocks behind the four screens; the rounded cases stand in their place
+    if ((q.k === 'floor') !== floor || (q.c >= 0 && q.c < 4) || skip(q)) continue; // 0 to 3 are the blocks behind the four screens; the rounded cases stand in their place
     const [x, y, w, h] = q.m,
       dy = q.r ? -0.02 : 0,
       flat = Math.abs(q.v[1]) < 0.01,
       L = Math.hypot(...q.u),
-      kind = q.k === 'light' || q.k === 'plain' ? 1 : 0,
+      front = !floor && Math.abs(q.o[2] + 131.5) < 0.01 && Math.abs(q.u[2]) < 0.01,
+      kind = q.k === 'light' || q.k === 'plain' || (floor && q.c === 7) ? 1 : 0,
       sx = Math.sign(q.u[0] + q.u[2]) || 1;
     for (const [a, b] of [
       [0, 0],
@@ -106,7 +110,19 @@ function rooms(quads, size, floor) {
       const P = [0, 1, 2].map(k => q.o[k] + q.u[k] * a + q.v[k] * b);
       p.push(P[0], P[1] + dy, P[2]);
       me.push(...(flat ? [P[0], P[2]] : [((P[0] * q.u[0] + P[2] * q.u[2]) / L) * sx, P[1]]), kind);
-      co.push(...(q.c >= 0 ? painted[q.c] : plain));
+      co.push(
+        ...(P[2] > -133 && q.c >= 4 && q.c < 7
+          ? glowing
+          : q.c >= 0
+            ? q.c === 8
+              ? [1.12, 1.12, 1.12]
+              : q.c === 7 && P[1] > 6.5 && flat
+                ? [1.4, 1.4, 1.4]
+                : painted[q.c] || plain
+            : front
+              ? facade
+              : plain)
+      );
       uv.push((x + 0.5 + a * (w - 1)) / size[0], 1 - (y + 0.5 + b * (h - 1)) / size[1]);
       r.push(...(q.r ? [a, b] : [-1, -1]));
     }
@@ -268,250 +284,253 @@ function pages(w, h, lift = 1, out = 0) {
   g.setIndex(ix);
   return g;
 }
-async function drawSpread(it) {
+const steel = new THREE.MeshBasicMaterial({ color: 0x8d8d92 }),
+  clear = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
+  rim = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+/** An open magazine held by two wires. It hangs in `at`, on a wall that faces `yaw`. */
+function openBook(it, page, at, yaw, w, h) {
+  const g = new THREE.Group(),
+    k = w / 2.9;
+  g.position.copy(at);
+  g.rotation.y = yaw;
+  scene.add(g);
+  const m = new THREE.Mesh(pages(w, h, k), paper(print(page)));
+  m.userData = { item: it, w, h, out: 0.25 };
+  g.add(m);
+  art.push({ m, mat: m.material, on: 1 });
+  hits.push(m);
+  const blank = paper(print(sheet2d(8, 8, '#f1f1f1')[0]));
+  for (const n of [1, 2]) {
+    const u = new THREE.Mesh(pages(w, h - n * 0.012, k * (1 - n * 0.16), n * 0.05), blank);
+    u.position.y = -n * 0.014;
+    g.add(u);
+  }
+  for (const s of [-1.05 * k, 1.4 * k]) {
+    const z = bulge(1 - Math.abs(s) / (w / 2)) * 1.13 * k + 0.012,
+      bar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, h + 0.2, 6), steel);
+    bar.position.set(s, 0, z);
+    g.add(bar);
+    for (const e of [-1, 1]) {
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.009, 6, 14), steel),
+        pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, z, 6), steel);
+      hook.position.set(s, e * (h / 2 + 0.13), z);
+      pin.rotation.x = Math.PI / 2;
+      pin.position.set(s, e * (h / 2 + 0.13), z / 2);
+      g.add(hook, pin);
+    }
+  }
+}
+/** Work and studies: the cover art on the left page, the name and the role on the right one. */
+async function drawJob(it) {
   const W = 1600,
     H = 1126,
     P = W / 2,
     [c, x] = sheet2d(W, H, '#f8f8f8');
-  if (Array.isArray(it.left)) {
-    x.fillStyle = '#ececee';
-    x.fillRect(0, 0, P, H);
-    const at = [
-      [60, 90, 330],
-      [430, 60, 300],
-      [90, 480, 280],
-      [400, 430, 350],
-      [250, 780, 300]
-    ];
-    for (let i = 0; i < it.left.length; i++) {
-      const im = await picked(`${FILES}img/about/${it.left[i]}.webp`);
-      if (im) {
-        const [X, Y, w] = at[i];
-        x.save();
-        x.translate(X + w / 2, Y + (w * im.height) / im.width / 2);
-        x.rotate((i % 2 ? 1 : -1) * 0.14);
-        x.drawImage(im, -w / 2, (-w * im.height) / im.width / 2, w, (w * im.height) / im.width);
-        x.restore();
-      }
-    }
-  } else if (it.left) {
-    const im = await picked(`${FILES}img/about/${it.left}.webp`);
-    if (im) cover(x, im, 0, 0, P, H, 0.35);
-  } else {
-    x.fillStyle = '#0b0b0c';
-    x.fillRect(0, 0, P, H);
-    x.fillStyle = '#fafafa';
-    fitText(x, 'Let’s', P - 120);
-    x.fillText('Let’s', 54, 360);
-    const s = fitText(x, 'chat', P - 120);
-    x.fillText('chat', 54, 360 + s * 0.82);
-  }
-  x.fillStyle = '#0b0b0c';
-  const words = it.right.split(' '),
-    lines = [];
-  for (const w of words)
-    for (const [k, part] of w.split('|').entries()) {
-      const last = lines.at(-1);
-      if (k === 0 && last && !last.hard && (last.t + ' ' + part).length <= 9) last.t += ' ' + part;
-      else lines.push({ t: part + (w.includes('|') && k === 0 ? '-' : ''), hard: w.includes('|') && k === 0 });
-    }
-  const long = lines.reduce((a, b) => {
-      x.font = '700 100px Satoshi';
-      return x.measureText(a).width > x.measureText(b.t).width ? a : b.t;
-    }, ''),
-    size = fitText(x, long, P - 175, 700, 168);
-  lines.forEach((l, i) => x.fillText(l.t, P + 62, 70 + size * 0.8 + i * size * 0.9));
-  if (it.small) {
-    x.font = '500 31px Satoshi';
-    x.letterSpacing = '-.5px';
-    it.small.forEach((t, i) => x.fillText(t, P + 66, H - 70 - (it.small.length - 1 - i) * 42));
-  }
-  return c;
-}
-async function drawCover(it) {
-  const W = 720,
-    H = 960,
-    [c, x] = sheet2d(W, H, it.bg || '#fafafa');
+  x.fillStyle = it.bg || '#ddd';
+  x.fillRect(0, 0, P, H);
   if (it.img) {
     const im = await picked(`${FILES}img/b-${it.img}.webp`);
-    if (im) cover(x, im, 0, 0, W, H, 1);
+    if (im) cover(x, im, 0, 0, P, H, 1);
   }
-  x.fillStyle = it.ink;
-  const s = fitText(x, it.cover, W - 72),
-    low = /[gjpqy]/.test(it.cover) ? s * 0.2 : 0;
-  x.fillText(it.cover, 32, 30 + s * 0.78);
-  x.font = '500 30px Satoshi';
-  x.letterSpacing = '-.4px';
-  const wrap = it.role
-    .split(' ')
-    .reduce((o, w) => ((o.at(-1) + ' ' + w).length > 30 ? o.push(w) : (o[o.length - 1] = (o.at(-1) + ' ' + w).trim()), o), ['']);
-  wrap.push(...(it.when ? [it.when] : []));
-  wrap.forEach((t, i) => x.fillText(t, 36, 30 + s * 0.78 + low + 56 + i * 38));
   if (it.mark) {
-    x.font = '700 640px Satoshi';
-    x.letterSpacing = '-46px';
-    const w = x.measureText(it.mark).width,
-      k = Math.min(1, (W - 50) / w);
-    x.font = `700 ${640 * k}px Satoshi`;
-    x.textAlign = 'left';
-    x.fillText(it.mark, 20, H - 44);
+    x.fillStyle = it.ink;
+    const s = fitText(x, it.mark, P - 230, 700, 700);
+    x.fillText(it.mark, 150, H - 90 - (/[gjpqy]/.test(it.mark) ? s * 0.16 : 0));
   }
+  x.fillStyle = '#0b0b0c';
+  const s = fitText(x, it.cover, P - 250, 700, 176);
+  x.fillText(it.cover, P + 66, 82 + s * 0.76);
+  const lines = it.role
+    .split(' ')
+    .reduce((o, w) => ((o.at(-1) + ' ' + w).length > 21 ? o.push(w) : (o[o.length - 1] = (o.at(-1) + ' ' + w).trim()), o), ['']);
+  if (it.when) lines.push(it.when);
+  x.font = '500 54px Satoshi';
+  x.letterSpacing = '-1.6px';
+  lines.forEach((t, i) => {
+    x.fillStyle = it.when && i === lines.length - 1 ? '#5b5b60' : '#0b0b0c';
+    x.fillText(t, P + 70, H - 84 - (lines.length - 1 - i) * 66);
+  });
   return c;
 }
-const steel = new THREE.MeshBasicMaterial({ color: 0x8d8d92 }),
-  clear = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
-  rim = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+/** The tiled wall: pictures and words fill whole tiles. [item, what, column, row from the floor, tiles wide, tiles high] */
+async function tiles() {
+  const TILE = 1,
+    X = -9,
+    Z = -204,
+    [hi, poster, late, curious, build, chat] = story,
+    U = 200;
+  const lines = sheet(18, 9, 3600, 1800, (x, W, H) => {
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, W, H);
+    for (let c = 0; c < 18; c++)
+      for (let r = 0; r < 9; r++) {
+        const v = 250 + Math.round(5 * Math.sin(c * 12.9 + r * 78.2));
+        x.fillStyle = `rgb(${v},${v},${v})`;
+        x.fillRect(c * U, r * U, U, U);
+      }
+    x.fillStyle = '#17171a';
+    for (let c = 0; c <= 18; c++) x.fillRect(c * U - 4, 0, 8, H);
+    for (let r = 0; r <= 9; r++) x.fillRect(0, r * U - 4, W, 8);
+  });
+  lines.material = new THREE.MeshBasicMaterial({
+    map: lines.material.map,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.MultiplyBlending
+  });
+  lines.position.set(0, 4.5, Z + 0.008);
+  lines.renderOrder = 0.1;
+  both(lines);
+  const plan = [
+    [hi, 'portrait', 1, 4, 3, 4],
+    [hi, '=About me', 4, 6, 5, 2],
+    [hi, null, 4, 4, 3, 2],
+    [poster, 'poster', 10, 5, 2, 3],
+    [poster, null, 12, 6, 3, 2],
+    [chat, '=Let’s chat', 15, 6, 2, 2],
+    [late, 'late', 14, 3, 3, 3],
+    [late, null, 11, 3, 3, 2],
+    [curious, '*', 7, 2, 3, 3],
+    [curious, null, 4, 2, 3, 2],
+    [build, 'build', 11, 1, 2, 2],
+    [build, null, 13, 1, 3, 2]
+  ];
+  for (const [it, what, c, r, w, h] of plan) {
+    const W = w * U,
+      H = h * U,
+      black = what?.[0] === '=',
+      [k, x] = sheet2d(W, H, black ? '#0b0b0c' : what === '*' ? '#ececee' : '#fcfcfc');
+    if (black) {
+      x.fillStyle = '#fdfdfd';
+      const words = w > 2 ? [what.slice(1)] : what.slice(1).split(' '),
+        s = Math.min(...words.map(t => fitText(x, t, W - (w > 2 ? 190 : 80), 500, 250)));
+      x.font = `500 ${s}px Satoshi`;
+      x.letterSpacing = -s * 0.045 + 'px';
+      words.forEach((t, i) => x.fillText(t, 34, 34 + s * 0.76 + i * s * 0.92));
+      if (w > 2) {
+        x.font = '500 42px Satoshi';
+        x.letterSpacing = '-1px';
+        x.fillText('Trang Cao', 40, H - 38);
+      }
+    } else if (what === '*') {
+      const at = [
+        [44, 50, 200],
+        [356, 40, 170],
+        [50, 300, 170],
+        [310, 290, 230],
+        [215, 425, 130]
+      ];
+      for (let i = 0; i < it.left.length; i++) {
+        const im = await picked(`${FILES}img/about/${it.left[i]}.webp`),
+          [px, py, pw] = at[i];
+        if (im) x.drawImage(im, px, py, pw, (pw * im.height) / im.width);
+      }
+    } else if (what) {
+      const im = await picked(`${FILES}img/about/${what}.webp`);
+      if (im) cover(x, im, 0, 0, W, H, 0.3);
+    } else {
+      x.fillStyle = '#0b0b0c';
+      const size = 74,
+        rows = it.right
+          .split(' ')
+          .reduce((o, t) => ((o.at(-1) + ' ' + t).length > 14 ? o.push(t) : (o[o.length - 1] = (o.at(-1) + ' ' + t).trim()), o), ['']);
+      x.font = `500 ${size}px Satoshi`;
+      x.letterSpacing = '-3px';
+      rows.forEach((t, i) => x.fillText(t, 30, 34 + size * 0.78 + i * size * 1.02));
+      if (it === hi) {
+        x.font = '500 29px Satoshi';
+        x.letterSpacing = '-.4px';
+        it.small.forEach((t, i) => x.fillText(t, 34 + (i % 2) * 270, H - 130 + Math.floor(i / 2) * 44));
+      }
+    }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.045, h - 0.045), null);
+    m.geometry.setAttribute('shade', new THREE.Float32BufferAttribute([1, 1, 0.95, 0.95], 1));
+    m.material = paper(print(k));
+    m.position.set(X + (c + w / 2) * TILE, (r + h / 2) * TILE, Z + 0.02);
+    m.userData = { item: it, w: Math.max(w, 3.4), h: Math.max(h, 2.6), out: 0.05 };
+    both(m);
+    hits.push(m);
+    art.push({ m, mat: m.material, on: 1 });
+  }
+}
+const SHELF = [
+    [5.25, 6],
+    [2.2, 5]
+  ],
+  bookAt = (i, y) => V(9, y, -202.35 + i * 2.8);
 async function magazines() {
-  await Promise.all(
-    story.map(async (it, i) => {
-      const [x, y] = data.spreads[i],
-        w = 2.9,
-        h = 2.04,
-        m = new THREE.Mesh(pages(w, h), paper(print(await drawSpread(it))));
-      m.position.set(x, y, -204);
-      m.userData = { item: it, w, h, out: 0.25 };
-      scene.add(m);
-      art.push({ m, mat: m.material, on: 1 });
-      hits.push(m);
-      const blank = print(sheet2d(8, 8, '#f1f1f1')[0]);
-      for (const k of [1, 2]) {
-        const u = new THREE.Mesh(pages(w, h - k * 0.012, 1 - k * 0.16, k * 0.05), paper(blank));
-        u.position.set(x, y - k * 0.014, -204);
-        scene.add(u);
-      }
-      for (const s of [-1.05, 1.4]) {
-        const z = -204 + bulge(1 - Math.abs(s) / 1.45) * 1.13 + 0.012,
-          bar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, h + 0.2, 6), steel);
-        bar.position.set(x + s, y, z);
-        scene.add(bar);
-        for (const e of [-1, 1]) {
-          const hook = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.009, 6, 14), steel);
-          hook.position.set(x + s, y + e * (h / 2 + 0.13), z);
-          scene.add(hook);
-          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, z + 204, 6), steel);
-          pin.rotation.x = Math.PI / 2;
-          pin.position.set(x + s, y + e * (h / 2 + 0.13), (z - 204) / 2);
-          scene.add(pin);
-        }
-      }
-    })
-  );
-  await Promise.all(
-    [...jobs, ...schools].map(async (it, i) => {
-      // read from left to right, so the first one hangs nearest the end wall
-      const [z, y] = data.mags[i < 6 ? 5 - i : 6 + (4 - (i - 6))],
-        w = 1.56,
-        h = 2.08,
-        g = new THREE.Group();
-      g.position.set(8.8, y, z);
-      g.rotation.order = 'YXZ';
-      g.rotation.y = -Math.PI / 2;
-      g.rotation.x = -0.149;
-      scene.add(g);
-      const face = new THREE.PlaneGeometry(w, h);
-      face.setAttribute('shade', new THREE.Float32BufferAttribute([1, 1, 0.93, 0.93], 1));
-      const m = new THREE.Mesh(face, paper(print(await drawCover(it))));
-      m.position.z = 0.04;
-      m.userData = { item: it, w, h };
-      g.add(m);
-      art.push({ m, mat: m.material, on: 1 });
-      hits.push(m);
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(w - 0.02, h - 0.02, 0.07),
-        [0.8, 0.62, 0.9, 0.55, 0.8, 0.8].map(v => new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v) }))
-      );
-      block.position.z = 0;
-      g.add(block);
-      const tray = new THREE.Group();
-      tray.position.set(9, y - 1.1, z);
-      tray.rotation.y = -Math.PI / 2;
-      scene.add(tray);
-      const W = 1.84,
-        D = 0.5,
-        F = 0.62,
-        B = 1.0; // clear shelf: base, front lip, two slanted sides
-      const face3 = pts => {
-        const q = new THREE.BufferGeometry().setFromPoints(pts);
-        q.setIndex([0, 1, 2, 0, 2, 3]);
-        const f = new THREE.Mesh(q, clear);
-        f.renderOrder = 3;
-        const e = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), rim);
-        e.renderOrder = 4;
-        tray.add(f, e);
-      };
-      face3([V(-W / 2, 0, 0), V(W / 2, 0, 0), V(W / 2, 0, D), V(-W / 2, 0, D)]);
-      face3([V(-W / 2, 0, D), V(W / 2, 0, D), V(W / 2, F, D), V(-W / 2, F, D)]);
-      for (const s of [-1, 1]) face3([V((s * W) / 2, 0, 0), V((s * W) / 2, 0, D), V((s * W) / 2, F, D), V((s * W) / 2, B, 0)]);
-    })
-  );
+  await lightRoom('about');
+  await tiles();
+  const sets = [jobs, schools];
+  for (const [r, [y]] of SHELF.entries())
+    await Promise.all(sets[r].map(async (it, i) => openBook(it, await drawJob(it), bookAt(i, y), -Math.PI / 2, 2.5, 1.76)));
 }
 
-/* ---------- Lit signs: raised letters on the wall with a warm light behind them ---------- */
-const sides = new THREE.MeshBasicMaterial({ color: 0x3a3a3e }),
-  front = new THREE.MeshBasicMaterial({ color: 0x0b0b0c });
-async function signs() {
-  const [work, school, me] = await (await fetch(FILES + 'data/signs.json')).json(),
-    OUT = 0.1,
-    DEEP = 0.09;
-  const hang = (word, em, at, yaw) => {
-    const g = new THREE.Group(),
-      flat = new Path2D();
-    g.position.copy(at);
-    g.rotation.y = yaw;
-    scene.add(g);
-    for (const l of word.letters) {
-      if (!l.d.length) continue;
-      const p = new THREE.ShapePath();
-      for (const [c, ...a] of l.d)
-        c === 'M'
-          ? p.moveTo(...a)
-          : c === 'L'
-            ? p.lineTo(...a)
-            : c === 'Q'
-              ? p.quadraticCurveTo(...a)
-              : c === 'C'
-                ? p.bezierCurveTo(...a)
-                : 0;
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(p.toShapes(), { depth: DEEP / em, curveSegments: 14, bevelEnabled: false }), [
-        front,
-        sides
-      ]);
-      m.scale.setScalar(em);
-      m.position.set(l.x * em, 0, OUT);
-      g.add(m);
-      flat.addPath(new Path2D(l.d.map(([c, ...a]) => c + a.join(' ')).join('')), new DOMMatrix([1, 0, 0, 1, l.x, 0]));
-    }
-    const w = word.w * em + 1.4,
-      h = em + 1.2,
-      W = 1024,
-      H = Math.round((W * h) / w),
-      [c, x] = sheet2d(W, H, '#000'),
-      k = W / w;
-    x.shadowOffsetX = 4000;
-    for (const [r, tone] of [
-      [0.36, 'rgba(255,196,120,.75)'],
-      [0.16, 'rgba(255,214,150,.8)'],
-      [0.06, 'rgba(255,236,200,.8)']
-    ]) {
-      x.shadowColor = tone;
-      x.shadowBlur = r * k;
-      x.save();
-      x.setTransform(k * em, 0, 0, -k * em, 0.7 * k - 4000, H - 0.7 * k);
-      x.fill(flat);
-      x.restore();
-    }
-    const halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ map: print(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+/* ---------- Lit signs: raised letters on the wall in white, with a soft white light behind them ---------- */
+const sides = new THREE.MeshBasicMaterial({ color: 0x6e6e70 }),
+  front = new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  OUT = 0.1,
+  DEEP = 0.09;
+const ink = [new THREE.MeshBasicMaterial({ color: 0x0b0b0c }), new THREE.MeshBasicMaterial({ color: 0x4a4a4e })];
+const litWord = (word, em, at, yaw, plain) => {
+  const g = new THREE.Group(),
+    flat = new Path2D();
+  g.position.copy(at);
+  g.rotation.y = yaw;
+  scene.add(g);
+  for (const l of word.letters) {
+    if (!l.d.length) continue;
+    const p = new THREE.ShapePath();
+    for (const [c, ...a] of l.d)
+      c === 'M'
+        ? p.moveTo(...a)
+        : c === 'L'
+          ? p.lineTo(...a)
+          : c === 'Q'
+            ? p.quadraticCurveTo(...a)
+            : c === 'C'
+              ? p.bezierCurveTo(...a)
+              : 0;
+    const m = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(p.toShapes(), { depth: DEEP / em, curveSegments: 14, bevelEnabled: false }),
+      plain ? ink : [front, sides]
     );
-    halo.position.set(w / 2 - 0.7, h / 2 - 0.7, 0.012);
-    g.add(halo);
-  };
-  const row = (word, [z, y]) => hang(word, 0.56, V(9, y + 1.27, z - 0.78), -Math.PI / 2);
-  row(work, data.mags[5]);
-  row(school, data.mags[10]);
-  const [x, y] = data.spreads[0];
-  hang(me, 0.8, V(x - 1.45, y + 1.4, -204), 0);
+    m.scale.setScalar(em);
+    m.position.set(l.x * em, 0, OUT);
+    g.add(m);
+    flat.addPath(new Path2D(l.d.map(([c, ...a]) => c + a.join(' ')).join('')), new DOMMatrix([1, 0, 0, 1, l.x, 0]));
+  }
+  if (plain) return;
+  const w = word.w * em + 1.4,
+    h = em + 1.2,
+    W = 1024,
+    H = Math.round((W * h) / w),
+    [c, x] = sheet2d(W, H, '#000'),
+    k = W / w;
+  x.shadowOffsetX = 4000;
+  for (const [r, tone] of [
+    [0.5, 'rgba(255,255,255,.2)'],
+    [0.2, 'rgba(255,255,255,.13)']
+  ]) {
+    x.shadowColor = tone;
+    x.shadowBlur = r * k;
+    x.save();
+    x.setTransform(k * em, 0, 0, -k * em, 0.7 * k - 4000, H - 0.7 * k);
+    x.fill(flat);
+    x.restore();
+  }
+  const halo = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: print(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  halo.position.set(w / 2 - 0.7, h / 2 - 0.7, 0.012);
+  g.add(halo);
+};
+let words = null;
+const lettersFor = async () => (words ||= await (await fetch(FILES + 'data/signs.json')).json());
+async function signs() {
+  const [work, school] = await lettersFor();
+  for (const [i, word] of [work, school].entries()) litWord(word, 0.56, bookAt(0, SHELF[i][0]).add(V(0, 1.24, -1.25)), -Math.PI / 2);
 }
 
 /* ---------- The entrance: a raised name and two linen banners ---------- */
@@ -814,7 +833,7 @@ function lamps() {
   // black track lamps, exactly where the baked light comes from
   const black = new THREE.MeshBasicMaterial({ color: 0x101012 }),
     glow = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (const [p, to] of data.spots) {
+  for (const [p, to] of data.spots.filter(([p]) => p[2] > -132 || p[2] < -149)) {
     const g = new THREE.Group(),
       can = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.36, 14), black),
       eye = new THREE.Mesh(new THREE.CircleGeometry(0.075, 16), glow);
@@ -832,11 +851,7 @@ function lamps() {
 }
 
 /* ---------- The last room: a gift shop with an information desk in it ---------- */
-const LAST = V(6.15, 0, -141.9),
-  DESK = 1,
-  racks = [];
-let spin = 0,
-  turn = 0;
+const LAST = V(5.9, 0, -149); // the middle of the back wall of the last room
 const sheet = (w, h, W, H, paint) => {
   const c = document.createElement('canvas');
   c.width = W;
@@ -918,214 +933,183 @@ const linkCard = (it, w, h, style, photo) => {
   m.userData = { item: it, w, h };
   return m;
 };
-async function desk() {
-  const g = new THREE.Group(),
-    w = 3.9,
-    h = 1.08,
-    d = 1.15,
-    mine = (m, w, h) => {
-      m.userData = { item: mail, w, h };
-      hits.push(m);
-      return m;
-    };
-  g.position.copy(LAST);
-  g.position.x += DESK;
-  const face = sheet(w, h, 1444, 400, (x, W, H) => {
-    const f = x.createLinearGradient(0, 0, 0, H);
-    f.addColorStop(0, '#d9d9d8');
-    f.addColorStop(1, '#a9a9a8');
-    x.fillStyle = f;
-    x.fillRect(0, 0, W, H);
-    type(x, 236, 700);
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    const p = [W / 2, H * 0.53];
-    x.fillStyle = '#f4f4f3';
-    x.fillText('SAY HELLO', p[0] + 3, p[1] + 4);
-    x.fillStyle = '#7b7b7a';
-    x.fillText('SAY HELLO', ...p); // carved: dark at the upper edge, lit at the lower one
-    const t = document.createElement('canvas');
-    t.width = W;
-    t.height = H;
-    const y = t.getContext('2d');
-    type(y, 236, 700);
-    y.textAlign = 'center';
-    y.textBaseline = 'middle';
-    y.fillStyle = '#a3a3a2';
-    y.fillText('SAY HELLO', ...p);
-    y.globalCompositeOperation = 'destination-in';
-    y.fillText('SAY HELLO', p[0] + 6, p[1] + 9);
-    x.drawImage(t, 0, 0);
-  });
-  face.position.set(0, h / 2, d / 2 + 0.002);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [tone(0.62), tone(0.62), tone(0.97), tone(0.3), tone(0.7), tone(0.6)]);
-  body.position.y = h / 2;
-  const top = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.07, d + 0.1), [
-    tone(0.8),
-    tone(0.8),
-    tone(0.985),
-    tone(0.4),
-    tone(0.9),
-    tone(0.7)
-  ]);
-  top.position.y = h + 0.035;
-  g.add(mine(body, w, h), mine(face, w, h), mine(top, w, h));
-  g.add(
-    onFloor(
-      blur(w + 0.5, d + 0.5, 26, 0.5, x => x.fillRect(0.25, 0.25, w, d)),
-      0,
-      0
-    )
-  );
-  const c = linkCard(mail, 1.3, 0.86, 'dark'),
-    stand = new THREE.Group(),
-    foot = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.035, 0.28), tone(0.82)),
-    sh = blur(1.7, 0.6, 20, 0.42, x => x.fillRect(0.18, 0.16, 1.34, 0.24));
-  c.position.set(0, 0.45, 0.02);
-  foot.position.set(0, 0.02, -0.02);
-  stand.add(c, foot);
-  stand.position.set(-0.85, h + 0.07, 0.1);
-  stand.rotation.x = -0.13;
-  sh.rotation.x = -Math.PI / 2;
-  sh.position.set(-0.8, h + 0.074, -0.04);
-  sh.renderOrder = 2;
-  g.add(sh, stand);
-  hits.push(c);
-  art.push({ m: c, mat: c.material, on: 1 });
-  const v = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.72, 1.96),
-    new THREE.MeshBasicMaterial({ map: tex(FILES + 'img/vase.webp'), transparent: true, side: THREE.DoubleSide })
-  );
-  v.position.set(1.36, h + 0.07 + 0.96, 0.1);
-  v.renderOrder = 2.2;
-  const vs = blur(0.9, 0.5, 22, 0.45, x => {
-    x.beginPath();
-    x.ellipse(0.45, 0.25, 0.2, 0.1, 0, 0, 7);
-    x.fill();
-  });
-  vs.rotation.x = -Math.PI / 2;
-  vs.position.set(1.38, h + 0.075, 0.1);
-  vs.renderOrder = 2;
-  g.add(vs, v);
-  const b = [5.2, 2.3],
-    board = sheet(...b, 1800, 796, (x, W, H) => {
-      x.fillStyle = '#fdfdfd';
-      x.fillRect(0, 0, W, H);
-      x.fillStyle = '#0b0b0c';
-      type(x, 190);
-      x.fillText('Let’s build', 84, 258);
-      x.fillText('something together.', 84, 458);
-      type(x, 82);
-      x.fillText(mail.small, 88, H - 92);
-      x.strokeStyle = '#0b0b0c';
-      x.lineWidth = 11;
-      x.beginPath();
-      x.moveTo(W - 176, H - 88);
-      x.lineTo(W - 96, H - 168);
-      x.moveTo(W - 160, H - 168);
-      x.lineTo(W - 96, H - 168);
-      x.lineTo(W - 96, H - 104);
-      x.stroke();
-    });
-  board.position.set(0, 4.15, -4.45);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], 0.1), [tone(0.7), tone(0.7), tone(0.98), tone(0.5), tone(0.9), tone(0.9)]);
-  frame.position.set(0, 4.15, -4.505);
-  g.add(frame, mine(board, ...b));
-  return settle(g);
-}
+/* ---------- The last room: a bright white shop. Souvenirs on a glowing shelf, and her links on a long bench ---------- */
 async function shop() {
+  await lightRoom('last');
+  const G = LAST.x,
+    back = LAST.z,
+    bench = 0.86,
+    front = back + 1.75;
   const g = new THREE.Group();
-  g.position.copy(LAST);
-  const spinner = new THREE.Group();
-  spinner.position.set(-3.05, 0, 1.1);
-  spinner.scale.setScalar(1.12);
-  const photos = await Promise.all(['spec-ai', 'chuchube', 'noro', 'serava'].map(n => picked(`${FILES}img/b-${n}.webp`))),
-    R = 0.4,
-    w = 0.74,
-    h = 0.5,
-    rod = (a, b, t = 0.009) => {
-      const L = a.distanceTo(b),
-        m = new THREE.Mesh(new THREE.CylinderGeometry(t, t, L, 6), steel);
-      m.position.copy(a).lerp(b, 0.5);
-      m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-      return m;
-    };
-  spinner.add(rod(V(0, 0, 0), V(0, 2.95, 0), 0.03));
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.05, 40), tone(0.5));
-  base.position.y = 0.025;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.001, 40), tone(0.78));
-  cap.position.y = 0.052;
-  spinner.add(base, cap);
-  for (let f = 0; f < 4; f++) {
-    const side = new THREE.Group();
-    side.rotation.y = (f * Math.PI) / 2;
-    spinner.add(side);
-    for (const e of [-1, 1]) side.add(rod(V(e * 0.4, 0.42, R), V(e * 0.4, 2.86, R)));
-    links.forEach((it, i) => {
-      const c = linkCard(it, w, h, (f + i) % 2 ? 'dark' : 'light', photos[(f + i) % 4]),
-        y = 2.56 - i * 0.62,
-        back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), tone(0.66));
-      c.position.set(0, y, R + 0.05);
-      c.rotation.x = -0.16;
-      back.position.set(0, y, R + 0.046);
-      back.rotation.x = -0.16;
-      side.add(back, c);
-      hits.push(c);
-      art.push({ m: c, mat: c.material, on: 1 });
-      side.add(rod(V(-0.4, y - 0.27, R + 0.13), V(0.4, y - 0.27, R + 0.13)), rod(V(-0.4, y - 0.19, R + 0.13), V(0.4, y - 0.19, R + 0.13)));
-      for (const e of [-1, 1])
-        side.add(
-          rod(V(e * 0.4, y - 0.27, R), V(e * 0.4, y - 0.27, R + 0.13)),
-          rod(V(e * 0.4, y - 0.19, R), V(e * 0.4, y - 0.19, R + 0.13))
-        );
+  g.position.set(G, 0, back);
+  const [, , , , , title] = await lettersFor();
+  // the shelf: two rows of lit boxes with white dividers, and small things in some of them
+  const cols = 16,
+    w = 14.4,
+    x0 = -w / 2,
+    y0 = 3.05,
+    h = 0.8,
+    cell = w / cols,
+    glow = sheet(w, h * 2, 2048, 228, (x, W, H) => {
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, W, H);
+      for (let r = 0; r < 2; r++)
+        for (let c = 0; c < cols; c++) {
+          const l = x.createLinearGradient(0, (r * H) / 2, 0, ((r + 1) * H) / 2);
+          l.addColorStop(0, 'rgba(150,152,158,.3)');
+          l.addColorStop(0.35, 'rgba(255,255,255,0)');
+          x.fillStyle = l;
+          x.fillRect((c * W) / cols, (r * H) / 2, W / cols, H / 2);
+        }
     });
-  }
-  g.add(
-    spinner,
-    onFloor(
-      blur(1.7, 1.7, 30, 0.45, x => {
+  glow.position.set(0, y0 + h, 0.04);
+  g.add(glow);
+  const fin = (fw, fh, fd, x, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, fd), [tone(0.86), tone(0.86), tone(0.93), tone(0.8), tone(0.965), tone(0.9)]);
+    m.position.set(x, y, 0.04 + fd / 2);
+    g.add(m);
+  };
+  for (let c = 0; c <= cols; c++) fin(0.05, h * 2 + 0.05, 0.34, x0 + c * cell, y0 + h);
+  for (let r = 0; r <= 2; r++) fin(w + 0.05, 0.05, 0.34, 0, y0 + r * h);
+  const goods = [
+    ['thing-0', 1, 1, 0.5],
+    ['gift', 3, 0, 0.6],
+    ['thing-1', 4, 1, 0.5],
+    ['thing-4', 6, 1, 0.58],
+    ['thing-7', 7, 0, 0.32],
+    ['thing-6', 9, 0, 0.58],
+    ['tc', 10, 1, 0.36],
+    ['doll', 12, 0, 0.66],
+    ['thing-3', 13, 1, 0.54],
+    ['thing-2', 14, 0, 0.5]
+  ];
+  for (const [name, c, r, size] of goods) {
+    const im = await picked(`${FILES}img/play/${name}.webp`),
+      gw = Math.min((size * im.width) / im.height, cell * 0.84),
+      gh = (gw * im.height) / im.width,
+      m = new THREE.Mesh(
+        new THREE.PlaneGeometry(gw, gh),
+        new THREE.MeshBasicMaterial({ map: tex(`${FILES}img/play/${name}.webp`), transparent: true })
+      ),
+      sh = blur(gw + 0.2, 0.2, 26, 0.4, x => {
         x.beginPath();
-        x.arc(0.85, 0.85, 0.58, 0, 7);
+        x.ellipse(gw / 2 + 0.1, 0.1, gw * 0.42, 0.035, 0, 0, 7);
         x.fill();
       }),
-      -3.05,
-      1.1
-    )
-  );
-  const bag = await picked(FILES + 'img/tote.webp');
-  for (const [i, lines] of [
-    ['Trang', 'Cao'],
-    ['built with', 'precision']
-  ].entries()) {
-    const h = 3.3,
-      w = (h * 651) / 1100,
-      t = sheet(w, h, 651, 1100, (x, W, H) => {
-        x.drawImage(bag, 0, 0);
-        if (!i) {
-          x.globalCompositeOperation = 'source-atop';
-          x.fillStyle = 'rgba(12,12,14,.86)';
-          x.fillRect(0, 0, W, H);
-        }
-        x.fillStyle = i ? '#0b0b0c' : '#f2f2f2';
-        x.globalAlpha = 0.93;
-        x.textAlign = 'left';
-        type(x, i ? 112 : 176, 700);
-        lines.forEach((l, k) => x.fillText(l, 66, (i ? 690 : 700) + k * (i ? 104 : 158)));
-      }),
-      X = i ? 5.15 : -2.6;
-    t.position.set(X, 3.05, -4.42);
-    t.renderOrder = 2;
-    const s = blur(w + 0.6, h + 0.6, 18, 0.5, x => {
-      x.save();
-      x.scale(w / 651, w / 651);
-      x.drawImage(bag, (0.3 * 651) / w, (0.3 * 651) / w);
-      x.restore();
-    });
-    s.position.set(X + 0.1, 2.88, -4.585);
-    g.add(s, t);
+      at = [x0 + (c + 0.5) * cell, y0 + r * h + 0.03];
+    m.position.set(at[0], at[1] + gh / 2, 0.24);
+    sh.position.set(at[0], at[1] + 0.02, 0.22);
+    m.renderOrder = 2;
+    sh.renderOrder = 1.9;
+    g.add(sh, m);
   }
-  for (const o of settle(g)) racks.push(o.children[0]);
+  // under it: what each thing on the bench is, printed on the wall like in an exhibition
+  const all = [links[0], links[1], mail, links[2], links[3]],
+    shots = await Promise.all(['spec-ai', 'chuchube', 'noro', 'serava', 'landseed'].map(n => picked(`${FILES}img/b-${n}.webp`)));
+  all.forEach((it, i) => {
+    const x = (i - 2) * 2.9,
+      pw = 2.4,
+      ph = 1.14,
+      note = document.createElement('canvas');
+    note.width = 1000;
+    note.height = 475;
+    const c = note.getContext('2d');
+    c.fillStyle = '#0b0b0c';
+    type(c, 118, 700);
+    c.fillText(it.title, 0, 110);
+    type(c, 58);
+    c.fillText(it.small, 4, 196);
+    c.fillStyle = '#5b5b60';
+    type(c, 50);
+    c.fillText(it.note, 4, 268);
+    c.strokeStyle = '#0b0b0c';
+    c.lineWidth = 9;
+    const e = c.measureText('').width;
+    type(c, 118, 700);
+    const ax = c.measureText(it.title).width + 34 + e;
+    c.beginPath();
+    c.moveTo(ax, 106);
+    c.lineTo(ax + 56, 50);
+    c.moveTo(ax + 8, 50);
+    c.lineTo(ax + 56, 50);
+    c.lineTo(ax + 56, 98);
+    c.stroke();
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(pw, ph),
+      new THREE.MeshBasicMaterial({ map: print(note), transparent: true, depthWrite: false })
+    );
+    m.position.set(x + 0.2, 2.3, 0.02);
+    m.renderOrder = 1.8;
+    m.userData = { item: it, w: pw, h: ph };
+    hits.push(m);
+    g.add(m);
+    const card = linkCard(it, 1.02, 0.7, it === mail ? 'dark' : 'light', it === mail ? null : shots[i]),
+      z = 1.75 - 0.74,
+      sh = blur(1.4, 0.5, 22, 0.36, x => x.fillRect(0.2, 0.16, 1, 0.18));
+    card.position.set(x, bench + 0.26 + 0.345, z);
+    card.rotation.x = -0.12;
+    const rest = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.7, 0.03), tone(it === mail ? 0.1 : 0.8));
+    rest.position.set(x, bench + 0.26 + 0.345, z - 0.018);
+    rest.rotation.x = -0.12;
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.set(x + 0.04, bench + 0.263, z - 0.06);
+    sh.renderOrder = 1.8;
+    g.add(sh, rest, card);
+    hits.push(card);
+    art.push({ m: card, mat: card.material, on: 1 });
+  });
+  const vase = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.66, 1.8),
+    new THREE.MeshBasicMaterial({ map: tex(FILES + 'img/vase.webp'), transparent: true, side: THREE.DoubleSide })
+  );
+  vase.position.set(7.1, bench + 0.9, 1.1);
+  vase.renderOrder = 2.2;
+  g.add(vase);
+  // the small print, on the front of the bench
+  const print2 = (text, x, right) => {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 110;
+    const k = c.getContext('2d');
+    type(k, 74);
+    k.letterSpacing = '-1.5px';
+    k.fillStyle = '#3c3c40';
+    k.textAlign = right ? 'right' : 'left';
+    k.fillText(text, right ? 1594 : 6, 78);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, (4.4 * 110) / 1600),
+      new THREE.MeshBasicMaterial({ map: print(c), transparent: true, depthWrite: false })
+    );
+    m.position.set(x, 0.51, 1.753);
+    m.renderOrder = 1.8;
+    g.add(m);
+  };
+  print2(LEGAL, -7.25 + 2.2);
+  print2('Built with precision', 7.25 - 2.2, true);
+  // a frame of light set into the floor
+  const fw = 7.6,
+    fd = 3.1,
+    frame = sheet(fw + 2, fd + 2, 1536, Math.round((1536 * (fd + 2)) / (fw + 2)), (x, W, H) => {
+      const u = W / (fw + 2);
+      x.strokeStyle = '#fff';
+      x.shadowColor = '#fff';
+      for (const [b, l] of [
+        [0.7, 0.1],
+        [0.35, 0.1],
+        [0.12, 0.1],
+        [0, 0.11]
+      ]) {
+        x.shadowBlur = b * u;
+        x.lineWidth = l * u;
+        x.strokeRect(u, u, fw * u, fd * u);
+      }
+    });
+  frame.material = new THREE.MeshBasicMaterial({ map: frame.material.map, transparent: true, depthWrite: false });
+  g.add(onFloor(frame, 0, 6.1));
+  settle(g);
+  litWord(title, 0.66, V(G - 7.2, 5.12, back), 0, true);
 }
+
 /* ---------- The playground: a big table seen from the ceiling, with folders and small things to drag around ---------- */
 const PX = 0.0061,
   TOP = V(0, 0.86, -156.3),
@@ -1760,6 +1744,8 @@ function typing() {
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
 async function hall() {
+  const [, , me, play, write] = await lettersFor(),
+    names = [play, write, me];
   for (const [i, it] of doors.entries()) {
     const x = [-6.7, -3.1, 0.5][i],
       w = 2.6,
@@ -1776,37 +1762,67 @@ async function hall() {
     both(m);
     hits.push(m);
     art.push({ m, mat: m.material, on: 1 });
-    const pw = w,
-      ph = 0.66,
-      y = 4.95,
-      s = blur(pw + 0.5, ph + 0.5, 12, 0.42, c => c.fillRect(0.25, 0.25, pw, ph));
-    s.position.set(x + 0.05, y - 0.11, -131.485);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, 0.07), tone(0.86));
-    block.position.set(x, y, -131.42);
-    const sign = sheet(pw, ph, 1040, 264, (c, W, H) => {
-      c.fillStyle = '#fdfdfd';
+    const word = names[i],
+      em = 0.56;
+    litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0);
+    const touch = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, 0.9),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    touch.position.set(x, 5.05, -131.36);
+    touch.userData = m.userData;
+    hits.push(touch);
+    scene.add(touch);
+    const spill = sheet(w + 2.4, 3.4, 512, 400, (c, W, H) => {
+      c.fillStyle = '#000';
       c.fillRect(0, 0, W, H);
-      c.fillStyle = '#0b0b0c';
-      type(c, 146);
-      c.fillText(it.title, 44, 184);
+      c.filter = 'blur(34px)';
+      const l = c.createLinearGradient(0, 0, 0, H);
+      l.addColorStop(0, 'rgba(255,255,255,.5)');
+      l.addColorStop(0.75, 'rgba(255,255,255,0)');
+      c.fillStyle = l;
+      c.beginPath();
+      c.moveTo(W * 0.25, -40);
+      c.lineTo(W * 0.75, -40);
+      c.lineTo(W * 0.86, H);
+      c.lineTo(W * 0.14, H);
+      c.fill();
     });
-    sign.position.set(x, y, -131.38);
-    sign.userData = m.userData;
-    hits.push(sign);
-    scene.add(s, block, sign);
+    spill.material = new THREE.MeshBasicMaterial({
+      map: spill.material.map,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    spill.rotation.x = -Math.PI / 2;
+    spill.position.set(x, 0.012, -131.5 + 1.7);
+    spill.renderOrder = 1.3;
+    scene.add(spill);
   }
 }
 
+/** The About room and the last room have light maps of their own. */
+const apart = q => (q.o[2] < -132.19 && q.o[2] > -149.1) || q.o[2] < -184.6;
+async function lightRoom(name) {
+  const room = await (await fetch(`${FILES}data/${name}.json`)).json(),
+    map = tex(`${FILES}img/${name}.png`, false),
+    walls = new THREE.Mesh(rooms(room.quads, room.size, false), wall()),
+    ground = new THREE.Mesh(rooms(room.quads, room.size, true), wall({ floor: true }));
+  for (const m of [walls, ground]) m.material.uniforms.map.value = map;
+  both(walls);
+  ground.renderOrder = 1;
+  scene.add(ground);
+}
 async function build() {
   data = await (await fetch(FILES + 'data/gallery.json')).json();
   light = tex(FILES + 'img/light.png', false);
   polished = tex(FILES + 'img/floor.webp');
   polished.wrapS = polished.wrapT = THREE.RepeatWrapping;
-  const m = new THREE.Mesh(rooms(data.quads, data.size, false), wall());
+  const m = new THREE.Mesh(rooms(data.quads, data.size, false, apart), wall());
   m.renderOrder = 0;
   both(m);
   solid.push(m);
-  const f = new THREE.Mesh(rooms(data.quads, data.size, true), wall({ floor: true }));
+  const f = new THREE.Mesh(rooms(data.quads, data.size, true, apart), wall({ floor: true }));
   f.renderOrder = 1;
   scene.add(f);
   await entrance();
@@ -1850,7 +1866,6 @@ async function build() {
   await signs();
   await playground();
   await hall();
-  await desk();
   await shop();
   // The visitor
   const sheet = tex(FILES + 'img/walk.webp', false);
@@ -1920,8 +1935,8 @@ async function build() {
   K(0.5, [-0.8, 2.2, -119.6], [-0.6, 2.7, -131.5], [3.6, -127.4], 10);
   K(0.6, [4.6, 1.95, -125.4], [5.9, 2.1, -146], [5.9, -133]);
   far = 22.5;
-  K(0.4, [5.9, 1.8, -153.6], [5.9, 2, -169], [5.4, -159.2]);
-  K(0.45, [5.9, 1.95, -156.2], [5.9, 1.9, -169], [4.55, -162.5], 8, 'Contact');
+  K(0.4, [5.9, 1.9, -153.6], [5.9, 2.4, -171.5], [5.4, -159.2]);
+  K(0.45, [5.9, 2.3, -157.5], [5.9, 2.75, -171.5], [4.3, -167.4], 8, 'Contact');
   // the side rooms, each a short walk of its own
   keys = tracks.playground;
   far = -33;
@@ -1935,10 +1950,8 @@ async function build() {
   K(0, [0, 2.5, -117.4], [0, 3.15, -129], [3.6, -124.4], 5, 'Writing');
   K(1, [0, 2.7, -119.4], [0, 3.3, -129], [3.7, -125.2], 5);
   keys = tracks.about;
-  K(0, [-6.6, 3.9, -141], [-3.1, 3.95, -154], [3.4, -149.6], 6, 'About', 'About me');
-  K(0.5, [-3.6, 3.9, -141.8], [-1.4, 3.95, -154], [3.9, -148.6], 6);
-  K(0.6, [-3.6, 3.7, -150.6], [9, 3.75, -145.4], [6.9, -139.4], 7, 'Experience');
-  K(0.5, [-1.8, 3.7, -147.6], [9, 3.75, -143], [6.7, -138.4], 7);
+  K(0, [0, 4.1, -140.2], [0, 4.25, -154], [6.9, -147.6], 6, 'About', 'About me');
+  K(1, [-5, 3.95, -145.4], [9, 4, -145.4], [4.9, -139.2], 7, 'Experience'); // two views and nothing past them, so every place you can stop at is a place to look around from
   for (const list of Object.values(tracks)) {
     let t = 0;
     list.forEach((k, i) => (k.at = i ? (t += k.len) : (t = list === tracks.main ? k.len : 0)));
@@ -1952,7 +1965,7 @@ const captions = [
   { title: 'Writing', text: 'Three things I wrote. Pick one.' },
   { ...about, title: 'About me', text: 'It started with posters, late nights on Photoshop, and a lot of curiosity.', open: about },
   { title: 'Experience', text: 'A yearly snapshot of my creative growth.' },
-  { title: 'Say hello', text: 'Open to full-time roles and select projects. Canada' },
+  { title: 'Say hello', text: 'Open to full-time roles and select projects. Canada', legal: LEGAL },
   { title: 'Playground', text: 'Drag anything. Click a folder to look inside.' },
   { title: 'Three more rooms', text: 'Pick a door.' }
 ];
@@ -1987,6 +2000,12 @@ export async function layout() {
   {
     const near = clamp((1.62 - W / H) / 0.38);
     sidePages.forEach(([o, x]) => (o.position.x = x - Math.sign(x) * near * 1.15));
+    tracks.about[0].cam.z = -190.2 + near * 4.9;
+    tracks.about[1].cam.x = -5 - near * 3.7;
+    {
+      const k = home.at(-1);
+      k.cam.z = -135 + near * 2.7;
+    }
     tracks.writing[1].cam.z = -169.4 + near * 2.1;
     tracks.writing[0].cam.z = -167.4 + near * 0.3;
   }
@@ -2071,19 +2090,16 @@ export function approach(mesh, through) {
 /* Looking around: sideways movement turns the head on the spot, all the way round if you like. Walking on turns it back to the front. */
 const UP = V(0, 1, 0);
 let yaw = 0,
-  yawTo = 0,
-  push = 0;
-const onRack = () => !!over && !!racks[0] && over.parent?.parent === racks[0];
+  yawTo = 0;
 let settled = false; // true only at a viewing spot, close to the works; not at the entrance or on the way between rooms
 const REACH = 2.8,
   spot = () => keys.some(k => k.cap >= 0 && k.cap !== 9 && k.stop && k.cam.distanceTo(A) < REACH);
 export const canLook = () => settled;
 export const look = rad => {
   if (!settled) return false;
-  if (onRack()) push -= rad * 1.6;
-  else yawTo += rad;
+  yawTo += rad;
   return true;
-}; // over the card rack it turns the rack instead
+};
 /** How far one screen pixel is, as an angle. */
 export const perPixel = () => (2 * Math.atan((Math.tan((base * Math.PI) / 360) * W) / H)) / W;
 export function frame() {
@@ -2109,7 +2125,9 @@ export function frame() {
   camera.up.set(0, 1 - down, -down).normalize();
   camera.lookAt(B);
   camera.up.set(0, 1, 0);
-  /* looking down, the far side of the table is always the top of the screen */ settled = Math.abs(pos - goal) < 0.004 && spot();
+  /* looking down, the far side of the table is always the top of the screen */ settled =
+    Math.abs(pos - goal) < 0.004 && (spot() || keys === tracks.about || keys === tracks.writing); // the small rooms: look around from anywhere
+
   if ((Math.abs(pos - goal) > 0.0004 || !settled) && yawTo && !near) {
     if (Math.abs(yawTo) > Math.PI) {
       const full = Math.round(yawTo / Math.PI / 2) * Math.PI * 2;
@@ -2165,13 +2183,7 @@ export function frame() {
     a.on = mix(a.on, now || h || !(near || art.some(b => b.m === hit?.object)) ? 1 : 0.35, 0.08);
     a.mat.uniforms.lit.value = a.on;
   });
-  if (!still) {
-    turn = mix(turn, onRack() ? 0 : 0.0035, 0.06);
-    spin += turn;
-  }
-  spin += push * 0.16;
-  push *= 0.84;
-  racks.forEach(o => (o.rotation.y = spin - 0.3));
+
   if (cap !== captionAt) {
     const el = $('#caption');
     captionAt = cap;

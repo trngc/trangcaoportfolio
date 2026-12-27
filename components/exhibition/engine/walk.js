@@ -100,6 +100,7 @@ const step = d => {
     n = d > 0 ? i + 1 : scrollY - stops[i].y > 40 ? i : i - 1;
   if (stops[n]) go(stops[n].y);
 };
+$('#prev').onclick = () => step(-1);
 $('#next').onclick = () => (here() < stops.length - 1 ? step(1) : now === 'main' ? go(0, true) : leave());
 $('#home').onclick = e => {
   e.preventDefault();
@@ -398,6 +399,7 @@ requestAnimationFrame(function loop(t) {
     const last = !n;
     if (last) b.textContent = now === 'main' ? 'Entrance' : 'All rooms';
     $('#next span').textContent = last ? 'Back to' : 'Next';
+    $('#prev').hidden = i < 1;
     $('#hint').classList.toggle('off', now !== 'main' || scrollY > 60);
     $('#around').classList.toggle('on', !looked && !reading && gallery.canLook());
     const at = now === 'main' ? (i > 0 && stops[i].cap >= 0 && stops[i].cap < 5 ? 'main' : '') : now;

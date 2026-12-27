@@ -291,7 +291,7 @@ body[data-tone='exit'] {
   font-style: normal;
   color: var(--soft);
 }
-body.reading :is(.caption, .next, .hint, .top nav) {
+body.reading :is(.caption, .steps, .hint, .top nav) {
   opacity: 0;
   pointer-events: none;
 }
@@ -518,6 +518,9 @@ body[data-tone='dark'] .cur:not(.view) {
     margin: 0;
     color: #fff;
   }
+  .last .caption p {
+    color: var(--ink);
+  }
 }
 #around {
   position: fixed;
@@ -572,7 +575,7 @@ body[data-tone='dark'] .cur:not(.view) {
   height: 190svh;
 }
 [data-room='about'] .walk {
-  height: 330svh;
+  height: 230svh;
 }
 #leave {
   display: none;
@@ -627,17 +630,32 @@ body[data-tone='dark'] .cur:not(.view) {
     top: 128px;
   }
 }
-/* Over the bright floor of the playground the words are black */
-.play .top {
+/* Back one stop, and on to the next */
+.steps {
+  position: fixed;
+  z-index: 6;
+  right: var(--pad);
+  bottom: 34px;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.5s;
+}
+.steps .next {
+  position: static;
+}
+#prev {
+  width: 44px;
+  border-radius: 99px;
+  background: #fafafa;
   color: #0b0b0c;
 }
-.play .top .top img,
-.play[data-tone] .top img {
-  filter: none;
-}
-@media (min-width: 600px) {
-  .play .caption p {
-    color: #0b0b0c;
+@media (max-width: 760px) {
+  .steps {
+    left: var(--pad);
+    bottom: 22px;
+  }
+  .steps .next {
+    flex: 1;
   }
 }
 

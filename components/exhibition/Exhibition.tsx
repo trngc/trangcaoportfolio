@@ -44,7 +44,10 @@ function Exhibition() {
           <h2 /><p /><button id="open">View</button><div id="picks" />
         </div>
         <button id="leave">← All rooms</button>
-        <button className="next" id="next"><span>Next</span><b /></button>
+        <div className="steps">
+          <button id="prev" aria-label="Go back one stop" hidden>←</button>
+          <button className="next" id="next"><span>Next</span><b /></button>
+        </div>
         <p id="around" aria-hidden="true">← Swipe sideways to look around →</p>
         <aside className="detail" id="detail" aria-label="About this work" inert>
           <button id="close" aria-label="Close">Close</button>
