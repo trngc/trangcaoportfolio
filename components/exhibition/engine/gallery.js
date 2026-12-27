@@ -24,8 +24,28 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 THREE.ColorManagement.enabled = false;
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(46, 1, 0.08, 220),
-  load = new THREE.TextureLoader(),
+  load = new THREE.TextureLoader(watch(new THREE.LoadingManager())),
   night = { value: 0 };
+/* How far the loading is, from 0 to 1: every picture and file counts as it arrives, then every texture as it goes to the graphics card. */
+let arrived = 0,
+  tell = () => {};
+const PIECES = 118;
+export const onProgress = f => {
+  tell = f;
+};
+function came() {
+  arrived++;
+  tell(Math.min(1, arrived / PIECES) * 0.8);
+}
+function watch(m) {
+  m.onProgress = came;
+  return m;
+}
+const file = async url => {
+  const r = await (await fetch(url)).json();
+  came();
+  return r;
+};
 const tex = (u, mip = true) => {
   const t = load.load(u);
   t.colorSpace = THREE.NoColorSpace;
@@ -201,8 +221,14 @@ const lettering = (text, w, size, at, yaw = 0, o = {}) => {
 const picked = url =>
   new Promise(ok => {
     const i = new Image();
-    i.onload = () => ok(i);
-    i.onerror = () => ok(null);
+    i.onload = () => {
+      came();
+      ok(i);
+    };
+    i.onerror = () => {
+      came();
+      ok(null);
+    };
     i.src = url;
   });
 const sheet2d = (w, h, bg) => {
@@ -229,8 +255,22 @@ const fitText = (x, t, w, weight = 700, max = 999) => {
   x.letterSpacing = -s * 0.05 + 'px';
   return s;
 };
-const print = c => {
-  const t = new THREE.CanvasTexture(c);
+/** On a phone the drawings go to the graphics card at 60% of their size: all of them at full size would take 500 MB, and Safari closes pages for less. */
+const small = touch && Math.min(screen.width, screen.height) < 700;
+const shrink = c => {
+  if (!small || c.width * c.height < 3e5) return c;
+  const o = document.createElement('canvas');
+  o.width = Math.round(c.width * 0.6);
+  o.height = Math.round(c.height * 0.6);
+  const x = o.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(c, 0, 0, o.width, o.height);
+  c.width = c.height = 1;
+  return o;
+};
+const print = d => {
+  const c = shrink(d),
+    t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.NoColorSpace;
   t.anisotropy = 8;
   return t;
@@ -501,7 +541,7 @@ const litWord = (word, em, at, yaw, plain) => {
   g.add(halo);
 };
 let words = null;
-const lettersFor = async () => (words ||= await (await fetch(FILES + 'data/signs.json')).json());
+const lettersFor = async () => (words ||= await file(FILES + 'data/signs.json'));
 async function signs() {
   const [work, school] = await lettersFor();
   for (const [word, mid] of [
@@ -583,7 +623,7 @@ const cast = new THREE.ShaderMaterial({
 async function sculpture() {
   cast.uniforms.rock.value = tex(FILES + 'img/concrete.webp');
   cast.uniforms.rock.value.wrapS = cast.uniforms.rock.value.wrapT = THREE.RepeatWrapping;
-  const words = await (await fetch(FILES + 'data/name.json')).json(),
+  const words = await file(FILES + 'data/name.json'),
     W = 1024,
     shade = (paint, blur, w, h, a) => {
       const m = soft(W, Math.round((W * h) / w), blur, x => {
@@ -1720,7 +1760,7 @@ async function writing() {
   typed.len = text;
   typed.draw = n => {
     const u = sheet.material.uniforms.map;
-    u.value.image = typePage(mid, W, H, n);
+    u.value.image = shrink(typePage(mid, W, H, n));
     u.value.needsUpdate = true;
   };
   const ball = tex(FILES + 'img/paper-ball.webp', false);
@@ -1820,7 +1860,7 @@ async function hall() {
 /** The About room and the last room have light maps of their own. */
 const apart = q => (q.o[2] < -132.19 && q.o[2] > -149.1) || q.o[2] < -184.6;
 async function lightRoom(name) {
-  const room = await (await fetch(`${FILES}data/${name}.json`)).json(),
+  const room = await file(`${FILES}data/${name}.json`),
     map = tex(`${FILES}img/${name}.png`, false),
     walls = new THREE.Mesh(rooms(room.quads, room.size, false), wall()),
     ground = new THREE.Mesh(rooms(room.quads, room.size, true), wall({ floor: true }));
@@ -1830,7 +1870,7 @@ async function lightRoom(name) {
   scene.add(ground);
 }
 async function build() {
-  data = await (await fetch(FILES + 'data/gallery.json')).json();
+  data = await file(FILES + 'data/gallery.json');
   light = tex(FILES + 'img/light.png', false);
   polished = tex(FILES + 'img/floor.webp');
   polished.wrapS = polished.wrapT = THREE.RepeatWrapping;
@@ -1944,7 +1984,7 @@ async function build() {
     K(0.4, [s * 2.7, 1.9, z + 1], [nx[0] * 0.6, 2.6, nx[1]], s > 0 ? [2, z - 5.5] : [8.05, z - 0.4]);
   });
   K(0.75, [-4.9, 3.6, -108], [-5.05, 3.92, -116], [-1.25, -114.7], 4, '', 'More work');
-  K(0.6, [4.9, 3.6, -108], [5.05, 3.92, -116], [1.25, -114.7], 4, '', 'Four more');
+  K(0.6, [4.9, 3.6, -108], [5.05, 3.92, -116], [1.25, -114.7], 12, '', 'Four more');
   K(0.6, [0, 1.75, -110.6], [0, 2.4, -124], [0, -120]);
   // the hall: pick one of three doors, or walk on to the shop
   K(0.7, [-1.6, 2.2, -118.5], [-1.2, 2.75, -131.5], [3.2, -126.6], 10, '', 'Rooms');
@@ -1985,18 +2025,22 @@ const captions = [
   { title: 'Say hello', text: 'Open to full-time roles and select projects. Canada', legal: LEGAL },
   { title: 'Playground', text: 'Drag anything. Click a folder to look inside.' },
   { title: 'Learn more about me', text: '' },
-  { title: 'Education', text: '' }
+  { title: 'Education', text: '' },
+  { title: 'More work', text: 'Eight smaller projects. Pick one.' }
 ];
 let floorAll,
   making,
-  base = 46;
+  base = 46,
+  upright = false;
+const raised = () => (upright && keys !== tracks.playground ? 0.075 : 0);
 const track = $('.walk');
 export async function layout() {
   making ||= build();
   await making;
   W = innerWidth;
   H = innerHeight;
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  upright = W <= 760 && W / H < 0.8;
+  renderer.setPixelRatio(Math.min(small ? 1.75 : 2, devicePixelRatio || 1));
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   base = camera.fov = mix(46, 80, clamp((1.06 - W / H) / 0.5));
@@ -2028,6 +2072,9 @@ export async function layout() {
     tracks.writing[1].cam.z = -169.4 + near * 2.1;
     tracks.writing[0].cam.z = -167.4 + near * 0.3;
   }
+  for (const k of home) k.lens = k.cap === 8 ? 9 : k.stop === 'More work' || k.stop === 'Four more' ? 6 : 0;
+  tracks.about[0].lens = 5;
+  tracks.writing.forEach(k => (k.lens = 4));
   if (!ready) {
     sortZones();
     await warmUp();
@@ -2092,9 +2139,13 @@ async function warmUp() {
   let n = 0;
   for (const t of all) {
     if (t.image) renderer.initTexture(t);
-    if (++n % 6 === 0) await new Promise(f => setTimeout(f));
+    if (++n % 6 === 0) {
+      tell(0.8 + (0.2 * n) / all.size);
+      await new Promise(f => setTimeout(f));
+    }
   }
   renderer.compile(scene, camera);
+  tell(1);
 }
 export let over = null,
   current = null;
@@ -2253,8 +2304,10 @@ export function frame() {
     camera.lookAt(G);
     quat.slerp(camera.quaternion, e);
     camera.quaternion.copy(quat);
-    if (W <= 760) camera.setViewOffset(W, H, 0, H * 0.22 * e, W, H);
-  } else if (camera.view?.enabled) camera.clearViewOffset(); // on a phone the picture slides up, above the text
+    if (W <= 760) camera.setViewOffset(W, H, 0, H * mix(raised(), 0.22, e), W, H);
+  } else if (raised()) camera.setViewOffset(W, H, 0, H * raised(), W, H);
+  else if (camera.view?.enabled) camera.clearViewOffset(); // on a phone the picture slides up, above the text
+  let widen = 0;
   if (door) {
     const u = clamp((time - door) / 950),
       e = u * u * (3 - 2 * u);
@@ -2266,10 +2319,16 @@ export function frame() {
   }
   if (glide) {
     const u = clamp((time - glide.t) / 1300);
-    camera.fov = base + glide.from * (1 - u) ** 3;
-    camera.updateProjectionMatrix();
+    widen = glide.from * (1 - u) ** 3;
     if (u === 1) glide = null;
   } // arriving: the view settles instead of starting at once
+  {
+    const f = base + widen + (upright ? mix(keys[i].lens || 0, keys[i + 1].lens || 0, t) * (1 - ease(clamp(close))) : 0);
+    if (Math.abs(f - camera.fov) > 1e-3) {
+      camera.fov = f;
+      camera.updateProjectionMatrix();
+    }
+  }
   if (first) lastFig.copy(C);
   const step = Math.hypot(C.x - lastFig.x, C.z - lastFig.z),
     back = C.z > lastFig.z + 1e-4;
@@ -2318,7 +2377,9 @@ export function frame() {
           $('p', el).textContent = captions[cap].text;
           $('p', el).hidden = !captions[cap].text;
           $('#open').hidden = !captions[cap].href;
-          const set = { 4: more, 5: articles, 6: story, 7: jobs, 11: schools, 8: [mail, ...links], 10: doors }[cap] || [];
+          const set =
+            { 4: more.slice(0, 4), 12: more.slice(4), 5: articles, 6: story, 7: jobs, 11: schools, 8: [mail, ...links], 10: doors }[cap] ||
+            [];
           $('#picks').replaceChildren(
             ...set.map(w => {
               const b = document.createElement('button');

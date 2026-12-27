@@ -58,7 +58,9 @@ function Exhibition() {
         </ul>
         <div className="walk" />
         <canvas id="veil" aria-hidden="true" />
-        <div id="wait">Loading</div>
+        <div id="wait" role="status">
+          <div><p><i /></p><span>Loading<b>....</b></span></div>
+        </div>
       </main>
       <div className="cur" id="cur" aria-hidden="true"><span>View</span></div>
       <noscript>

@@ -156,7 +156,9 @@ function open(item, here) {
       ? works.indexOf(item)
       : schools.includes(item)
         ? 11
-        : 4 + [more, articles, story, jobs].findIndex(g => g.includes(item)),
+        : more.indexOf(item) > 3
+          ? 12
+          : 4 + [more, articles, story, jobs].findIndex(g => g.includes(item)),
     stop = stops.find(s => s.cap === cap);
   const next = stops.slice(stops.indexOf(stop)).find(s => s.cap !== cap);
   home = scrollY;
@@ -407,6 +409,12 @@ addEventListener('resize', () => {
     layout();
   }
 });
+/* The loading bar: it only ever moves forward, and at the end the dark halves open onto the gallery. */
+const bar = $('#wait i');
+let filled = 0.06;
+gallery.onProgress(p => {
+  if (p > filled) bar.style.transform = `scaleX(${(filled = p)})`;
+});
 history.scrollRestoration = 'manual';
 Promise.all(['400', '500', '700'].map(w => document.fonts.load(w + ' 40px Satoshi')))
   .then(async () => {
@@ -421,7 +429,7 @@ Promise.all(['400', '500', '700'].map(w => document.fonts.load(w + ' 40px Satosh
     }
     const stop = at && stops.find(s => s.name === at);
     scrollTo({ top: before ? before.y : stop ? stop.y : 0, behavior: 'instant' });
-    $('#wait').classList.add('off');
+    openUp();
   })
   .catch(error => {
     console.error(error);
@@ -454,10 +462,15 @@ requestAnimationFrame(function loop(t) {
     $('#prev').hidden = i < 1 && now === 'main';
     $('#hint').classList.toggle('off', now !== 'main' || scrollY > 60);
     $('#around').classList.toggle('on', !looked && !reading && gallery.canLook());
-    const at = now === 'main' ? (i > 0 && stops[i].cap >= 0 && stops[i].cap < 5 ? 'main' : '') : now;
+    const at = now === 'main' ? (i > 0 && ((stops[i].cap >= 0 && stops[i].cap < 5) || stops[i].cap === 12) ? 'main' : '') : now;
     $$('#nav a').forEach(a =>
       a.dataset.to && a.dataset.to === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
     );
   }
   requestAnimationFrame(loop);
 });
+
+function openUp() {
+  bar.style.transform = 'scaleX(1)';
+  setTimeout(() => $('#wait').classList.add('off'), still ? 0 : 380);
+}

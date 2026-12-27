@@ -713,23 +713,188 @@ body[data-tone='dark'] .cur:not(.view) {
     margin-bottom: 14px;
   }
 }
-/* While the rooms load */
+/* While the rooms load: a bar on black. When it is full, the black opens in the middle, upwards and downwards. */
 #wait {
   position: fixed;
-  z-index: 20;
+  z-index: 40;
   inset: 0;
   display: grid;
   place-items: center;
-  background: #ececed;
-  color: #5b5b60;
-  transition:
-    opacity 0.7s ease,
-    visibility 0s 0.7s;
+  color: #8d8d92;
+}
+#wait::before,
+#wait::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.2%;
+  background: #0b0b0c;
+  transition: transform 1s cubic-bezier(0.76, 0, 0.18, 1) 0.16s;
+}
+#wait::before {
+  top: 0;
+}
+#wait::after {
+  bottom: 0;
+}
+#wait > div {
+  position: relative;
+  z-index: 1;
+  width: min(380px, 72vw);
+  transition: opacity 0.22s;
+}
+#wait p {
+  height: 18px;
+  padding: 2px;
+  border: 1.5px solid #ececed;
+  border-radius: 7px;
+  overflow: hidden;
+}
+#wait i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff, #dcdcde);
+  transform: scaleX(0.06);
+  transform-origin: left;
+  transition: transform 0.5s ease-out;
+}
+#wait span {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+#wait b {
+  display: inline-block;
+  font-weight: inherit;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: dots 1.4s steps(5) infinite;
+}
+@keyframes dots {
+  from {
+    width: 0;
+  }
+  to {
+    width: 4.2em;
+  }
 }
 #wait.off {
-  opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transition: visibility 0s 1.2s;
+}
+#wait.off > div {
+  opacity: 0;
+}
+#wait.off::before {
+  transform: translateY(-101%);
+}
+#wait.off::after {
+  transform: translateY(101%);
+}
+
+/* Phones */
+@media (max-width: 760px) {
+  .top {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .top nav {
+    gap: 2px;
+    margin-right: -6px;
+  }
+  .top nav a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+  .steps {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .caption {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    padding: 14px 16px;
+  }
+  .caption h2 {
+    font-size: 24px;
+  }
+  .caption p,
+  .caption p:has(+ #open[hidden]) {
+    margin: 4px 0 10px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  #picks {
+    margin: 0 -16px;
+    padding: 0 16px 2px;
+    scroll-snap-type: x proximity;
+  }
+  #picks button {
+    scroll-snap-align: center;
+    max-width: 74vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    line-height: 44px;
+  }
+  .detail {
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .detail #close {
+    min-width: 44px;
+  }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  /* a phone on its side: the works get the room */
+  #around {
+    display: none;
+  }
+  .top {
+    padding-block: 6px;
+  }
+  #leave {
+    top: 8px;
+  }
+  .steps,
+  .caption,
+  .hint {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .top,
+  .steps,
+  .caption {
+    padding-inline: 0;
+  }
+  .top {
+    padding-inline: max(20px, env(safe-area-inset-left));
+  }
+  .caption {
+    left: max(20px, env(safe-area-inset-left));
+    width: auto;
+    max-width: 40vw;
+    padding: 10px 14px;
+  }
+  .caption h2 {
+    font-size: 20px;
+  }
+  .caption p {
+    display: none;
+  }
+  .caption #open {
+    margin-top: 8px;
+    min-height: 36px;
+  }
+  .steps {
+    right: max(20px, env(safe-area-inset-right));
+  }
+  .detail {
+    overflow-y: auto;
+  }
 }
 
 .noscript {
