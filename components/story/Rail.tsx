@@ -10,8 +10,8 @@ export type RailItem = { id: string; title: string; gist: string };
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
 /**
- * The sticky section menu. The section being read is set large with a one-line
- * gist, the others stay small around it. On phones it is a bar that shows the
+ * The sticky section menu. The section being read is set large, the others
+ * stay small around it. On phones it is a bar that shows the
  * current title and opens the full list.
  */
 export default function Rail({ items }: { items: readonly RailItem[] }) {
@@ -51,13 +51,12 @@ export default function Rail({ items }: { items: readonly RailItem[] }) {
         <span className={s.sign} aria-hidden="true" />
       </button>
       <ol id="story-menu" className={s.menu}>
-        {items.map(({ id, title, gist }, index) => (
+        {items.map(({ id, title }, index) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={index === active ? "location" : undefined} onClick={() => setOpen(false)}>
               <span className={s.num}>{number(index)}</span>
               <span className={s.entry}>
                 <span className={s.name}>{title}</span>
-                <span className={s.gist}><span>{gist}</span></span>
               </span>
             </a>
           </li>

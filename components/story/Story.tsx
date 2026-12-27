@@ -20,7 +20,7 @@ export default function Story({ name, title, lead, facts, hero, sections }: Stor
   return (
     <article className={s.story}>
       <header className={s.head}>
-        <p className={s.product}>{name}</p>
+        {name !== title && <p className={s.product}>{name}</p>}
         <h1>{title}</h1>
         <div className={s.intro}>
           <p className={s.lead}>{lead}</p>

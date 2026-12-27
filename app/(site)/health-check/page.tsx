@@ -78,8 +78,8 @@ export default function HealthCheckPage() {
   return (
     <Story
       name="Financial Health Check"
-      title={"AI checks the books.\nThe accountant makes the call."}
-      lead="A year-end review workspace for accountants, with an AI teammate that checks each balance against its evidence."
+      title="Financial Health Check"
+      lead="A year-end review workspace for an accountant with an AI teammate that checks balance against its evidence."
       facts={[["Company", "Fidorn"], ["Role", "Product design, end to end"], ["Year", "2026"]]}
       hero={<ReviewRun />}
       sections={SECTIONS}

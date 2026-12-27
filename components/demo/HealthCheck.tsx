@@ -343,7 +343,7 @@ function Detail({ sources, title, children }: { sources: readonly Source[]; titl
   );
 }
 
-type FrameProps = { timeline: Timeline; label: string; caption: string; pointer?: string | null; press?: boolean; children: ReactNode };
+type FrameProps = { timeline: Timeline; label: string; caption?: string; pointer?: string | null; press?: boolean; children: ReactNode };
 const Frame = ({ children, ...rest }: FrameProps) => <Demo app={APP} title="Fidorn · Financial health check" tall {...rest}>{children}</Demo>;
 
 const VERIFY = 1;
@@ -361,8 +361,7 @@ export function ReviewRun() {
   const running = step > 0 && !over;
   return (
     <Frame timeline={timeline}
-      label="The Financial Health Check app. Sam works down the balance sheet line by line, ticks its steps in the workflow and marks each line as agreed, needs review, query drafted or issue."
-      caption="Sam checks every line and says what it found. Company and figures are made up.">
+      label="The Financial Health Check app. Sam works down the balance sheet line by line, ticks its steps in the workflow and marks each line as agreed, needs review, query drafted or issue.">
       <Shell flow={{ group: VERIFY, done: checked, running, toReview: over ? 2 : undefined }}>
         <Sheet checked={checked} running={running}
           strip={running
