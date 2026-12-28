@@ -165,48 +165,48 @@ export const banners = [
 ];
 /** The playground table. Places are [x, y, turn], in the same pixels as the old Play board, measured from the middle of the table. `tall` is the phone version. */
 export const folders = [
-  { title: 'First Love', kind: 'AI Music Video', date: 'Nov 2025', img: 'first-love', at: [-566, -250, -10], tall: [-170, -418, -6] },
-  { title: 'MoodAlbum', kind: 'Photo Calendar', date: 'June 2026', img: 'moodalbum', at: [-312, -276, 6], tall: [168, -402, 6] },
-  { title: 'BelairDirect', kind: 'Mini Case Study', date: 'May 2026', img: 'belair', at: [70, -276, -5], tall: [-160, -198, 5] },
+  { title: 'First Love', kind: 'AI Music Video', date: 'Nov 2025', img: 'first-love', at: [-566, -250, -10], tall: [-240, -424, -13] },
+  { title: 'MoodAlbum', kind: 'Photo Calendar', date: 'June 2026', img: 'moodalbum', at: [-312, -276, 6], tall: [84, -372, 9] },
+  { title: 'BelairDirect', kind: 'Mini Case Study', date: 'May 2026', img: 'belair', at: [70, -276, -5], tall: [256, -206, -10] },
   {
     title: 'Chuchube Cafe',
     kind: 'Demo',
     date: 'August 2026',
     img: 'coffee',
     at: [322, -262, 7],
-    tall: [172, -182, -6],
+    tall: [-92, -170, 11],
     url: 'https://chuchubecoffee.web.app/'
   },
-  { title: 'Birthday Site', kind: 'Interactive Card', date: 'May 2026', img: 'birthday', at: [572, -240, -7], tall: [-172, 24, -5] },
+  { title: 'Birthday Site', kind: 'Interactive Card', date: 'May 2026', img: 'birthday', at: [572, -240, -7], tall: [-256, 34, -8] },
   {
     title: 'Design Content Creator',
     kind: '@Serenainux',
     date: 'Instagram',
     img: 'creator',
     at: [576, 26, 9],
-    tall: [164, 40, 7],
+    tall: [66, 56, -13],
     url: 'https://interactive-influence-024773.framer.app/'
   },
-  { title: 'Gallery Wall Builder', kind: 'UI App', date: 'Oct 2025', img: 'gallery', at: [540, 286, -5], tall: [-164, 246, 6] },
-  { title: 'Meal Match', kind: 'Group Dinner App', date: 'May 2026', img: 'mealmatch', at: [282, 276, 6], tall: [170, 262, -5] },
-  { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [-88, 286, -7], tall: [-168, 466, -6] }
+  { title: 'Gallery Wall Builder', kind: 'UI App', date: 'Oct 2025', img: 'gallery', at: [540, 286, -5], tall: [254, 236, 10] },
+  { title: 'Meal Match', kind: 'Group Dinner App', date: 'May 2026', img: 'mealmatch', at: [282, 276, 6], tall: [-160, 270, 13] },
+  { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [-88, 286, -7], tall: [62, 450, -9] }
 ].map(f => ({ ...f, play: true, label: f.url ? 'Open' : 'Look' }));
 /** Things to push around for fun: picture, width in those pixels, places. */
 export const things = [
-  ['sheet', 440, [4, -16, -1.5], [0, -592, -2]],
-  ['doll', 156, [-330, 236, 8], [170, 494, 7]],
-  ['tc', 172, [-292, -58, -5], [-190, 622, -6]],
-  ['pins', 150, [286, 74, 0], [0, 610, 0]],
-  ['thing-0', 112, [-120, -276, 0], [-292, -596, 0]],
-  ['thing-1', 126, [-482, -86, -8], [292, -588, -6]],
-  ['thing-2', 80, [244, -112, 9], [0, -302, 9]],
+  ['sheet', 440, [4, -16, -1.5], [40, -590, 3]],
+  ['doll', 156, [-330, 236, 8], [-258, 508, -11]],
+  ['tc', 172, [-292, -58, -5], [262, 632, 10]],
+  ['pins', 150, [286, 74, 0], [-318, 172, 24]],
+  ['thing-0', 112, [-120, -276, 0], [-296, -604, 0]],
+  ['thing-1', 126, [-482, -86, -8], [284, -436, 13]],
+  ['thing-2', 80, [244, -112, 9], [-306, -236, -17]],
   ['thing-3', 118, [410, -88, 7], null],
-  ['thing-4', 100, [-604, 278, -9], [-4, 142, -9]],
-  ['thing-6', 112, [420, 104, 10], [6, -84, 8]],
-  ['thing-7', 104, [-604, -72, -14], [0, 352, -10]],
+  ['thing-4', 100, [-604, 278, -9], [42, 248, 15]],
+  ['thing-6', 112, [420, 104, 10], [262, 44, -13]],
+  ['thing-7', 104, [-604, -72, -14], [-112, 646, 24]],
   ['thing-8', 236, [-548, 104, 4], null],
-  ['bowlie', 122, [112, 164, 7], [264, 632, 8]],
-  ['gift', 104, [-178, 128, -7], null]
+  ['bowlie', 122, [112, 164, 7], [96, 634, 9]],
+  ['gift', 104, [-178, 128, -7], [290, 430, -9]]
 ].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true, label: 'Drag' }));
 /** The last room: every link, on the bench. */
 export const LEGAL = '© 2026 Trang Cao. All rights reserved.';
