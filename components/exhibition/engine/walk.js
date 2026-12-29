@@ -167,7 +167,7 @@ function open(item, here) {
   back = document.activeElement;
   reading = item;
   document.body.classList.add('reading');
-  if (item.room) return walkInto(item, mesh);
+  if (item.href && (works.includes(item) || more.includes(item))) return walkInto(item, mesh);
   gallery.approach(mesh);
   panel.inert = false;
   panel.classList.add('on');

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const SECTIONS: readonly StorySection[] = [
   {
-    id: "context", title: "Context", gist: "Proving that every balance is right.",
+    id: "context", title: "Context",
     body: <>
       <Say lead="At year end, an accountant has to prove that every balance is right.">
         <p>The numbers sit in Xero. The evidence is spread across bank statements, emails, payroll and tax records. Much of the work is finding and matching.</p>
@@ -23,7 +23,7 @@ const SECTIONS: readonly StorySection[] = [
     </>
   },
   {
-    id: "who", title: "Who does what?", gist: "One rule for splitting the work.",
+    id: "who", title: "Who does what?",
     body: <>
       <Say lead="If a question has a right answer, Sam takes it. If it needs judgment, a person does.">
         <p>Sam is the AI teammate in the product. I drew this line first, and the rest of the design follows it.</p>
@@ -32,7 +32,7 @@ const SECTIONS: readonly StorySection[] = [
     </>
   },
   {
-    id: "work", title: "Sam shows its work", gist: "A tick you can open.",
+    id: "work", title: "Sam shows its work",
     body: <>
       <Say lead="A green tick on its own asks for blind trust.">
         <p>So every line opens. The accountant sees which sources Sam compared and why it reached that result. One click on a source opens the document beside the table, with the matching row highlighted.</p>
@@ -45,7 +45,7 @@ const SECTIONS: readonly StorySection[] = [
     </>
   },
   {
-    id: "responsible", title: "People stay responsible", gist: "No one types over a number.",
+    id: "responsible", title: "People stay responsible",
     body: <>
       <Say lead="Every change needs a journal, a reason and a second person.">
         <p>Sam fills in the other account. The accountant writes why. The reviewer approves it, and the reason stays with the number.</p>
@@ -54,7 +54,7 @@ const SECTIONS: readonly StorySection[] = [
     </>
   },
   {
-    id: "beyond-xero", title: "Beyond Xero", gist: "I matched the tool and missed the job.",
+    id: "beyond-xero", title: "Beyond Xero",
     body: <>
       <Say lead="I made the first version look like Xero, so accountants wouldn’t have to relearn anything.">
         <p>Then they told me what happens after Xero. They export the data and rebuild it in Excel as annual financial statements.</p>
@@ -71,8 +71,7 @@ const SECTIONS: readonly StorySection[] = [
 export default function HealthCheckPage() {
   return (
     <Story
-      name="Financial Health Check"
-      title="Financial Health Check"
+      href="/health-check"
       lead="A year-end review workspace for an accountant with an AI teammate that checks balance against its evidence."
       facts={[["Company", "Fidorn"], ["Role", "Sole product designer"], ["Year", "2026"]]}
       hero={<ReviewRun />}

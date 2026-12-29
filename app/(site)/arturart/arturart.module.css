@@ -1,6 +1,5 @@
-.opening { display: grid; gap: 50px; margin-top: 50px; }
-.opening h2 { margin-bottom: 6px; }
 .stack { display: grid; gap: 10px; align-content: start; }
+.stack img { width: 100%; }
 
 .scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; list-style: none; }
 .scenarios li { padding: 10px 15px 15px; border: 1px solid var(--line); border-radius: 10px; }

@@ -89,3 +89,6 @@ summary { cursor: pointer; }
 ::view-transition-group(mac), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(mac), ::view-transition-new(mac) { animation-duration: .6s; }
 ::view-transition-group(mac) { animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 ::view-transition-old(mac), ::view-transition-new(mac) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* A case study brings its own ending (components/story/Exit.tsx). */
+body:has([data-exit]) > footer { display: none; }

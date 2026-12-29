@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import CasePage, { Brief, CaseHero, Columns, Prose, Section } from "@/components/case/CasePage";
+import { Columns, Prose, Section, Skills } from "@/components/case/Sections";
+import Story from "@/components/story/Story";
 import { ChevronDown } from "@/components/ui/icons";
 import { Pic, type MediaName } from "@/components/ui/Media";
 import s from "./ai-hire.module.css";
@@ -15,33 +16,32 @@ const SCREENS: readonly { name: string; image: MediaName; text: string }[] = [
   { name: "Application Pipeline", image: "ai-hire/application-pipeline", text: "The Application Pipeline visualizes the candidate’s progress across hiring stages, from application to offer. The screen provides quick statistics and a funnel view so users can monitor their progress and identify where opportunities are advancing or stalling." }
 ];
 
+const MENU = [
+  { id: "background", title: "Background" },
+  { id: "idea", title: "Product idea" },
+  { id: "screens", title: "Screens" }
+];
+
 export default function AiHirePage() {
   return (
-    <CasePage width={1357} white rhythm={78}>
-      <CaseHero size="large" title="AI Hire AI" lead="A dual-sided AI-powered platform" rest={["automating modern hiring workflows"]} tags={["UIUX", "PRODUCT FLOW", "MVP", "SAAS PRODUCT"]} phone={{ title: 50, lead: 25 }} wide={{ lead: 45 }} />
-
-      <div className={s.band}>
+    <Story href="/ai-hire" lead="A dual-sided AI-powered platform automating modern hiring workflows." facts={[["Event", "AWS Hackathon 2026"], ["Role", "Product Designer"], ["Duration", "1 week"]]} menu={MENU}>
+      <Section id="background" title="Background">
+        <Prose>
+          <p>This project was created during an <b>AWS Hackathon</b>, where our <b>team of 9 members</b> collaborated to prototype a new AI-powered product within a limited timeframe.</p>
+          <p>As the <b>only Product Designer</b>, I was responsible for designing the <b>end-to-end product experience</b>. My work included defining the product structure, mapping the user journey, identifying the MVP scope, and designing the core product flows.</p>
+        </Prose>
         <div className={s.trio}>
-          <Pic name="ai-hire/hiring-center" alt="Hiring Center dashboard" eager />
-          <Pic name="ai-hire/queue-hero" alt="Candidate Queue screen" eager />
-          <Pic name="ai-hire/finalist-hero" alt="Finalist Comparison screen" eager />
+          <Pic name="ai-hire/hiring-center" alt="Hiring Center dashboard" />
+          <Pic name="ai-hire/queue-hero" alt="Candidate Queue screen" />
+          <Pic name="ai-hire/finalist-hero" alt="Finalist Comparison screen" />
         </div>
-        <p className="t-h3">We envision the <span>2nd Earth</span> where AI comes to HIRE another AI</p>
-      </div>
+        <Prose><p>We envision the <b>2nd Earth</b> where AI comes to HIRE another AI</p></Prose>
+        <Skills>Visual Design, Interface Design, Interaction Design, Prototyping, Stakeholder Management</Skills>
+      </Section>
 
-      <Brief facts={[
-        ["Role", "Product Designer"],
-        ["Duration", "1 week"],
-        ["Skills", "Visual Design, Interface Design, Interaction Design, Prototyping, Stakeholder Management"]
-      ]}>
-        <h3 className="t-h4 c-faint">Background</h3>
-        <p>This project was created during an <b>AWS Hackathon</b>, where our <b>team of 9 members</b> collaborated to prototype a new AI-powered product within a limited timeframe.</p>
-        <p>As the <b>only Product Designer</b>, I was responsible for designing the <b>end-to-end product experience</b>. My work included defining the product structure, mapping the user journey, identifying the MVP scope, and designing the core product flows.</p>
-      </Brief>
-
-      <Section title="Product idea">
-        <Columns template="589px 474px" gap={180} align="center">
-          <Prose size={18}>
+      <Section id="idea" title="Product idea">
+        <Columns template="1fr 1fr" gap={56} align="center">
+          <Prose>
             <p><b>AI Hire</b> is an <b>AI-powered recruiting assistant</b> that streamlines the hiring process for both candidates and recruiters.</p>
             <p>Candidates are guided to create a <b>structured application</b> and apply to relevant roles quickly, while recruiters receive <b>AI-generated insights and recommendations</b> to evaluate candidates more efficiently.</p>
           </Prose>
@@ -49,20 +49,22 @@ export default function AiHirePage() {
         </Columns>
       </Section>
 
-      <ul className={s.screens} aria-label="Product screens">
-        {SCREENS.map(({ name, image, text }) => (
-          <li key={name}>
-            <details>
-              <summary aria-label={`About ${name}`}>
-                <Pic name={image} alt={`${name} screen`} />
-                <ChevronDown size={22} />
-              </summary>
-              <h3 className="t-h4">{name}</h3>
-              <p>{text}</p>
-            </details>
-          </li>
-        ))}
-      </ul>
-    </CasePage>
+      <Section id="screens" title="Screens">
+        <ul className={s.screens} aria-label="Product screens">
+          {SCREENS.map(({ name, image, text }) => (
+            <li key={name}>
+              <details>
+                <summary aria-label={`About ${name}`}>
+                  <Pic name={image} alt={`${name} screen`} />
+                  <ChevronDown size={22} />
+                </summary>
+                <h3 className="t-h4">{name}</h3>
+                <p>{text}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </Story>
   );
 }

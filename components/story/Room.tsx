@@ -1,36 +1,34 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import Screen from "./Screen";
+import type { Work } from "./works";
 import s from "./Room.module.css";
 
 export type RoomProps = {
   /** The letters on the wall. */
   name: ReactNode;
-  /** Picture of the window, for the reflection on the floor. */
-  image: string;
-  /** Colour of the desktop, the same one the work has in the gallery. */
-  paint: string;
+  /** For the reflection on the floor and the colour of the desktop, the same one it has in the gallery. */
+  work: Work;
   /** What hangs in the frame. Its first child is the screen. */
   children: ReactNode;
   /** The card at the bottom of the room. */
   label: ReactNode;
-  /** Walk away from the work instead of up to it. */
-  leaving?: boolean;
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
 /** The same sums as `draw` below, for the start of the walk only. */
-const FIRST_VIEW = `(function(){var el=document.currentScript.parentElement,q=function(k){return el.querySelector('[data-part="'+k+'"]')},mac=q("mac"),view=q("view"),d=mac.querySelector("[data-desktop]"),W=view.offsetWidth,H=view.offsetHeight,p=W<810,w=mac.offsetWidth,h=d.offsetHeight,s=Math.min((p?.84:.54)*W/w,(p?.47:.48)*H/h),f=H*(p?.2:.255),c=el.style;if(scrollY>4)return;mac.style.transform="translate3d(0,"+(f-mac.offsetTop)+"px,0) scale("+s+")";c.setProperty("--w",w*s+"px");c.setProperty("--h",h*s+"px");c.setProperty("--screen",h+"px");c.setProperty("--from",f+"px");c.setProperty("--y","0px");el.dataset.ready="";document.body.dataset.room=""})()`;
+const FIRST_VIEW = `(function(){var el=document.currentScript.parentElement,q=function(k){return el.querySelector('[data-part="'+k+'"]')},mac=q("mac"),view=q("view"),d=mac.querySelector("[data-desktop],[data-screen]"),W=view.offsetWidth,H=view.offsetHeight,p=W<810,w=mac.offsetWidth,h=d.offsetHeight,s=Math.min((p?.84:.54)*W/w,(p?.47:.48)*H/h),f=H*(p?.2:.255),c=el.style;if(scrollY>4)return;mac.style.transform="translate3d(0,"+(f-mac.offsetTop)+"px,0) scale("+s+")";c.setProperty("--w",w*s+"px");c.setProperty("--h",h*s+"px");c.setProperty("--screen",h+"px");c.setProperty("--from",f+"px");c.setProperty("--y","0px");el.dataset.ready="";document.body.dataset.room=""})()`;
 const FRAMES = 24; // the walking figure: 8 by 3
 
 /**
  * One room of the gallery with a single work in it. Scrolling walks up to the
- * work until its screen is part of the page, or, when leaving, back from it.
+ * work until its screen is part of the page.
  * The screen is laid out at its size in the page; the room is laid out at the
  * size of the viewport. Both grow around the top centre of the frame.
  */
-export default function Room({ name, image, paint, children, label, leaving }: RoomProps) {
+export default function Room({ name, work, children, label }: RoomProps) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -44,14 +42,13 @@ export default function Room({ name, image, paint, children, label, leaving }: R
       frame = 0;
       const box = el.getBoundingClientRect();
       if (box.bottom < -200 || box.top > innerHeight + 200) return;
-      const screen = mac.querySelector<HTMLElement>("[data-screen]") ?? (mac.firstElementChild!.firstElementChild as HTMLElement);
+      const screen = mac.querySelector<HTMLElement>("[data-desktop], [data-screen]")!;
       const W = view.offsetWidth, H = view.offsetHeight, w = mac.offsetWidth, h = screen.offsetHeight, phone = W < 810;
       const small = Math.min(((phone ? .84 : .54) * W) / w, ((phone ? .47 : .48) * H) / h);
       const from = H * (phone ? .2 : .255), to = mac.offsetTop;
 
       let p = clamp(-box.top / Math.max(1, el.offsetHeight - stage.offsetHeight));
       if (still.matches) p = Math.round(p);
-      if (leaving) p = 1 - p;
       const e = smooth(clamp(p / .92));
       // Growing by a constant ratio reads as walking at a steady pace.
       const size = small * Math.pow(1 / small, e), grown = size / small, y = from + (to - from) * e;
@@ -70,7 +67,7 @@ export default function Room({ name, image, paint, children, label, leaving }: R
       css.setProperty("--label", String(1 - clamp((p - .06) / .2)));
       const step = (20 + Math.floor(p * 60)) % FRAMES; // 20: standing still
       person.style.backgroundPosition = `${((step % 8) / 7) * 100}% ${(Math.floor(step / 8) / 2) * 100}%`;
-      if (!leaving) document.body.toggleAttribute("data-room", p < .6 && box.bottom > 80);
+      document.body.toggleAttribute("data-room", p < .6 && box.bottom > 80);
       el.dataset.ready = "";
     };
     const queue = () => { frame ||= requestAnimationFrame(draw); };
@@ -86,15 +83,15 @@ export default function Room({ name, image, paint, children, label, leaving }: R
       cancelAnimationFrame(frame);
       document.body.removeAttribute("data-room");
     };
-  }, [leaving]);
+  }, []);
 
   return (
-    <section ref={root} suppressHydrationWarning className={s.room} data-leaving={leaving ? "" : undefined} style={{ "--paint": paint } as React.CSSProperties}>
+    <section ref={root} suppressHydrationWarning className={s.room} style={{ "--paint": work.paint } as React.CSSProperties}>
       <div className={s.stage} data-part="stage" suppressHydrationWarning>
         <div className={s.view} data-part="view">
           <div className={s.walls} aria-hidden="true">
             <i className={s.left} /><i className={s.right} /><i className={s.back} /><i className={s.floor} />
-            <div className={s.mirror}><img src={image} alt="" /></div>
+            <div className={s.mirror}><Screen work={work} /></div>
           </div>
           <div className={s.letters}>{name}</div>
         </div>
@@ -108,7 +105,7 @@ export default function Room({ name, image, paint, children, label, leaving }: R
         </div>
       </div>
       {/* The first view is set before the first paint, so arriving from the gallery has something to land on. */}
-      {!leaving && <script dangerouslySetInnerHTML={{ __html: FIRST_VIEW }} />}
+      <script dangerouslySetInnerHTML={{ __html: FIRST_VIEW }} />
     </section>
   );
 }

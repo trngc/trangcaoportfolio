@@ -2370,19 +2370,23 @@ export function approach(mesh) {
 }
 /** Stand straight in front of a work, framed exactly like the opening of its page (components/story/Room.tsx), with her on the right. */
 let square = null;
+/** Half the width, the height, and how far the front edges stand out. */
+const outlineOf = ({ userData: { w, h, out = 0 } }) => (out ? [w / 2, h, out] : [4.2, 5.7, 0]);
 export function face(mesh) {
   approach(mesh);
-  const small = W < 810,
-    d = 10,
+  const [half, tallness, deep] = outlineOf(mesh),
+    board = deep > 0, // a smaller project: seen straight on, without her in the picture
+    small = W < 810,
+    d = board ? 4.2 : 10,
     page = Math.min(1520, W - 80),
     size = Math.min((0.54 * W) / page, (0.48 * H) / 712), // the page's own sums: its screen is 712 high
-    tall = small ? (0.84 * W) / 1.474 / H : Math.min(size * 712, (size * page) / 1.474) / H + 0.03, // the frame, as a part of the screen height; never larger than the page's
+    tall = small ? (0.84 * W) / 1.51 / H : Math.min(size * 712, (size * page) / 1.51) / H + 0.03, // the frame, as a part of the screen height; never larger than the page's
     middle = small ? 0.435 : 0.255 + (size * 712) / H / 2,
     [her, feet, right] = small ? [0.36, 0.99, 0.03] : [0.47, 0.97, 0.13],
-    unit = tall / 5.7; // one metre at the wall
+    unit = tall / tallness; // one metre at the wall
   mesh.getWorldPosition(G);
   // How high the eye is, so that both the frame and her feet land where the page has them.
-  const eye = Math.max(0.6, (feet - middle - unit * G.y) / (her / 1.76 - unit)),
+  const eye = board ? G.y : Math.max(0.6, (feet - middle - unit * G.y) / (her / 1.76 - unit)),
     turn = mesh.getWorldQuaternion(new THREE.Quaternion()),
     n = V(0, 0, 1).applyQuaternion(turn),
     r = V(1, 0, 0).applyQuaternion(turn),
@@ -2390,19 +2394,20 @@ export function face(mesh) {
     dz = 1.76 / (2 * her * tan);
   const horizon = middle + unit * (G.y - eye);
   G.y = eye;
-  F.copy(G).addScaledVector(n, d);
+  F.copy(G).addScaledVector(n, d + deep);
   const x = (((0.5 - right) * W) / H - her * 0.165) * 2 * dz * tan;
   square = {
     fov: (Math.atan(tan) * 360) / Math.PI,
     shift: 0.5 - horizon,
     turn: Math.atan2(n.x, n.z),
-    at: F.clone().addScaledVector(n, -dz).addScaledVector(r, x).setY(0)
+    at: board ? null : F.clone().addScaledVector(n, -dz).addScaledVector(r, x).setY(0)
   };
 }
 export const inFront = () => close > 0.985;
 /** Where the frame of a work is on the screen now. */
 export function frameOf(mesh) {
-  const p = [-1, 1].map(k => mesh.localToWorld(V(k * 4.2, -k * 2.85, 0)).project(camera));
+  const [w2, h2, deep] = outlineOf(mesh);
+  const p = [-1, 1].map(k => mesh.localToWorld(V(k * w2, (-k * h2) / 2, deep)).project(camera));
   const [l, r] = p.map(v => ((v.x + 1) / 2) * W),
     [t, b] = [p[0], p[1]].map(v => ((1 - v.y) / 2) * H);
   return { x: l, y: Math.min(t, b), w: r - l, h: Math.abs(b - t) };
@@ -2478,7 +2483,7 @@ export function frame() {
     quat.slerp(camera.quaternion, e);
     camera.quaternion.copy(quat);
     if (square || W <= 760) camera.setViewOffset(W, H, 0, H * mix(raised(), square ? square.shift : 0.22, e), W, H);
-    if (square) C.lerp(square.at, e);
+    if (square?.at) C.lerp(square.at, e);
   } else if (raised()) camera.setViewOffset(W, H, 0, H * raised(), W, H);
   else if (camera.view?.enabled) camera.clearViewOffset(); // on a phone the picture slides up, above the text
   let widen = 0;
@@ -2517,7 +2522,7 @@ export function frame() {
     if (Math.abs(d) > 0.5) frameNo = (frameNo + Math.sign(d) * 0.35 + 24) % 24;
   }
   const turned = Math.atan2(A.x - C.x, A.z - C.z),
-    facing = square ? mix(turned, square.turn, ease(clamp(close))) : turned, // at the edge of a wide view she would lean
+    facing = square?.at ? mix(turned, square.turn, ease(clamp(close))) : turned, // at the edge of a wide view she would lean
     fn = Math.floor(frameNo) % 24;
   fig.forEach(o => {
     o.position.set(C.x, 0, C.z);
@@ -2525,7 +2530,7 @@ export function frame() {
   });
   fig[0].material.uniforms.cell.value.set(fn % 8, Math.floor(fn / 8));
   figGlow.position.set(C.x, 0.012, C.z);
-  fig[0].material.uniforms.seen.value = figGlow.material.opacity = square ? 1 : 1 - ease(clamp(close * 1.6));
+  fig[0].material.uniforms.seen.value = figGlow.material.opacity = square?.at ? 1 : 1 - ease(clamp(close * 1.6));
   night.value = mix(night.value, isDark() ? 1 : 0, 0.1);
   vinyl.forEach(m => m.color.setScalar(mix(0.043, 0.97, night.value)));
   if (!still) breeze.value = performance.now() / 1000;

@@ -18,7 +18,6 @@ export const works = [
     text: 'A voice AI onboarding that knows when to talk and when to just show you.',
     from: 'Fidorn',
     href: '/zeroleet',
-    room: true, // walks straight into the page, which starts in front of the same frame
     more: 'Getting a SOC 2 report starts with a lot of questions. Zeroleet asks them by voice, and goes quiet when a short animation is faster.'
   },
   {
@@ -46,15 +45,53 @@ export const rooms = [
   { key: 'writing', title: 'Writing', paint: '#e4e4e2', label: 'Enter' },
   { key: 'about', title: 'About me', paint: '#c4c4c2', label: 'Enter' }
 ];
+/** `screen`, `fill` and `keep` are the opening picture of the page: a window on a desktop in `paint`, or a picture that fills the screen. */
 export const more = [
-  { img: 'spec-ai', title: 'AI Document Review', from: 'Spec AI', href: '/specai' },
-  { img: 'chuchube', title: 'AI Orchestrator for Engineers', from: 'Chuchube', href: '/chuchube' },
-  { img: 'genetec', title: 'Internal Supply Chain Platform', from: 'Genetec Inc.', href: '/sp' },
+  { img: 'spec-ai', title: 'AI Document Review', from: 'Spec AI', href: '/specai', paint: '#ddd6f3' },
+  {
+    img: 'chuchube',
+    title: 'AI Orchestrator for Engineers',
+    from: 'Chuchube',
+    href: '/chuchube',
+    screen: '/media/chuchube/hero.png',
+    fill: true
+  },
+  {
+    img: 'genetec',
+    title: 'Internal Supply Chain Platform',
+    from: 'Genetec Inc.',
+    href: '/sp',
+    screen: '/media/genetec/hero.png',
+    fill: true,
+    keep: '50% 53%'
+  },
   { img: 'oppia', title: 'Kids’ Education Platform', from: 'Oppia Foundation', soon: true },
-  { img: 'landseed', title: 'TayRidge Real Estate', from: 'Landseed', href: '/landseed' },
-  { img: 'ai-hire', title: 'AI Hire', from: 'AWS Hackathon 2026', href: '/ai-hire' },
-  { img: 'noro', title: 'Mental Context Recovery', from: 'AWS Hackathon 2025', href: '/noro' },
-  { img: 'serava', title: 'Wellness Travel App', from: 'My first ever UI project', href: '/serava' }
+  { img: 'landseed', title: 'TayRidge Real Estate', from: 'Landseed', href: '/landseed', screen: '/media/landseed/hero.jpg', fill: true },
+  {
+    img: 'ai-hire',
+    title: 'AI Hire',
+    from: 'AWS Hackathon 2026',
+    href: '/ai-hire',
+    paint: '#d6e6dc',
+    screen: '/media/ai-hire/hiring-center.png'
+  },
+  {
+    img: 'noro',
+    title: 'Mental Context Recovery',
+    from: 'AWS Hackathon 2025',
+    href: '/noro',
+    screen: '/media/noro/hero.png',
+    fill: true,
+    keep: '50% 88%'
+  },
+  {
+    img: 'serava',
+    title: 'Wellness Travel App',
+    from: 'My first ever UI project',
+    href: '/serava',
+    screen: '/media/serava/hero.png',
+    fill: true
+  }
 ];
 export const articles = [
   {

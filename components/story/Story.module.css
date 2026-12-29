@@ -1,14 +1,10 @@
-.story { width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; padding-bottom: 180px; }
+.story { width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; padding-bottom: 150px; }
 
 /* ---- the card in the room ----------------------------------------------- */
 .label { display: grid; gap: 14px; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
 .question { font-size: 21px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
 .label dl { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; line-height: 1.4; }
 .label dt { color: var(--muted); }
-.ways { display: flex; align-items: center; gap: 18px; }
-.ways a { font-size: 15px; } .ways a:hover { color: var(--gold); }
-.ways a:first-child { padding: 10px 17px; border-radius: 99px; background: var(--inverse); color: var(--on-inverse); }
-.ways a:first-child:hover { color: var(--on-inverse); opacity: .86; }
 .lead { font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -.02em; color: var(--ink); text-wrap: pretty; }
 
 /* ---- layout ----------------------------------------------------------- */
@@ -19,6 +15,12 @@
 .section h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .say { display: grid; gap: 20px; max-width: 680px; }
 .text { display: grid; gap: 14px; font-size: 18px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+
+/* A story made of `Section`s (components/case/CasePage.tsx). */
+.flow { min-width: 0; max-width: 1040px; }
+.flow > * + * { margin-top: 84px; }
+.flow > * + section[id] { margin-top: 150px; }
+.flow > section { scroll-margin-top: 92px; }
 
 /* ---- menu ------------------------------------------------------------- */
 .rail { position: sticky; top: 92px; align-self: start; }
@@ -55,6 +57,11 @@
   .section { gap: 32px; scroll-margin-top: 90px; }
   .section h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.035em; margin-bottom: -12px; }
   .text { font-size: 16px; }
+  .flow { margin-top: 40px; }
+  .flow > * + * { margin-top: 64px; }
+  .flow > * + section[id] { margin-top: 100px; }
+  .flow > section { scroll-margin-top: 90px; }
+  .flow > section[id] > h2 { font-size: 28px; line-height: 1.1; letter-spacing: -.035em; }
 
   .rail { top: 0; z-index: 40; margin-inline: calc(var(--gutter) * -1); background: var(--bg); border-block: 1px solid var(--line); transition: top .4s var(--ease); }
   :global(body:has(> header[data-shown="true"])) .rail { top: var(--header-h); }

@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
 import b from "@/components/case/case-blocks.module.css";
-import CasePage, { CaseHero, Columns, Facts, Prose, Section } from "@/components/case/CasePage";
+import { Columns, Prose, Section, Skills } from "@/components/case/Sections";
+import Story from "@/components/story/Story";
 import { Eye, Warning } from "@/components/ui/icons";
 import { Pic } from "@/components/ui/Media";
 import s from "./arturart.module.css";
 
 export const metadata: Metadata = { title: "Artur.art", description: "Bridging artists and admirers through design." };
 
-const NAV = [
-  { id: "the-problem", label: "The Problem" },
-  { id: "solution", label: "Solution" },
-  { id: "user-testing", label: "User Testing" },
-  { id: "ux-audit", label: "UX Audit" },
-  { id: "structure-and-wireframing", label: "Wireframing" },
-  { id: "uikit", label: "Rebuild UI Kit" },
-  { id: "result", label: "Result" },
-  { id: "end", label: "Next Steps" }
-];
 
 const SCENARIOS = [
   { quote: "“I want to find art I like”", expect: "See artworks they like", actual: "Get lost with ArturArt services" },
@@ -27,31 +18,31 @@ const SCENARIOS = [
 
 const SOLVED = ["🧭 Clear Starting Point", "🔗 One Connected Journey", "✨ Clear Next Steps After AI feature", "🎨 Seamless Artist Matching"];
 
+const MENU = [
+  { id: "background", title: "Background" },
+  { id: "the-problem", title: "The problem" },
+  { id: "solution", title: "Solution" },
+  { id: "user-testing", title: "User testing" },
+  { id: "ux-audit", title: "UX audit" },
+  { id: "structure-and-wireframing", title: "Wireframing" },
+  { id: "uikit", title: "Rebuild UI kit" },
+  { id: "result", title: "Result" },
+  { id: "end", title: "Next steps" }
+];
+
 export default function ArturArtPage() {
   return (
-    <CasePage width={700} nav={NAV} progress rhythm={125}>
-      <CaseHero
-        title="Artur.art"
-        lead="Bridging artists and admirers"
-        rest={["through design"]}
-        tags={["UIUX", "SYSTEM DESIGN", "TOKEN DESIGN", "RESPONSIVE WEBSITE"]}
-        phone={{ title: 50, lead: 25 }}
-      />
-
-      <div className={s.opening}>
-        <Pic name="arturart/hero" alt="Artur.art website on two tablets" eager />
-        <Facts items={[["ROLE", "UI/UX Designer"], ["TIMELINE", "Feb 2025 - Dec 2025"], ["SKILL", "UX design, Design System, Prototyping, Stakeholder Management"]]} />
-        <div>
-          <h2 className="t-small c-faint">BACKGROUND</h2>
-          <Prose tone="ink" size={18}>
-            <p>Artur.art offers the <b>Tindart platform</b>, where people swipe through artworks, just like Tinder, to quickly find and buy the pieces they love.</p>
-            <p>Ahead of Artur.art’s official launch in December 2025, I redesigned Artur.art’s website to <b>improve</b> <b>clarity, consistency, and user engagement</b>. My work included <b>auditing</b> the original site, conducting <b>user testing</b>, and crafting a new design system that increased clarity of purpose and reduced handoff time by <b>50%</b>.</p>
-          </Prose>
-        </div>
-      </div>
+    <Story href="/arturart" lead="Bridging artists and admirers through design." facts={[["Company", "Artur.art"], ["Role", "UI/UX Designer"], ["Timeline", "Feb 2025 - Dec 2025"]]} menu={MENU}>
+      <Section id="background" title="Background">
+        <Prose>
+          <p>Artur.art offers the <b>Tindart platform</b>, where people swipe through artworks, just like Tinder, to quickly find and buy the pieces they love.</p>
+          <p>Ahead of Artur.art’s official launch in December 2025, I redesigned Artur.art’s website to <b>improve</b> <b>clarity, consistency, and user engagement</b>. My work included <b>auditing</b> the original site, conducting <b>user testing</b>, and crafting a new design system that increased clarity of purpose and reduced handoff time by <b>50%</b>.</p>
+        </Prose>
+        <Skills>UX design, Design System, Prototyping, Stakeholder Management</Skills>
+      </Section>
 
       <Section id="the-problem" title="The Problem">
-        <Prose size={18}>
+        <Prose>
           <p>At the start, Artur.art’s website had major issues:</p>
           <ul>
             <li><b>Inconsistent UI</b> components caused confusion and visual noise</li>
@@ -69,7 +60,7 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="solution" title="Solution">
-        <Prose size={18}>
+        <Prose>
           <p><b>Design a clear user flow that guides users through the information hierarchy while also simplifying the structure to speed up development.</b></p>
           <p>I led the UX research and design system overhaul, created prototypes in Figma, and worked with the dev lead to build scalable tokens. The process included:</p>
           <ul>
@@ -81,7 +72,7 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="user-testing" title="User Testing">
-        <Prose size={18}>
+        <Prose>
           <p>To validate the website and Tindart experience within the time constraint, we leveraged and interviewed <b>visitors to</b> <b>L’Original Art Galery</b>, whose owner also conceptualized Tindart. During the survey, we:</p>
           <ul>
             <li>Introduced <b>around 70 visitors</b> to ArturArt site.</li>
@@ -90,7 +81,7 @@ export default function ArturArtPage() {
           </ul>
         </Prose>
         <Pic name="arturart/testing" alt="Visitors trying the website at the gallery" />
-        <Prose size={18}>
+        <Prose>
           <p><b>Overall:</b></p>
           <ul>
             <li>Users struggled to understand the site structure and primary actions.</li>
@@ -100,7 +91,7 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="ux-audit" title="UX Audit and User Flow Analysis">
-        <Prose size={18}>
+        <Prose>
           <h3 className="t-h3">User Flow Analysis</h3>
           <p><b>Current User Flow</b> <i>from users’ perspective</i>:</p>
           <p>I tried to match the current flow with user journey, and the curent flow barely match user expectation.</p>
@@ -121,7 +112,7 @@ export default function ArturArtPage() {
             </li>
           ))}
         </ul>
-        <Prose size={18}>
+        <Prose>
           <p><b>Observed problems:</b></p>
           <ul>
             <li>High cognitive load</li>
@@ -130,11 +121,11 @@ export default function ArturArtPage() {
             <li>Users unsure “<b>What do I do next?</b>”</li>
           </ul>
         </Prose>
-        <Prose size={18} tone="ink">
+        <Prose>
           <p><b>Root cause:</b><br />The platform is organized by <b>features</b>, not by <b>user intent</b>.</p>
         </Prose>
         <hr className={b.rule} />
-        <Prose size={18}>
+        <Prose>
           <h3 className="t-h3">UX Audit</h3>
           <p>What I analyzed:</p>
           <ul>
@@ -144,7 +135,7 @@ export default function ArturArtPage() {
             <li>Accessibility basics (contrast, readability)</li>
           </ul>
         </Prose>
-        <Prose size={18}>
+        <Prose>
           <p>Key Findings:</p>
           <ul>
             <li><b>Inconsistent components</b> increased cognitive load</li>
@@ -153,7 +144,7 @@ export default function ArturArtPage() {
             <li>There is <b>no reusable</b> <b>system</b> for developers to speed up implementation</li>
           </ul>
         </Prose>
-        <Prose size={18}>
+        <Prose>
           <p><b>-&gt; Design Process:</b></p>
           <ul>
             <li>Information Architecture &amp; Wireframing</li>
@@ -165,7 +156,7 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="structure-and-wireframing" title="Structure & Wireframing">
-        <Prose size={18}>
+        <Prose>
           <p>Based on these insights from user testing, we focused on <b>recreate user flows</b> to create a clear, consistent, and intuitive experience that would guide visitors through the website and make all functionalities immediately understandable</p>
         </Prose>
         <Columns>
@@ -180,7 +171,7 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="uikit" title="Rebuild UI Kit">
-        <Prose size={18}>
+        <Prose>
           <p>Based on these insights from UI Audit, we focused on <b>overhauling the UI kit</b> to create a clear, consistent, and intuitive experience that would guide visitors through the website and make Tindart’s functionality immediately understandable</p>
         </Prose>
         <div className={s.stack}>
@@ -198,7 +189,7 @@ export default function ArturArtPage() {
           </div>
         </div>
         <hr className={b.rule} />
-        <Prose size={18}>
+        <Prose>
           <p>By <b>nesting the new components into bigger systems</b>, I could build larger components with more complexity without pushing back on time constraints.</p>
         </Prose>
         <div className={s.stack}>
@@ -209,7 +200,7 @@ export default function ArturArtPage() {
           </Columns>
         </div>
         <hr className={b.rule} />
-        <Prose size={18}>
+        <Prose>
           <h3 className="t-h3">Design Tokens</h3>
           <p>I created <b>semantic and primitive design tokens</b> for major components to minimize miscommunication around spacing, colors, and typography.</p>
         </Prose>
@@ -217,11 +208,11 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="result" title="Before vs. After">
-        <Prose size={18}>
+        <Prose>
           <p>After redesigning the design system and tokens, my team began applying it to the website. Here is an example showing improvements in <b>consistency, uniformity, and aesthetics.</b></p>
         </Prose>
         <Columns gap={24}>
-          <Prose size={18}>
+          <Prose>
             <p className="center">Before</p>
             <Pic name="arturart/result-before" alt="How it works section before" />
             <ul>
@@ -230,7 +221,7 @@ export default function ArturArtPage() {
               <li>Small text; steps are visually separate.</li>
             </ul>
           </Prose>
-          <Prose size={18}>
+          <Prose>
             <p className="center">After</p>
             <Pic name="arturart/result-after" alt="How it works section after" />
             <ul>
@@ -244,10 +235,10 @@ export default function ArturArtPage() {
       </Section>
 
       <Section id="end" title="Next steps">
-        <Prose size={18}>
+        <Prose>
           <p>From now until the website launch, the next steps are finalizing the design system and tokens, prototyping and testing the redesigned pages with users, iterating based on feedback, and collaborating with developers to ensure a seamless launch.</p>
         </Prose>
       </Section>
-    </CasePage>
+    </Story>
   );
 }

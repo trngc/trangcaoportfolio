@@ -5,7 +5,7 @@ import { ArrowLeft } from "@/components/ui/icons";
 import AllWork from "./AllWork";
 import s from "./Story.module.css";
 
-export type RailItem = { id: string; title: string; gist: string };
+export type RailItem = { id: string; title: string };
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import b from "@/components/case/case-blocks.module.css";
-import CasePage, { Brief, CaseHero, Columns, Prose, Section } from "@/components/case/CasePage";
+import { Columns, Prose, Section, Skills } from "@/components/case/Sections";
+import Story from "@/components/story/Story";
 import Finding from "@/components/case/Finding";
 import { Pic, type MediaName } from "@/components/ui/Media";
 import s from "./landseed.module.css";
@@ -25,25 +26,31 @@ function Tagged({ name, tag, alt }: { name: MediaName; tag: "Before" | "After"; 
   );
 }
 
+const MENU = [
+  { id: "background", title: "Background" },
+  { id: "problem", title: "The problem" },
+  { id: "research", title: "Research" },
+  { id: "journey", title: "User journey" },
+  { id: "wireframes", title: "Wireframes" },
+  { id: "ui", title: "UI enhancement" },
+  { id: "outcome", title: "Final outcome" },
+  { id: "next", title: "Reflection" }
+];
+
 export default function LandseedPage() {
   return (
-    <CasePage width={1280} rhythm={130}>
-      <CaseHero size="large" title="Tay Ridge Village" lead="Designing clarity and trust" rest={["across the home-discovery journey"]} restTone="muted" tags={["UIUX", "BRANDING", "WORDPRESS", "RESPONSIVE WEB"]} phone={{ title: 50, lead: 25, rest: 22 }} wide={{ rest: 44, titleGap: 53 }} />
-      <Pic name="landseed/hero" alt="Tay Ridge Village website pages" className={s.cover} eager />
+    <Story href="/landseed" lead="Tay Ridge Village. Designing clarity and trust across the home-discovery journey." facts={[["Company", "Landseed"], ["Role", "UI/UX Designer"], ["Timeline", "November 2025 - Present"]]} menu={MENU}>
+      <Section id="background" title="Background">
+        <Prose>
+          <p>Tay Ridge Village is a <b>community-led housing project</b>. The homepage needed to help users understand the value of the homes, explore options, and feel confident reaching out — without feeling rushed or marketed to.</p>
+          <p>When I joined, the website was already built in Wix with a very minimal interface. My role was to <b>reassess existing research</b>, <b>user journeys</b>, and <b>content</b>, then <b>redesign the homepage flow</b> to improve clarity, build trust, and support confident decision-making—without introducing aggressive marketing patterns or disrupting the project’s values.</p>
+        </Prose>
+        <Skills>UX Research Review &amp; Synthesis, User Journey Mapping, Visual Design, Interface Design, Interaction Design, Prototyping, Stakeholder Management</Skills>
+      </Section>
 
-      <Brief facts={[
-        ["Role", "UI/UX Designer"],
-        ["Timeline", "Novemeber 2025 - Present"],
-        ["Skills", "UX Research Review & Synthesis, User Journey Mapping, Visual Design, Interface Design, Interaction Design, Prototyping, Stakeholder Management"]
-      ]}>
-        <h3 className="t-h4 c-faint">Background</h3>
-        <p>Tay Ridge Village is a <b>community-led housing project</b>. The homepage needed to help users understand the value of the homes, explore options, and feel confident reaching out — without feeling rushed or marketed to.</p>
-        <p>When I joined, the website was already built in Wix with a very minimal interface. My role was to <b>reassess existing research</b>, <b>user journeys</b>, and <b>content</b>, then <b>redesign the homepage flow</b> to improve clarity, build trust, and support confident decision-making—without introducing aggressive marketing patterns or disrupting the project’s values.</p>
-      </Brief>
-
-      <Section title="The Problem">
+      <Section id="problem" title="The Problem">
         <Columns gap={30} align="center">
-          <Prose size={18}>
+          <Prose>
             <ul className={s.loose}>
               <li>Users were asked to process <b>a lot of information</b> at once — home features, community values, and next steps — with <b>little hierarchy</b>.</li>
               <li>The page felt <b>visually monotone</b>, and <b>transitions</b> between sections were <b>unclear</b>, making it harder for users to move confidently from learning to exploring.</li>
@@ -53,9 +60,8 @@ export default function LandseedPage() {
         </Columns>
       </Section>
 
-      <section className={s.goals}>
-        <h2 className="t-h2">Design goals</h2>
-        <Prose size={18}>
+      <Section title="Design goals">
+        <Prose>
           <p>To create a structured flow that <b>guides users</b> through the <b>content hierarchy</b> while<b> keeping the design simple</b> enough to support<b> faster development.</b></p>
           <ul>
             <li><b>Reduce cognitive</b> load while preserving key information</li>
@@ -64,10 +70,10 @@ export default function LandseedPage() {
             <li>Keep the experience calm, accessible, and human</li>
           </ul>
         </Prose>
-      </section>
+      </Section>
 
-      <Section title="Research & Re-Validation Phase">
-        <Prose size={18}>
+      <Section id="research" title="Research & Re-Validation Phase">
+        <Prose>
           <p>Before proposing changes, I needed to <b>re-ground the design in real user needs</b>.</p>
           <p><b>What I reviewed</b></p>
           <ul>
@@ -80,21 +86,21 @@ export default function LandseedPage() {
         </Prose>
       </Section>
 
-      <Section title="User Journey Analysis">
+      <Section id="journey" title="User Journey Analysis">
         <h3 className="t-h3 t-bold">Primary user intent</h3>
         <div className={s.intent}>
-          <Prose size={18}><p>From research and interviews, I identified that users were trying to answer <b>3 core questions:</b></p></Prose>
+          <Prose><p>From research and interviews, I identified that users were trying to answer <b>3 core questions:</b></p></Prose>
           {QUESTIONS.map((question, i) => (
             <div key={question} className={s.question}><span className="t-h3 t-bold">0{i + 1}</span><p><b>{question}</b></p></div>
           ))}
         </div>
-        <Prose size={18}>
+        <Prose>
           <h3 className="t-h3 t-bold">What the user journey analysis revealed</h3>
           <p>The biggest insight was that <b>information was present, but not sequenced to match user thinking</b>.</p>
           <p className={s.examples}><b>Example of specific findings:</b></p>
         </Prose>
         <div className={s.findings}>
-          <Prose size={18}>
+          <Prose>
             <ul><li>Navigation <b>doesn’t reflect</b> the primary user journey</li></ul>
             <Finding image="landseed/finding-1" alt="Explore with us grid with six equal cards">
               <p><b>From research and intent, users want to:</b></p>
@@ -103,7 +109,7 @@ export default function LandseedPage() {
               <ul><li>Treats everything as equal (Community, The Homes, About Us, Lifestyle)</li><li>Doesn’t guide first-time users</li><li>Includes “Log In” (irrelevant for new visitors)</li></ul>
             </Finding>
           </Prose>
-          <Prose size={18}>
+          <Prose>
             <ul><li>The content is <b>dense</b> and <b>hard</b> <b>to scan</b></li></ul>
             <Finding image="landseed/finding-2" alt="Homepage intro made of long paragraphs">
               <p><b>Issue</b></p>
@@ -113,7 +119,7 @@ export default function LandseedPage() {
               <p>This is <b>cognitive load</b>, not simplicity.</p>
             </Finding>
           </Prose>
-          <Prose size={18}>
+          <Prose>
             <ul><li>Features and home models were <b>separated visually</b>, even though users mentally grouped them</li></ul>
             <Finding image="landseed/finding-3" alt="Home features shown apart from the home models">
               <p><b>1. What users are trying to do</b><br />“Features” = abstract understanding<br />“Home models” = concrete validation<br />Users naturally expect:Features → examples immediately after</p>
@@ -121,7 +127,7 @@ export default function LandseedPage() {
               <p>From a UX standpoint, this creates a <b>forced context switch.</b></p>
             </Finding>
           </Prose>
-          <Prose size={18}>
+          <Prose>
             <ul><li><b>Trust-building elements</b> (like testimonials) were <b>missing</b> before key decision points</li></ul>
             <Finding image="landseed/finding-4" alt="Next steps list with ten steps">
               <p><b>Issue</b></p>
@@ -132,8 +138,8 @@ export default function LandseedPage() {
         </div>
       </Section>
 
-      <Section title="4. Wireframe Redesign">
-        <Prose size={18}><p>I redesigned the structure to follow the <b>user’s mental progression</b>, not the site map.</p></Prose>
+      <Section id="wireframes" title="Wireframe redesign">
+        <Prose><p>I redesigned the structure to follow the <b>user’s mental progression</b>, not the site map.</p></Prose>
         <Columns gap={40}>
           <div className={s.stack}><p><b>Old wireframe</b></p><Pic name="landseed/wireframe-old" alt="Old wireframe" className={b.fill} /></div>
           <div className={s.stack}><p><b>New wireframe</b></p><Pic name="landseed/wireframe-new" alt="New wireframe" className={b.fill} /></div>
@@ -146,12 +152,12 @@ export default function LandseedPage() {
         </Columns>
       </Section>
 
-      <Section title="UI Enhancement">
-        <Prose size={18}><p>Only after structure was validated did I enhance the UI. The goal was <b>not to add marketing tricks</b>, but to quietly support user confidence through visual hierarchy and rhythm.</p></Prose>
+      <Section id="ui" title="UI Enhancement">
+        <Prose><p>Only after structure was validated did I enhance the UI. The goal was <b>not to add marketing tricks</b>, but to quietly support user confidence through visual hierarchy and rhythm.</p></Prose>
         <h3 className="t-h3">Key UI Enhancements</h3>
 
         <Columns gap={30} align="center">
-          <Prose size={18}>
+          <Prose>
             <p><b>1. Consistent UI system for clarity and trust</b></p>
             <p>I <b>unified</b> cards, buttons, and content blocks into a <b>consistent</b> <b>visual system</b> so users don’t need to relearn patterns as they move through the page.</p>
             <ul>
@@ -164,7 +170,7 @@ export default function LandseedPage() {
         </Columns>
         <hr className={`${b.rule} ${s.break}`} />
 
-        <Prose size={18}>
+        <Prose>
           <p><b>2. Hierarchy through typography &amp; spacing</b></p>
           <ul>
             <li>Clear section prioritization</li>
@@ -178,7 +184,7 @@ export default function LandseedPage() {
         </Columns>
         <hr className={`${b.rule} ${s.break}`} />
 
-        <Prose size={18}>
+        <Prose>
           <p><b>3. Visual rhythm to reduce monotony without adding noise</b></p>
           <ul>
             <li>Related sections <b>flow naturally</b> into one another</li>
@@ -193,7 +199,7 @@ export default function LandseedPage() {
         <hr className={`${b.rule} ${s.break}`} />
 
         <Columns gap={10} align="center">
-          <Prose size={18}>
+          <Prose>
             <p><b>4. Subtle emotional reinforcement at the right moments</b></p>
             <ul>
               <li><b>Nature imagery</b> reinforces trust and warmth</li>
@@ -205,8 +211,8 @@ export default function LandseedPage() {
         </Columns>
       </Section>
 
-      <Section title="Final Outcome">
-        <Prose size={18}>
+      <Section id="outcome" title="Final Outcome">
+        <Prose>
           <p><b>What improved</b></p>
           <ul>
             <li>Clearer narrative flow across the page</li>
@@ -224,21 +230,21 @@ export default function LandseedPage() {
         </div>
       </Section>
 
-      <Section title="Reflection & Next Steps">
-        <Prose size={18}>
+      <Section id="next" title="Reflection & Next Steps">
+        <Prose>
           <p><b>What I’d do next</b></p>
           <p>After the final review, the PM approved the design to <b>move forward into development</b> as the team was preparing for an upcoming event introducing the project to future residents.</p>
           <p>In the next stage, a <b>brand manager</b> will collaborate with me to ensure the experience and <b>visual language align</b> with the <b>broader brand</b>.</p>
         </Prose>
-        <Prose size={18}>
+        <Prose>
           <p><b>Success metrics</b></p>
           <p className="c-ink">• Increase CTA engagement by <b>20–30%</b><br />• Achieve <b>60–70% scroll depth</b> across the landing page</p>
         </Prose>
-        <Prose size={18}>
+        <Prose>
           <p><b>What this project reinforced</b></p>
           <p>Good UX isn’t about adding more — it’s about <b>adding at the right moment</b>.</p>
         </Prose>
       </Section>
-    </CasePage>
+    </Story>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import b from "@/components/case/case-blocks.module.css";
-import CasePage, { CaseHero, Facts, Prose, Section } from "@/components/case/CasePage";
+import { Prose, Section, Skills } from "@/components/case/Sections";
+import Story from "@/components/story/Story";
 import { Clip, Pic, type MediaName } from "@/components/ui/Media";
 import type { ReactNode } from "react";
 import s from "./espresso.module.css";
@@ -10,14 +11,6 @@ export const metadata: Metadata = {
   description: "A mature design system for enterprises and startups, built to be read by AI."
 };
 
-const NAV = [
-  { id: "foundation", label: "Foundation" },
-  { id: "component", label: "Components" },
-  { id: "testing", label: "Testing" },
-  { id: "findings", label: "Major Finds" },
-  { id: "solution", label: "Solution" },
-  { id: "next-step", label: "Next Steps" }
-];
 
 const USER_STATES = ["Sending", "Sent", "Delivered", "Failed", "Editing"];
 const ASSISTANT_STATES = ["Generating", "Completed", "Error", "Interrupted", "Regenerating"];
@@ -41,31 +34,29 @@ function States({ name, states }: { name: string; states: readonly string[] }) {
   );
 }
 
+const MENU = [
+  { id: "why", title: "Why it exists" },
+  { id: "foundation", title: "Foundation" },
+  { id: "component", title: "Components" },
+  { id: "testing", title: "Testing" },
+  { id: "findings", title: "Major finds" },
+  { id: "solution", title: "Solution" },
+  { id: "next-step", title: "Next steps" }
+];
+
 export default function EspressoPage() {
   return (
-    <CasePage width={760} nav={NAV} rhythm={80} phoneText="small">
-      <div className={s.hero}>
-        <CaseHero title="A MATURE DESIGN SYSTEM" lead="For enterprises and startups" rest={["built to be read by AI."]} restTone="muted" phone={{ title: 26, lead: 20 }} />
-      </div>
-
-      <div className={s.opening}>
-        <Pic name="espresso/hero" alt="Espresso UI logo, a coffee cup" className={`${b.rounded10} ${s.heroImg}`} eager />
-        <Facts phoneStack items={[
-          ["ROLE", "Design System Designer"],
-          ["TIMELINE", "Feb 2026 - Present"],
-          ["SKILL", "Design System, Shadcn/ui, MCP Integration, Vibe Code, Tokens, Variables, Dev Hand-off."]
-        ]} />
+    <Story href="/espressoui" lead="A mature design system for enterprises and startups, built to be read by AI." facts={[["Type", "Design system"], ["Role", "Design System Designer"], ["Timeline", "Feb 2026 - Present"]]} menu={MENU}>
+      <Section id="why" title="Why EspressoUI exists">
         <div className={s.why}>
-          <div>
-            <h2 className="t-small c-faint">Why EspressoUI exists</h2>
-            <Prose tone="ink">
-              <p>Most design systems are built for one audience: humans. But AI tools now sit between <b>design and code,</b> parsing components, generating variants, and writing implementation. A system that wasn&apos;t built with machines in mind becomes <b>a bottleneck the moment a team tries to plug it into an AI workflow</b>.</p>
-              <p>I worked with other 3 design system designers to build a design system that works for all three readers from day one: <b>Startup Founder</b>, <b>Developers</b>, and <b>AI agents</b> that interpret it.</p>
-            </Prose>
-          </div>
+          <Prose>
+            <p>Most design systems are built for one audience: humans. But AI tools now sit between <b>design and code,</b> parsing components, generating variants, and writing implementation. A system that wasn&apos;t built with machines in mind becomes <b>a bottleneck the moment a team tries to plug it into an AI workflow</b>.</p>
+            <p>I worked with other 3 design system designers to build a design system that works for all three readers from day one: <b>Startup Founder</b>, <b>Developers</b>, and <b>AI agents</b> that interpret it.</p>
+          </Prose>
           <Pic name="espresso/team" alt="Video call with the design system team on a laptop" className={s.team} />
         </div>
-      </div>
+        <Skills>Design System, Shadcn/ui, MCP Integration, Vibe Code, Tokens, Variables, Dev Hand-off.</Skills>
+      </Section>
 
       <Section id="foundation" title="Foundation & principles" note="The rules that our teams has agreed to comply when building the components">
         <ol className={s.points}>
@@ -198,6 +189,6 @@ export default function EspressoPage() {
           </ul>
         </Prose>
       </Section>
-    </CasePage>
+    </Story>
   );
 }

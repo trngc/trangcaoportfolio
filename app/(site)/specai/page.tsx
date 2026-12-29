@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import BackToTop from "@/components/case/BackToTop";
 import BeforeAfter, { type Comparison } from "@/components/case/BeforeAfter";
 import b from "@/components/case/case-blocks.module.css";
-import CasePage, { CaseHero, Columns, Facts, Prose, Section, Shot } from "@/components/case/CasePage";
+import { Columns, Prose, Section, Shot, Skills } from "@/components/case/Sections";
+import Screen from "@/components/story/Screen";
+import Story from "@/components/story/Story";
 import Decisions, { type Decision } from "@/components/case/Decisions";
 import Tabs from "@/components/case/Tabs";
 import Wireframes, { type Wireframe } from "@/components/case/Wireframes";
+import { WORKS } from "@/components/story/works";
 import { Clip, Pic } from "@/components/ui/Media";
 import s from "./specai.module.css";
 
@@ -14,15 +16,6 @@ export const metadata: Metadata = {
   description: "AI-powered design feedback across the entire workflow."
 };
 
-const NAV = [
-  { id: "ui-audit", label: "UI Audit" },
-  { id: "competitor-analysis", label: "Competive analysis" },
-  { id: "technical-constraint", label: "Constraint" },
-  { id: "wireframes", label: "Iteration" },
-  { id: "trade-offs", label: "Trade-offs" },
-  { id: "final-experience", label: "Final Experience" },
-  { id: "whatsnext", label: "Next Steps" }
-];
 
 const WIREFRAMES: readonly Wireframe[] = [
   {
@@ -134,22 +127,33 @@ const NEXT = [
   ["Learning from user patterns", "Making future reviews smarter over time"]
 ] as const;
 
+const HERO = (
+  <Screen work={WORKS.find(work => work.href === "/specai")!}>
+    <Clip name="specai/hero" mobile="specai/hero-mobile" label="Spec AI reviewing a design" />
+  </Screen>
+);
+
+const MENU = [
+  { id: "background", title: "Background" },
+  { id: "ui-audit", title: "UI audit" },
+  { id: "competitor-analysis", title: "Competitive analysis" },
+  { id: "technical-constraint", title: "Constraint" },
+  { id: "wireframes", title: "Iteration" },
+  { id: "trade-offs", title: "Trade-offs" },
+  { id: "final-experience", title: "Final experience" },
+  { id: "whatsnext", title: "Next steps" }
+];
+
 export default function SpecAiPage() {
   return (
-    <CasePage width={700} nav={NAV} phoneText="small">
-      <CaseHero title="SPEC AI" lead="AI-powered design feedback" rest={["across the entire workflow"]} restTone="muted" phone={{ title: 70, lead: 25, rest: 22 }} />
-
-      <div className={s.opening}>
-        <Clip name="specai/hero" mobile="specai/hero-mobile" label="Spec AI reviewing a design" className={b.rounded} />
-        <Facts items={[["ROLE", "Product Designer"], ["TIMELINE", "Winter 2026"], ["SKILL", "Visual Design, UX Strategy, Stakeholder Management"]]} />
-        <div>
-          <h2 className="t-small c-faint">BACKGROUND</h2>
-          <Prose tone="ink">
-            <p>As the <b>only designer</b> of the team, I built an AI-powered design review platform on <b>desktop</b> that helps designers analyze their work directly from their frames.</p>
-            <p>The goal was to make feedback <b>more useful</b>, <b>reducing guesswork, improving clarity</b>, and turning reviews into a <b>structured, actionable process</b>.</p>
-          </Prose>
-        </div>
-      </div>
+    <Story href="/specai" lead="AI-powered design feedback across the entire workflow." facts={[["Company", "Spec AI"], ["Role", "Product Designer"], ["Timeline", "Winter 2026"]]} menu={MENU} hero={HERO}>
+      <Section id="background" title="Background">
+        <Prose>
+          <p>As the <b>only designer</b> of the team, I built an AI-powered design review platform on <b>desktop</b> that helps designers analyze their work directly from their frames.</p>
+          <p>The goal was to make feedback <b>more useful</b>, <b>reducing guesswork, improving clarity</b>, and turning reviews into a <b>structured, actionable process</b>.</p>
+        </Prose>
+        <Skills>Visual Design, UX Strategy, Stakeholder Management</Skills>
+      </Section>
 
       <Section id="ui-audit" title="UI Audit">
         <Prose><p>When I joined the team, the product already existed as a Figma plugin, a “ChatGPT for design review.”.</p></Prose>
@@ -256,7 +260,7 @@ export default function SpecAiPage() {
       </Section>
 
       <Section title="Designing the System">
-        <Prose tone="ink" className="reveal">
+        <Prose>
           <p>Instead of forcing structure, I introduced a system that guides it.</p>
           <p><b>Presets, progressive inputs, and agent routing</b><br />work together to shape the context without interrupting the flow.</p>
         </Prose>
@@ -265,7 +269,7 @@ export default function SpecAiPage() {
           <h3 className="t-h3 t-bold">Let users choose an AI agent right in the beginning</h3>
           <p>This helps the app route your request to the right AI agent for more accurate feedback</p>
         </Prose>
-        <Prose tone="ink">
+        <Prose>
           <h3 className="t-h3 t-bold">Review Presets</h3>
           <p>Instead of asking users to explain everything every time,<br />I designed a system where context could be saved, reused, and applied instantly.</p>
         </Prose>
@@ -326,7 +330,6 @@ export default function SpecAiPage() {
         <Prose><p>The next step is making feedback not only useful, but also adaptive to user flow.</p></Prose>
       </Section>
 
-      <BackToTop />
-    </CasePage>
+    </Story>
   );
 }

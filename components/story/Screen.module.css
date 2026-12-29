@@ -1,0 +1,15 @@
+.screen {
+  position: relative; display: block; aspect-ratio: 1360 / 712; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(color-mix(in srgb, var(--paint) 55%, transparent) 0 0), var(--paint) url("/media/desktop/light.webp") center / cover;
+  background-blend-mode: normal, luminosity;
+}
+.screen > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 74%; border-radius: .8cqw; box-shadow: 0 0 0 1px rgb(0 0 0 / .1), 0 30px 70px -20px rgb(0 0 0 / .45); }
+.screen > :global(.only-wide) { width: 82% !important; }
+.screen[data-fill] > * { inset: 0; translate: none; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.screen[data-small] { border-radius: 6px; }
+.screen[data-small] > * { box-shadow: 0 6px 16px -6px rgb(0 0 0 / .4); }
+@media (max-width: 809px) {
+  .screen:not([data-small]) { aspect-ratio: 1; }
+  .screen:not([data-small]) > *, .screen > :global(.only-phone) { width: 92%; }
+  .screen[data-fill] > * { width: 100% !important; }
+}

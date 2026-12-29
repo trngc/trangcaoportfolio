@@ -1,8 +1,6 @@
-.cover { width: min(1238px, 100%); aspect-ratio: 1238 / 643; margin: 140px auto 90px; object-fit: cover; }
 .stack { display: grid; gap: 10px; align-content: start; font-size: 18px; }
 .loose { display: grid; gap: 18px; }
 
-.goals { display: grid; grid-template-columns: 407px minmax(0, 1fr); gap: 30px; margin-top: 130px; }
 
 .intent { display: grid; grid-template-columns: 407px repeat(3, minmax(0, 1fr)); gap: 30px; align-items: center; }
 .question { min-height: 108px; padding: 15px; border-radius: 10px; background: var(--panel); box-shadow: 0 1px 4px rgb(0 0 0 / .08); }
@@ -23,13 +21,10 @@
 .final { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; align-items: start; }
 
 @media (max-width: 1199px) {
-  .goals { grid-template-columns: 1fr; }
   .intent { grid-template-columns: 1fr; gap: 16px; }
   .question { min-height: 0; }
 }
 @media (max-width: 809px) {
-  .cover { width: 100%; aspect-ratio: auto; margin: 48px 0; }
-  .goals { margin-top: 88px; }
   .findings { grid-template-columns: minmax(0, 1fr); }
   .final { grid-template-columns: 1fr 1fr; }
 }
