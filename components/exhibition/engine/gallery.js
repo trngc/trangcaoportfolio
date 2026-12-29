@@ -2073,7 +2073,12 @@ async function build() {
     K(0.4, [s * 2.7, 1.9, z + 1], [nx[0] * 0.6, 2.6, nx[1]], s > 0 ? [2, z - 5.5] : [8.05, z - 0.4]);
   });
   K(0.75, [-4.9, 3.6, -108], [-5.05, 3.92, -116], [-1.25, -114.7], 4, '', 'More work');
+  // on a phone each of these walls is two stops, one column of two works at a time
+  K(0.6, [-3.4, 3.6, -111], [-3.4, 3.9, -116], [-9.6, -112], 13, '', 'Two more');
+  keys.at(-1).phone = true;
   K(0.6, [4.9, 3.6, -108], [5.05, 3.92, -116], [1.25, -114.7], 12, '', 'Four more');
+  K(0.6, [6.75, 3.6, -111], [6.75, 3.9, -116], [9.8, -112], 14, '', 'Last two');
+  keys.at(-1).phone = true;
   K(0.6, [0, 1.75, -110.6], [0, 2.4, -124], [0, -120]);
   // the hall: pick one of three doors, or walk on to the shop
   K(0.7, [-1.6, 2.2, -118.5], [-1.2, 2.75, -131.5], [3.2, -126.6], 10, '', 'Rooms');
@@ -2100,12 +2105,23 @@ async function build() {
   K(1, [-2.4, 4.75, -149.15], [9, 4.75, -149.15], [-7, -144], 7, '', 'Work experience');
   K(0.8, [-2.4, 4.75, -139.6], [9, 4.75, -139.6], [-7, -144], 11, '', 'Education'); // each view faces its wall straight on
   for (const list of Object.values(tracks)) {
-    let t = 0;
-    list.forEach((k, i) => (k.at = i ? (t += k.len) : (t = list === tracks.main ? k.len : 0)));
-    list.forEach(k => (k.at /= t));
+    if (list !== tracks.main) timed(list);
   }
+  whole = tracks.main;
   keys = tracks.main;
 }
+/** Where along the scroll each view sits, 0 to 1. */
+function timed(list) {
+  let t = 0;
+  list.forEach((k, i) => (k.at = i ? (t += k.len) : 0));
+  list.forEach(k => (k.at /= t));
+}
+let whole; // every view of the main walk, the phone-only ones included
+/** The small works you see at one stop: a wall of four, or on a phone one column of two. */
+const seen = cap =>
+  (upright ? { 4: [0, 2], 13: [1, 3], 12: [4, 6], 14: [5, 7] } : { 4: [0, 1, 2, 3], 12: [4, 5, 6, 7] })[cap]?.map(i => more[i]);
+/** The stop where a small work hangs. */
+export const wallOf = item => [4, 13, 12, 14].find(c => seen(c)?.includes(item));
 const captions = [
   ...works,
   { title: 'More work', text: 'Eight smaller projects. Pick one.' },
@@ -2116,7 +2132,7 @@ const captions = [
   { title: 'Playground', text: 'Drag anything. Click a folder to look inside.' },
   { title: 'Learn more about me', text: '' },
   { title: 'Education', text: '' },
-  { title: 'More work', text: 'Eight smaller projects. Pick one.' }
+  ...Array(3).fill({ title: 'More work', text: 'Eight smaller projects. Pick one.' })
 ];
 let floorAll,
   making,
@@ -2137,14 +2153,32 @@ export async function layout() {
   camera.updateProjectionMatrix();
   hang(W < 600, W / H < 1.2);
   setTable(W / H < 0.8, 2 * Math.tan((base * Math.PI) / 360) * 7.05);
-  tracks.playground.slice(2).forEach((k, i) => (k.who.x = upright ? 8.4 : [6.4, 2.6][i]));
-  /* out of the picture on a phone */ const home = tracks.main;
+  tracks.playground.slice(2).forEach((k, i) => (k.who.x = upright ? 8.4 : [6.4, 2.6][i])); // out of the picture on a phone
+  const onMain = keys === tracks.main,
+    home = whole.filter(k => upright || !k.phone);
+  timed(home);
+  tracks.main = home;
+  if (onMain) keys = home;
   home[0].cam.z = W < 600 ? -11.4 : -5.6;
   const em = W < 600 ? 1.03 : mix(1.72, 1.9, clamp((W / H - 1) / 0.55));
   home[0].who.set(stand(em, em * 0.27), 0, -23.2);
   for (const k of home)
-    if (k.stop === 'More work' || k.stop === 'Four more')
-      k.cam.z = -116 + Math.max(7.9, 3.5 / ((Math.tan((base * Math.PI) / 360) * W) / H));
+    if ([4, 12, 13, 14].includes(k.cap)) {
+      const x = { 4: -6.75, 13: -3.4, 12: 3.4, 14: 6.75 }[k.cap],
+        side = Math.sign(x);
+      k.still = upright;
+      if (k.cap === 12) k.stop = upright ? 'Two more' : 'Four more';
+      if (upright) {
+        const half = Math.tan((base * Math.PI) / 360); // both works fit between the menu and the caption, and across the screen
+        k.cam.set(x, 4.2, -116 + Math.max((1.75 * H) / (half * W), (2.5 * H) / (half * (H - 275))));
+        k.look.set(x, 4.2, -116);
+        k.who.x = side * 11;
+      } else {
+        k.cam.set(side * 4.9, 3.6, -116 + Math.max(7.9, 3.5 / ((Math.tan((base * Math.PI) / 360) * W) / H)));
+        k.look.set(side * 5.05, 3.92, -116);
+        k.who.x = side * 1.25;
+      }
+    }
   for (const k of home)
     if (k.cap === 10) {
       const all = clamp((W / H - 1.05) / 0.45);
@@ -2163,7 +2197,7 @@ export async function layout() {
     tracks.writing[1].cam.z = -214.4 + near * 2.1;
     tracks.writing[0].cam.z = -212.4 + near * 0.3;
   }
-  for (const k of home) k.lens = k.cap === 8 ? 9 : k.stop === 'More work' || k.stop === 'Four more' ? 6 : 0;
+  for (const k of home) k.lens = k.cap === 8 ? 9 : 0;
   tracks.about[0].lens = 5;
   tracks.writing.forEach(k => (k.lens = 4));
   if (!ready) {
@@ -2340,6 +2374,8 @@ let yaw = 0,
 let settled = false; // true only at a viewing spot, close to the works; not at the entrance or on the way between rooms
 const REACH = 2.8,
   spot = () => keys.some(k => k.cap >= 0 && k.cap !== 9 && k.stop && k.cam.distanceTo(A) < REACH);
+/** On a phone a column of works fills the screen, so there is nothing to look around for. */
+export const closeUp = () => upright && [4, 12, 13, 14].includes(captionAt);
 export const canLook = () => settled || (keys === tracks.about && Math.abs(pos - clamp(scrollY / (track.offsetHeight - H))) < 0.01);
 export const look = rad => {
   if (!settled) return false;
@@ -2475,9 +2511,7 @@ export function frame() {
           $('p', el).textContent = captions[cap].text;
           $('p', el).hidden = !captions[cap].text;
           $('#open').hidden = !captions[cap].href;
-          const set =
-            { 4: more.slice(0, 4), 12: more.slice(4), 5: articles, 6: story, 7: jobs, 11: schools, 8: [mail, ...links], 10: doors }[cap] ||
-            [];
+          const set = seen(cap) || { 5: articles, 6: story, 7: jobs, 11: schools, 8: [mail, ...links], 10: doors }[cap] || [];
           $('#picks').replaceChildren(
             ...set.map(w => {
               const b = document.createElement('button');

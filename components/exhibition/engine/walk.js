@@ -156,8 +156,8 @@ function open(item, here) {
       ? works.indexOf(item)
       : schools.includes(item)
         ? 11
-        : more.indexOf(item) > 3
-          ? 12
+        : more.includes(item)
+          ? gallery.wallOf(item)
           : 4 + [more, articles, story, jobs].findIndex(g => g.includes(item)),
     stop = stops.find(s => s.cap === cap);
   const next = stops.slice(stops.indexOf(stop)).find(s => s.cap !== cap);
@@ -461,8 +461,8 @@ requestAnimationFrame(function loop(t) {
     $('#next span').textContent = last ? 'Back to' : 'Next';
     $('#prev').hidden = i < 1 && now === 'main';
     $('#hint').classList.toggle('off', now !== 'main' || scrollY > 60);
-    $('#around').classList.toggle('on', !looked && !reading && gallery.canLook());
-    const at = now === 'main' ? (i > 0 && ((stops[i].cap >= 0 && stops[i].cap < 5) || stops[i].cap === 12) ? 'main' : '') : now;
+    $('#around').classList.toggle('on', !looked && !reading && !gallery.closeUp() && gallery.canLook());
+    const at = now === 'main' ? (i > 0 && ((stops[i].cap >= 0 && stops[i].cap < 5) || stops[i].cap >= 12) ? 'main' : '') : now;
     $$('#nav a').forEach(a =>
       a.dataset.to && a.dataset.to === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
     );
