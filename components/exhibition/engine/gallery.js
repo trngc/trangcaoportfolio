@@ -2342,9 +2342,9 @@ export function toDoor(mesh) {
   door = performance.now();
 }
 /** The picture on the screen right now, copied to a flat canvas. */
-export const snapshot = (to, sharp) =>
+export const snapshot = to =>
   new Promise(f => {
-    wanted = [to, f, sharp ? 1 : 2];
+    wanted = [to, f];
   });
 let wanted = null;
 let door = null,
@@ -2372,7 +2372,7 @@ export function approach(mesh) {
 let square = null;
 /** Half the width, the height, and how far the front edges stand out. */
 const outlineOf = ({ userData: { w, h, out = 0 } }) => (out ? [w / 2, h, out] : [4.2, 5.7, 0]);
-export function face(mesh) {
+export function face(mesh, ms = 1000) {
   approach(mesh);
   const [half, tallness, deep] = outlineOf(mesh),
     board = deep > 0, // a smaller project: seen straight on, without her in the picture
@@ -2397,13 +2397,15 @@ export function face(mesh) {
   F.copy(G).addScaledVector(n, d + deep);
   const x = (((0.5 - right) * W) / H - her * 0.165) * 2 * dz * tan;
   square = {
+    ms,
     fov: (Math.atan(tan) * 360) / Math.PI,
     shift: 0.5 - horizon,
     turn: Math.atan2(n.x, n.z),
     at: board ? null : F.clone().addScaledVector(n, -dz).addScaledVector(r, x).setY(0)
   };
 }
-export const inFront = () => close > 0.985;
+/** How far along the way to the work, from 0 to 1. */
+export const progress = () => clamp(close);
 /** Where the frame of a work is on the screen now. */
 export function frameOf(mesh) {
   const [w2, h2, deep] = outlineOf(mesh);
@@ -2474,7 +2476,11 @@ export function frame() {
   }
   yaw = still ? yawTo : mix(yaw, yawTo, soft(0.16));
   if (yaw) camera.quaternion.premultiply(quat.setFromAxisAngle(UP, -yaw));
-  close = still ? +!!near : mix(close, near && Math.abs(pos - goal) < 0.03 ? 1 : 0, soft(0.085));
+  if (square && !still) {
+    // An even clock, which `ease` turns into a slow start and a soft landing. The same on every screen, fast or slow.
+    if (!near) close = Math.max(0, close - (dt * 1000) / (square.ms * 0.85));
+    else if (Math.abs(pos - goal) < 0.03) close = Math.min(1, close + (dt * 1000) / square.ms);
+  } else close = still ? +!!near : mix(close, near && Math.abs(pos - goal) < 0.03 ? 1 : 0, soft(0.085));
   if (close > 0.001) {
     const e = ease(clamp(close));
     quat.copy(camera.quaternion);
@@ -2585,10 +2591,10 @@ export function frame() {
   document.body.classList.toggle('turned', Math.abs(yaw) > 0.45);
   renderer.render(scene, camera);
   if (wanted) {
-    const [to, done, less] = wanted;
+    const [to, done] = wanted;
     wanted = null;
-    to.width = Math.round(canvas.width / less);
-    to.height = Math.round(canvas.height / less);
+    to.width = Math.round(canvas.width / 2);
+    to.height = Math.round(canvas.height / 2);
     to.getContext('2d').drawImage(canvas, 0, 0, to.width, to.height);
     done();
   } // in the same moment as the drawing, while the picture is still there

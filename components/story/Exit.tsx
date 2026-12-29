@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { LEGAL, links, mail } from "@/content/exhibition";
 import AllWork from "./AllWork";
+import Doorway from "./Doorway";
 import Screen from "./Screen";
 import type { Work } from "./works";
 import s from "./Exit.module.css";
@@ -19,15 +19,15 @@ export default function Exit({ next }: { next: Work }) {
         ))}
         <li><AllWork>All work</AllWork></li>
       </ul>
-      <Link href={next.href} className={s.next}>
+      <Doorway href={next.href} className={s.next}>
         <span className={s.sign}><small>Next room</small>{next.title} →</span>
         <span className={s.door} aria-hidden="true">
           <i className={s.ground} />
-          <span className={s.frame}><Screen work={next} small /></span>
-          <i className={s.person} />
+          <span className={s.frame} data-through="mac"><Screen work={next} small /></span>
+          <i className={s.person} data-through="her" />
         </span>
         <i className={s.light} aria-hidden="true" />
-      </Link>
+      </Doorway>
       <p className={s.legal}>{LEGAL}</p>
     </section>
   );

@@ -57,7 +57,6 @@ function Exhibition() {
           {PAGES.map(page => <li key={page.title}><a href={page.href}>{page.title}</a></li>)}
         </ul>
         <div className="walk" />
-        <canvas id="frame" aria-hidden="true" hidden />
         <canvas id="veil" aria-hidden="true" />
         <div id="wait" role="status">
           <div><p><i /></p><span>Loading<b>....</b></span></div>

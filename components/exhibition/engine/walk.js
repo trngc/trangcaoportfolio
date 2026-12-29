@@ -1,6 +1,7 @@
 import { banners, mail, links, rooms, folders, works, more, articles, story, jobs, schools } from '@/content/exhibition';
 import { $, $$, still, mouse, mix } from './util';
 import * as gallery from './gallery';
+import * as visit from './visit';
 /** [name, where it leads]: a place on the main walk, a side room, or an address. */
 const MENU = [
   ['Work', 'main'],
@@ -92,13 +93,17 @@ const leave = () => {
 };
 $('#leave').onclick = leave;
 /** What an address like /#writing asks for: a side room, or a stop on the main walk. */
-const asked = () => {
-  const k = location.hash.slice(1);
+const HOME = location.pathname;
+const asked = (hash = location.hash) => {
+  const k = hash.slice(1);
   return rooms.some(r => r.key === k)
     ? { room: k }
     : { room: 'main', at: { work: 'Work', project: 'Work', rooms: 'Rooms', contact: 'Contact' }[k] };
 };
 addEventListener('popstate', () => {
+  if (visit.returning) return;
+  if (visit.inside()) return visit.comeBack();
+  if (location.pathname !== HOME) return location.reload(); // forward again, to the page of a work
   close();
   const { room, at } = asked();
   enter(room, { at: at || (now === 'main' ? undefined : 'Rooms'), quiet: true });
@@ -167,7 +172,10 @@ function open(item, here) {
   back = document.activeElement;
   reading = item;
   document.body.classList.add('reading');
-  if (item.href && (works.includes(item) || more.includes(item))) return walkInto(item, mesh);
+  if (canOpen(item)) {
+    remember(); // for “All work”, should the page be reloaded meanwhile
+    return visit.visit(item, mesh);
+  }
   gallery.approach(mesh);
   panel.inert = false;
   panel.classList.add('on');
@@ -193,54 +201,26 @@ function open(item, here) {
   }
   $('#close').focus({ preventScroll: true });
 }
-/**
- * A work with a room of its own: turn to face it, and go on into its page. The page starts with the same view.
- * The frame is copied to an element, so the browser can carry it over from this page to the next (see `mac` in the styles).
- */
-const frame = $('#frame');
-async function walkInto(item, mesh) {
-  const early = document.createElement('link');
-  early.rel = 'prefetch';
-  early.href = item.href;
-  document.head.append(early);
-  gallery.face(mesh);
-  while (reading === item && !gallery.inFront()) await wait(30);
-  if (reading !== item) return;
-  const shot = document.createElement('canvas');
-  await gallery.snapshot(shot, true);
-  if (reading !== item) return;
-  const { x, y, w, h } = gallery.frameOf(mesh),
-    k = shot.width / innerWidth;
-  frame.width = w * k;
-  frame.height = h * k;
-  frame.getContext('2d').drawImage(shot, x * k, y * k, w * k, h * k, 0, 0, w * k, h * k);
-  Object.assign(frame.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-  frame.hidden = false;
-  remember();
-  location.href = item.href;
-}
-/* Coming back with the browser's Back button: this page is often still here as it was left, facing the work. Step back from it. */
-addEventListener('pageshow', e => {
-  if (!e.persisted) return;
-  try {
-    sessionStorage.removeItem('exhibition-return');
-  } catch {}
-  if (frame.hidden) return;
-  setTimeout(
-    () => {
-      frame.hidden = true;
-      close();
-    },
-    still ? 0 : 420
-  );
-});
 /* Closing always leads back to exactly where the visitor stood before opening. */
 const SETTLE = 800;
 let home = 0,
   hold = 0,
   freed = -9e9;
+visit.setup({
+  back: () => {
+    close();
+    if (!resized) return;
+    resized = false;
+    layout();
+  },
+  go: hash => {
+    const { room, at } = asked(hash);
+    enter(room, { at });
+  }
+});
+let resized = false;
 function close() {
-  if (!reading) return;
+  if (!reading || visit.inside()) return;
   reading = null;
   freed = performance.now();
   if (scrollY !== home) scrollTo({ top: home, behavior: 'instant' });
@@ -301,6 +281,7 @@ addEventListener(
       force = Math.abs(e.deltaY) + Math.abs(e.deltaX),
       gap = when - last;
     // momentum arrives without a pause and only gets weaker; a pause or a stronger push is a new swipe
+    if (visit.inside()) return e.preventDefault();
     if (reading) {
       e.preventDefault();
       if (force > 3) {
@@ -451,6 +432,7 @@ addEventListener('resize', () => {
   if (innerWidth !== wide || Math.abs(innerHeight - tall) > 140) {
     wide = innerWidth;
     tall = innerHeight;
+    if (visit.inside()) return (resized = true);
     close();
     layout();
   }
@@ -482,8 +464,23 @@ Promise.all(['400', '500', '700'].map(w => document.fonts.load(w + ' 40px Satosh
     location.replace('/classic');
   }); // no 3D on this device: the simple home page still works
 const cur = $('#cur');
+/* The page of a work is loaded ahead: when the visitor has stood in front of it for a moment, or points at it. */
+let looking = null,
+  since = 0;
+const canOpen = item => item?.href && (works.includes(item) || more.includes(item));
+function lookAhead(t) {
+  const over = gallery.over?.userData.item,
+    item = canOpen(over) ? over : gallery.current;
+  if (item !== looking || reading || busy || gallery.progress() > 0) {
+    looking = item;
+    since = t;
+  } else if (canOpen(item) && !reading && !busy && t - since > (item === over ? 160 : 700)) visit.prepare(item);
+}
 requestAnimationFrame(function loop(t) {
+  if (visit.covered()) return requestAnimationFrame(loop); // nothing of the gallery can be seen
   gallery.frame(t);
+  visit.frame();
+  lookAhead(t);
   if (mouse.seen) {
     cur.style.opacity = document.elementFromPoint(mouse.x, mouse.y)?.closest?.('a,button') ? 0 : 1;
     cur.style.transform = `translate(${mouse.x}px,${mouse.y}px)`;

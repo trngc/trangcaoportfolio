@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { around } from "@/lib/gallery";
+import { roomIsUp } from "./Doorway";
 import Screen from "./Screen";
 import type { Work } from "./works";
 import s from "./Room.module.css";
@@ -19,7 +21,7 @@ export type RoomProps = {
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
 /** The same sums as `draw` below, for the start of the walk only. */
-const FIRST_VIEW = `(function(){var el=document.currentScript.parentElement,q=function(k){return el.querySelector('[data-part="'+k+'"]')},mac=q("mac"),view=q("view"),d=mac.querySelector("[data-desktop],[data-screen]"),W=view.offsetWidth,H=view.offsetHeight,p=W<810,w=mac.offsetWidth,h=d.offsetHeight,s=Math.min((p?.84:.54)*W/w,(p?.47:.48)*H/h),f=H*(p?.2:.255),c=el.style;if(scrollY>4)return;mac.style.transform="translate3d(0,"+(f-mac.offsetTop)+"px,0) scale("+s+")";c.setProperty("--w",w*s+"px");c.setProperty("--h",h*s+"px");c.setProperty("--screen",h+"px");c.setProperty("--from",f+"px");c.setProperty("--y","0px");el.dataset.ready="";document.body.dataset.room=""})()`;
+const FIRST_VIEW = `(function(){var el=document.currentScript.parentElement,q=function(k){return el.querySelector('[data-part="'+k+'"]')},mac=q("mac"),view=q("view"),d=mac.querySelector("[data-desktop],[data-screen]"),W=view.offsetWidth,H=view.offsetHeight,p=W<810,w=mac.offsetWidth,h=d.offsetHeight,s=Math.min((p?.84:.54)*W/w,(p?.47:.48)*H/h),f=H*(p?.2:.255),c=el.style;if(scrollY>4)return;try{if(parent!==window&&parent.__gallery&&!parent.__gallery.open){document.documentElement.dataset.entering="";c.setProperty("--shown","0");document.documentElement.style.setProperty("--said","0")}}catch(e){}mac.style.transform="translate3d(0,"+(f-mac.offsetTop)+"px,0) scale("+s+")";c.setProperty("--w",w*s+"px");c.setProperty("--h",h*s+"px");c.setProperty("--screen",h+"px");c.setProperty("--from",f+"px");c.setProperty("--y","0px");el.dataset.ready="";document.body.dataset.room=""})()`;
 const FRAMES = 24; // the walking figure: 8 by 3
 
 /**
@@ -37,9 +39,11 @@ export default function Room({ name, work, children, label }: RoomProps) {
     const [stage, view, mac, person] = ["stage", "view", "mac", "person"].map(part);
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let led = false; // on the way in, the gallery moves the screen
 
     const draw = () => {
       frame = 0;
+      if (led) return;
       const box = el.getBoundingClientRect();
       if (box.bottom < -200 || box.top > innerHeight + 200) return;
       const screen = mac.querySelector<HTMLElement>("[data-desktop], [data-screen]")!;
@@ -73,6 +77,46 @@ export default function Room({ name, work, children, label }: RoomProps) {
     const queue = () => { frame ||= requestAnimationFrame(draw); };
 
     draw();
+    roomIsUp();
+
+    const page = document.documentElement;
+    const gallery = around();
+    if (gallery && !gallery.open) {
+      page.dataset.entering = ""; // as FIRST_VIEW does, where it ran
+      el.style.setProperty("--shown", "0");
+      page.style.setProperty("--said", "0");
+      const screen = mac.querySelector<HTMLElement>("[data-desktop], [data-screen]")!;
+      const bezel = mac.querySelector<HTMLElement>("[data-part='bezel']")!;
+      gallery.ready(window, {
+        lead(on, shown, grown, said) {
+          led = true;
+          const W = view.offsetWidth, H = view.offsetHeight, w = mac.offsetWidth, h = screen.offsetHeight, phone = W < 810;
+          const small = Math.min(((phone ? .84 : .54) * W) / w, ((phone ? .47 : .48) * H) / h);
+          // The frame on the wall is measured with its black edge, the screen here without.
+          const edge = on.h * .021;
+          const to = { x: (W - w * small) / 2, y: H * (phone ? .2 : .255), w: w * small, h: h * small };
+          const mix = (a: number, b: number) => a + (b - a) * grown;
+          const x = mix(on.x + edge, to.x), y = mix(on.y + edge, to.y), wide = mix(on.w - edge * 2, to.w), high = mix(on.h - edge * 2, to.h);
+          // The screen covers the frame like a picture that is cropped to it, and is uncropped as it grows.
+          const size = Math.max(wide / w, high / h), cutX = (w - wide / size) / 2, cutY = (h - high / size) / 2;
+          mac.style.transform = `translate3d(${x + wide / 2 - W / 2}px, ${y - cutY * size - mac.offsetTop}px, 0) scale(${size})`;
+          screen.style.clipPath = `inset(${cutY}px ${cutX}px round ${16 / Math.min(1, size * 1.7)}px)`;
+          bezel.style.inset = `${cutY}px ${cutX}px auto`;
+          bezel.style.height = `${h - cutY * 2}px`;
+          el.style.setProperty("--shown", String(shown));
+          page.style.setProperty("--said", String(said));
+        },
+        arrive() {
+          led = false;
+          screen.style.clipPath = bezel.style.inset = bezel.style.height = "";
+          el.style.removeProperty("--shown");
+          page.style.removeProperty("--said");
+          page.removeAttribute("data-entering");
+          draw();
+        }
+      });
+    }
+
     const resize = new ResizeObserver(queue);
     resize.observe(mac);
     resize.observe(view);
@@ -97,7 +141,7 @@ export default function Room({ name, work, children, label }: RoomProps) {
         </div>
         <div className={s.mac} data-part="mac">
           {children}
-          <span className={s.bezel} aria-hidden="true" />
+          <span className={s.bezel} data-part="bezel" aria-hidden="true" />
         </div>
         <div className={s.front}>
           <span className={s.person} data-part="person" aria-hidden="true" />

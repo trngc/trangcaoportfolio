@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import Cursor from "@/components/site/Cursor";
+import Embedded from "@/components/site/Embedded";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
 
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main>{children}</main>
         <Footer />
         <Cursor />
+        <Embedded />
       </body>
     </html>
   );

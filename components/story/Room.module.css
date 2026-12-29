@@ -2,7 +2,7 @@
 .room { --wall: #f6f6f4; --wall-far: #ececea; --wall-side: #d6d6d3; --ground: #e6e6e4; --skirt: #b4b4b0; --k: 1; --near: 1; --room: 1; --frame: 1; --label: 1; position: relative; }
 .room { margin-top: calc(var(--header-h) * -1); }
 .room::after { content: ""; display: block; height: 130svh; }
-.stage { position: sticky; top: 0; min-height: 100svh; padding: 78px 0 12px; overflow-x: clip; }
+.stage { position: sticky; top: 0; opacity: var(--shown, 1); min-height: 100svh; padding: 78px 0 12px; overflow-x: clip; }
 .room:not([data-ready]) .stage { visibility: hidden; }
 
 .view, .front { position: absolute; inset: 0 0 auto; height: 100svh; pointer-events: none; }
@@ -25,12 +25,9 @@
 .mirror > * { width: 100%; height: 100%; aspect-ratio: auto !important; border-radius: 0; }
 
 .letters { position: absolute; inset: 0 0 auto; height: var(--from); display: grid; place-items: end center; padding-bottom: 4.6svh; text-align: center; }
-.letters > * { font-size: min(5.4vw, 9.4svh, 164vw / var(--letters)); line-height: 1; font-weight: 500; letter-spacing: -.05em; color: var(--ink); white-space: nowrap; text-shadow: 0 1px 0 #fff, 0 6px 9px rgb(0 0 0 / .17); }
+.letters > * { font-size: min(5.4vw, 9.4svh, 164vw / var(--letters)); line-height: 1; font-weight: 500; letter-spacing: -.05em; color: var(--ink); white-space: nowrap; opacity: var(--said, 1); translate: 0 calc((1 - var(--said, 1)) * 18px); text-shadow: 0 1px 0 #fff, 0 6px 9px rgb(0 0 0 / .17); }
 
 .mac { position: relative; width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; transform-origin: 50% 0; }
-.room .mac { view-transition-name: mac; }
-.room .person { view-transition-name: her; }
-.room .label { view-transition-name: card; }
 .mac figure > div:last-child:not(:first-child) { opacity: calc(1 - var(--frame)); }
 /* The opening screen keeps the colour it has in the gallery. */
 .mac [data-desktop] {
@@ -48,7 +45,7 @@
 
 .label {
   position: absolute; left: var(--gutter); bottom: 28px; width: min(372px, 100% - var(--gutter) * 2); padding: 20px 22px 22px;
-  background: var(--bg-pure); color: var(--ink); box-shadow: 7px 7px 0 rgb(0 0 0 / .16); opacity: var(--label); pointer-events: auto;
+  background: var(--bg-pure); color: var(--ink); box-shadow: 7px 7px 0 rgb(0 0 0 / .16); opacity: calc(var(--label) * var(--said, 1)); translate: 0 calc((1 - var(--said, 1)) * 18px); pointer-events: auto;
 }
 
 @media (max-width: 809px) {

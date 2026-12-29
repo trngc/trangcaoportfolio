@@ -84,11 +84,15 @@ summary { cursor: pointer; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-/* From the gallery into a room and back: the frame on the wall is carried over, the rest melts. */
+/* Through the doorway at the end of a case study: the screen in it becomes the one in the next room (components/story/Exit.tsx). */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-::view-transition-group(mac), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(mac), ::view-transition-new(mac) { animation-duration: .6s; }
-::view-transition-group(mac) { animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-::view-transition-old(mac), ::view-transition-new(mac) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+::view-transition-group(mac), ::view-transition-group(her) { animation-duration: .75s; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+[data-through]::view-transition-old(root), [data-through]::view-transition-new(root) { animation-duration: .55s; }
+::view-transition-old(mac), ::view-transition-new(mac), ::view-transition-old(her), ::view-transition-new(her) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* Inside the gallery, on the way in: only the room is painted, over the moving picture (engine/visit.js). */
+html[data-entering], html[data-entering] body { background: transparent !important; }
+html[data-entering] body > header { opacity: var(--said, 0); }
 
 /* A case study brings its own ending (components/story/Exit.tsx). */
 body:has([data-exit]) > footer { display: none; }
