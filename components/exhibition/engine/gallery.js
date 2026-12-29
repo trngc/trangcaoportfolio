@@ -2342,9 +2342,9 @@ export function toDoor(mesh) {
   door = performance.now();
 }
 /** The picture on the screen right now, copied to a flat canvas. */
-export const snapshot = to =>
+export const snapshot = (to, sharp) =>
   new Promise(f => {
-    wanted = [to, f];
+    wanted = [to, f, sharp ? 1 : 2];
   });
 let wanted = null;
 let door = null,
@@ -2354,6 +2354,7 @@ let door = null,
 const inOut = t => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 export function approach(mesh) {
   near = mesh;
+  if (mesh) square = null; // when leaving, the way back keeps the same lens
   if (!mesh) return;
   const { w, h, out = 0 } = mesh.userData,
     wide = W > 760,
@@ -2366,6 +2367,45 @@ export function approach(mesh) {
   mesh.getWorldPosition(G).addScaledVector(n, out);
   G.addScaledVector(r, wide ? 0.33 * d * tan * asp : 0);
   F.copy(G).addScaledVector(n, d); // leave room for the text: on the right, or below on a phone
+}
+/** Stand straight in front of a work, framed exactly like the opening of its page (components/story/Room.tsx), with her on the right. */
+let square = null;
+export function face(mesh) {
+  approach(mesh);
+  const small = W < 810,
+    d = 10,
+    page = Math.min(1520, W - 80),
+    size = Math.min((0.54 * W) / page, (0.48 * H) / 712), // the page's own sums: its screen is 712 high
+    tall = small ? (0.84 * W) / 1.474 / H : Math.min(size * 712, (size * page) / 1.474) / H + 0.03, // the frame, as a part of the screen height; never larger than the page's
+    middle = small ? 0.435 : 0.255 + (size * 712) / H / 2,
+    [her, feet, right] = small ? [0.36, 0.99, 0.03] : [0.47, 0.97, 0.13],
+    unit = tall / 5.7; // one metre at the wall
+  mesh.getWorldPosition(G);
+  // How high the eye is, so that both the frame and her feet land where the page has them.
+  const eye = Math.max(0.6, (feet - middle - unit * G.y) / (her / 1.76 - unit)),
+    turn = mesh.getWorldQuaternion(new THREE.Quaternion()),
+    n = V(0, 0, 1).applyQuaternion(turn),
+    r = V(1, 0, 0).applyQuaternion(turn),
+    tan = 0.5 / unit / d,
+    dz = 1.76 / (2 * her * tan);
+  const horizon = middle + unit * (G.y - eye);
+  G.y = eye;
+  F.copy(G).addScaledVector(n, d);
+  const x = (((0.5 - right) * W) / H - her * 0.165) * 2 * dz * tan;
+  square = {
+    fov: (Math.atan(tan) * 360) / Math.PI,
+    shift: 0.5 - horizon,
+    turn: Math.atan2(n.x, n.z),
+    at: F.clone().addScaledVector(n, -dz).addScaledVector(r, x).setY(0)
+  };
+}
+export const inFront = () => close > 0.985;
+/** Where the frame of a work is on the screen now. */
+export function frameOf(mesh) {
+  const p = [-1, 1].map(k => mesh.localToWorld(V(k * 4.2, -k * 2.85, 0)).project(camera));
+  const [l, r] = p.map(v => ((v.x + 1) / 2) * W),
+    [t, b] = [p[0], p[1]].map(v => ((1 - v.y) / 2) * H);
+  return { x: l, y: Math.min(t, b), w: r - l, h: Math.abs(b - t) };
 }
 /* Looking around: sideways movement turns the head on the spot, all the way round if you like. Walking on turns it back to the front. */
 const UP = V(0, 1, 0);
@@ -2437,7 +2477,8 @@ export function frame() {
     camera.lookAt(G);
     quat.slerp(camera.quaternion, e);
     camera.quaternion.copy(quat);
-    if (W <= 760) camera.setViewOffset(W, H, 0, H * mix(raised(), 0.22, e), W, H);
+    if (square || W <= 760) camera.setViewOffset(W, H, 0, H * mix(raised(), square ? square.shift : 0.22, e), W, H);
+    if (square) C.lerp(square.at, e);
   } else if (raised()) camera.setViewOffset(W, H, 0, H * raised(), W, H);
   else if (camera.view?.enabled) camera.clearViewOffset(); // on a phone the picture slides up, above the text
   let widen = 0;
@@ -2456,12 +2497,14 @@ export function frame() {
     if (u === 1) glide = null;
   } // arriving: the view settles instead of starting at once
   {
-    const f = base + widen + (upright ? mix(keys[i].lens || 0, keys[i + 1].lens || 0, t) * (1 - ease(clamp(close))) : 0);
+    let f = base + widen + (upright ? mix(keys[i].lens || 0, keys[i + 1].lens || 0, t) * (1 - ease(clamp(close))) : 0);
+    if (square) f = mix(f, square.fov, ease(clamp(close)));
     if (Math.abs(f - camera.fov) > 1e-3) {
       camera.fov = f;
       camera.updateProjectionMatrix();
     }
   }
+  if (close <= 0.001 && !near) square = null;
   sky.position.set(camera.position.x, 0, camera.position.z);
   if (first) lastFig.copy(C);
   const step = Math.hypot(C.x - lastFig.x, C.z - lastFig.z),
@@ -2473,7 +2516,8 @@ export function frame() {
     const d = ((STAND - frameNo + 36) % 24) - 12;
     if (Math.abs(d) > 0.5) frameNo = (frameNo + Math.sign(d) * 0.35 + 24) % 24;
   }
-  const facing = Math.atan2(A.x - C.x, A.z - C.z),
+  const turned = Math.atan2(A.x - C.x, A.z - C.z),
+    facing = square ? mix(turned, square.turn, ease(clamp(close))) : turned, // at the edge of a wide view she would lean
     fn = Math.floor(frameNo) % 24;
   fig.forEach(o => {
     o.position.set(C.x, 0, C.z);
@@ -2481,7 +2525,7 @@ export function frame() {
   });
   fig[0].material.uniforms.cell.value.set(fn % 8, Math.floor(fn / 8));
   figGlow.position.set(C.x, 0.012, C.z);
-  fig[0].material.uniforms.seen.value = figGlow.material.opacity = 1 - ease(clamp(close * 1.6));
+  fig[0].material.uniforms.seen.value = figGlow.material.opacity = square ? 1 : 1 - ease(clamp(close * 1.6));
   night.value = mix(night.value, isDark() ? 1 : 0, 0.1);
   vinyl.forEach(m => m.color.setScalar(mix(0.043, 0.97, night.value)));
   if (!still) breeze.value = performance.now() / 1000;
@@ -2536,10 +2580,10 @@ export function frame() {
   document.body.classList.toggle('turned', Math.abs(yaw) > 0.45);
   renderer.render(scene, camera);
   if (wanted) {
-    const [to, done] = wanted;
+    const [to, done, less] = wanted;
     wanted = null;
-    to.width = Math.round(canvas.width / 2);
-    to.height = Math.round(canvas.height / 2);
+    to.width = Math.round(canvas.width / less);
+    to.height = Math.round(canvas.height / less);
     to.getContext('2d').drawImage(canvas, 0, 0, to.width, to.height);
     done();
   } // in the same moment as the drawing, while the picture is still there

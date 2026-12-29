@@ -166,8 +166,9 @@ function open(item, here) {
   hold = scrollY;
   back = document.activeElement;
   reading = item;
-  gallery.approach(mesh);
   document.body.classList.add('reading');
+  if (item.room) return walkInto(item, mesh);
+  gallery.approach(mesh);
   panel.inert = false;
   panel.classList.add('on');
   const [small, h, p, a, em] = ['small', 'h2', 'p', 'a', 'em'].map(q => $(q, panel));
@@ -192,6 +193,43 @@ function open(item, here) {
   }
   $('#close').focus({ preventScroll: true });
 }
+/**
+ * A work with a room of its own: turn to face it, and go on into its page. The page starts with the same view.
+ * The frame is copied to an element, so the browser can carry it over from this page to the next (see `mac` in the styles).
+ */
+const frame = $('#frame');
+async function walkInto(item, mesh) {
+  const early = document.createElement('link');
+  early.rel = 'prefetch';
+  early.href = item.href;
+  document.head.append(early);
+  gallery.face(mesh);
+  while (reading === item && !gallery.inFront()) await wait(30);
+  if (reading !== item) return;
+  const shot = document.createElement('canvas');
+  await gallery.snapshot(shot, true);
+  if (reading !== item) return;
+  const { x, y, w, h } = gallery.frameOf(mesh),
+    k = shot.width / innerWidth;
+  frame.width = w * k;
+  frame.height = h * k;
+  frame.getContext('2d').drawImage(shot, x * k, y * k, w * k, h * k, 0, 0, w * k, h * k);
+  Object.assign(frame.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  frame.hidden = false;
+  remember();
+  location.href = item.href;
+}
+/* Coming back with the browser's Back button: this page is often still here as it was left, facing the work. Step back from it. */
+addEventListener('pageshow', e => {
+  if (!e.persisted || frame.hidden) return;
+  setTimeout(
+    () => {
+      frame.hidden = true;
+      close();
+    },
+    still ? 0 : 420
+  );
+});
 /* Closing always leads back to exactly where the visitor stood before opening. */
 const SETTLE = 800;
 let home = 0,
@@ -210,11 +248,12 @@ function close() {
 }
 /* A case study opens in the same tab, so the browser's Back button has to find its way to this exact spot. */
 const SPOT = 'exhibition-spot';
-$('a', panel).addEventListener('click', () => {
+function remember() {
   try {
     sessionStorage.setItem(SPOT, JSON.stringify({ room: now, y: home }));
   } catch {}
-});
+}
+$('a', panel).addEventListener('click', remember);
 function spotBefore() {
   try {
     if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return JSON.parse(sessionStorage.getItem(SPOT));

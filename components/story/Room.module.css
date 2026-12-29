@@ -32,6 +32,9 @@
 :root[data-theme="dark"] .letters > * { color: #fff; text-shadow: 0 0 22px rgb(255 255 255 / .45); }
 
 .mac { position: relative; width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; transform-origin: 50% 0; }
+.room:not([data-leaving]) .mac { view-transition-name: mac; }
+.room:not([data-leaving]) .person { view-transition-name: her; }
+.room:not([data-leaving]) .label { view-transition-name: card; }
 .mac figure > div:last-child:not(:first-child) { opacity: calc(1 - var(--frame)); }
 /* The opening screen keeps the colour it has in the gallery. */
 .screen, :root:not([data-theme="dark"]) .mac [data-desktop] {
@@ -42,7 +45,7 @@
 
 .person {
   position: absolute; right: 13%; bottom: 3%; height: 47svh; aspect-ratio: 132 / 400;
-  opacity: var(--room); background: url("/exhibition/img/walk.webp") 0 0 / 800% 300%;
+  opacity: var(--room); background: url("/exhibition/img/walk.webp") 57.143% 100% / 800% 300%;
   transform: translate3d(calc((var(--near) - 1) * 30vw), calc((var(--near) - 1) * 12svh), 0) scale(var(--near)); transform-origin: 50% 40%;
 }
 :root[data-theme="dark"] .person { filter: brightness(1.8); }

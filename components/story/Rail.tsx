@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "@/components/ui/icons";
+import AllWork from "./AllWork";
 import s from "./Story.module.css";
 
 export type RailItem = { id: string; title: string; gist: string };
@@ -62,7 +62,7 @@ export default function Rail({ items }: { items: readonly RailItem[] }) {
           </li>
         ))}
       </ol>
-      <Link href="/#work" className={s.back}><ArrowLeft /> All work</Link>
+      <AllWork className={s.back}><ArrowLeft /> All work</AllWork>
     </nav>
   );
 }

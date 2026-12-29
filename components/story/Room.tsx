@@ -20,6 +20,8 @@ export type RoomProps = {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
+/** The same sums as `draw` below, for the start of the walk only. */
+const FIRST_VIEW = `(function(){var el=document.currentScript.parentElement,q=function(k){return el.querySelector('[data-part="'+k+'"]')},mac=q("mac"),view=q("view"),d=mac.querySelector("[data-desktop]"),W=view.offsetWidth,H=view.offsetHeight,p=W<810,w=mac.offsetWidth,h=d.offsetHeight,s=Math.min((p?.84:.54)*W/w,(p?.47:.48)*H/h),f=H*(p?.2:.255),c=el.style;if(scrollY>4)return;mac.style.transform="translate3d(0,"+(f-mac.offsetTop)+"px,0) scale("+s+")";c.setProperty("--w",w*s+"px");c.setProperty("--h",h*s+"px");c.setProperty("--screen",h+"px");c.setProperty("--from",f+"px");c.setProperty("--y","0px");el.dataset.ready="";document.body.dataset.room=""})()`;
 const FRAMES = 24; // the walking figure: 8 by 3
 
 /**
@@ -66,7 +68,7 @@ export default function Room({ name, image, paint, children, label, leaving }: R
       css.setProperty("--room", String(1 - smooth(clamp((p - .5) / .4))));
       css.setProperty("--frame", String(1 - smooth(clamp((p - .74) / .24))));
       css.setProperty("--label", String(1 - clamp((p - .06) / .2)));
-      const step = Math.floor(p * 60) % FRAMES;
+      const step = (20 + Math.floor(p * 60)) % FRAMES; // 20: standing still
       person.style.backgroundPosition = `${((step % 8) / 7) * 100}% ${(Math.floor(step / 8) / 2) * 100}%`;
       if (!leaving) document.body.toggleAttribute("data-room", p < .6 && box.bottom > 80);
       el.dataset.ready = "";
@@ -87,8 +89,8 @@ export default function Room({ name, image, paint, children, label, leaving }: R
   }, [leaving]);
 
   return (
-    <section ref={root} className={s.room} data-leaving={leaving ? "" : undefined} style={{ "--paint": paint } as React.CSSProperties}>
-      <div className={s.stage} data-part="stage">
+    <section ref={root} suppressHydrationWarning className={s.room} data-leaving={leaving ? "" : undefined} style={{ "--paint": paint } as React.CSSProperties}>
+      <div className={s.stage} data-part="stage" suppressHydrationWarning>
         <div className={s.view} data-part="view">
           <div className={s.walls} aria-hidden="true">
             <i className={s.left} /><i className={s.right} /><i className={s.back} /><i className={s.floor} />
@@ -105,6 +107,8 @@ export default function Room({ name, image, paint, children, label, leaving }: R
           <div className={s.label}>{label}</div>
         </div>
       </div>
+      {/* The first view is set before the first paint, so arriving from the gallery has something to land on. */}
+      {!leaving && <script dangerouslySetInnerHTML={{ __html: FIRST_VIEW }} />}
     </section>
   );
 }

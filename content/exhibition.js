@@ -18,6 +18,7 @@ export const works = [
     text: 'A voice AI onboarding that knows when to talk and when to just show you.',
     from: 'Fidorn',
     href: '/zeroleet',
+    room: true, // walks straight into the page, which starts in front of the same frame
     more: 'Getting a SOC 2 report starts with a lot of questions. Zeroleet asks them by voice, and goes quiet when a short animation is faster.'
   },
   {

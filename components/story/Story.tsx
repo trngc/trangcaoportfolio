@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { works } from "@/content/exhibition";
+import AllWork from "./AllWork";
 import Rail, { type RailItem } from "./Rail";
 import Room from "./Room";
 import room from "./Room.module.css";
@@ -71,7 +72,7 @@ export default function Story({ name, title, lead, facts, hero, sections }: Stor
         label={
           <div className={s.label}>
             <p>{next.text}</p>
-            <p className={s.ways}><Link href={next.href}>Next: {next.title}</Link><Link href="/#work">All work</Link></p>
+            <p className={s.ways}><Link href={next.href}>Next: {next.title}</Link><AllWork>All work</AllWork></p>
           </div>
         }
       >

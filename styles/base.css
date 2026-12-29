@@ -83,3 +83,9 @@ summary { cursor: pointer; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* From the gallery into a room and back: the frame on the wall is carried over, the rest melts. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(mac), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(mac), ::view-transition-new(mac) { animation-duration: .6s; }
+::view-transition-group(mac) { animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(mac), ::view-transition-new(mac) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
