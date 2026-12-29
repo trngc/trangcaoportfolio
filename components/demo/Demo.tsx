@@ -29,7 +29,7 @@ export default function Demo({ timeline, label, app, title = app, tall, below, p
   const { ref, playing, toggle } = timeline;
   return (
     <figure className={s.demo}>
-      <div className={s.desktop} ref={ref}>
+      <div className={s.desktop} ref={ref} data-desktop="">
         <p className="sr-only">{label}</p>
         <div className={s.scene} aria-hidden="true">
           <div className={s.menubar}><b>{app}</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><time>Thu 9:41</time></div>
@@ -65,7 +65,8 @@ function Pointer({ spot, press }: { spot: string | null; press?: boolean }) {
       if (target) {
         const a = scene.getBoundingClientRect();
         const b = target.getBoundingClientRect();
-        el.style.translate = `${b.left - a.left + b.width / 2}px ${b.top - a.top + b.height / 2}px`;
+        const zoom = a.width / (scene as HTMLElement).offsetWidth || 1; // the opening demo is shown smaller, on the wall
+        el.style.translate = `${(b.left - a.left + b.width / 2) / zoom}px ${(b.top - a.top + b.height / 2) / zoom}px`;
       }
       if (now - start < 900) frame = requestAnimationFrame(place);
     };

@@ -16,16 +16,11 @@ const SECTIONS: readonly StorySection[] = [
         <p>The part that needs an accountant is deciding what to do when things don’t match.</p>
       </Say>
       <Scattered />
-    </>
-  },
-  {
-    id: "role", title: "My role", gist: "The only product designer.",
-    body: (
       <Say lead="I was the only product designer on Financial Health Check.">
         <p>Fidorn builds automated accounting tools. Financial Health Check is one of its products, made for an accounting firm in Africa.</p>
         <p>I have a background in accounting, in tech and in product design. I worked directly with the founders and the engineers, and tested the design with many accountants in Africa.</p>
       </Say>
-    )
+    </>
   },
   {
     id: "who", title: "Who does what?", gist: "One rule for splitting the work.",
@@ -43,11 +38,6 @@ const SECTIONS: readonly StorySection[] = [
         <p>So every line opens. The accountant sees which sources Sam compared and why it reached that result. One click on a source opens the document beside the table, with the matching row highlighted.</p>
       </Say>
       <ShowsItsWork />
-    </>
-  },
-  {
-    id: "unsure", title: "Sam says when it isn’t sure", gist: "“Needs review” is a normal result.",
-    body: <>
       <Say lead="Sam can’t know if a customer will pay. It can lay out the facts.">
         <p>“Needs review” sits next to “Agreed” as an ordinary result, not an error. Sam lists what it found and suggests a next step. The accountant decides.</p>
       </Say>
@@ -71,15 +61,10 @@ const SECTIONS: readonly StorySection[] = [
         <p>I had matched the tool they knew and missed the job they were doing. I added an Annual Financial Statements view, so that step could happen in the same place.</p>
       </Say>
       <TwoViews />
-    </>
-  },
-  {
-    id: "learned", title: "What I learned", gist: "Trust comes from being able to check.",
-    body: (
       <Say lead="People don’t trust an AI because it is confident. They trust it when they can check it.">
         <p>A familiar screen helped accountants start. Understanding the whole job, including the part that happened in Excel, taught me what the product had to cover.</p>
       </Say>
-    )
+    </>
   }
 ];
 

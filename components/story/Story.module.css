@@ -1,15 +1,15 @@
 .story { width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; padding-bottom: 180px; }
 
-/* ---- opening ---------------------------------------------------------- */
-.head { padding-top: 96px; }
-.product { font-size: 18px; color: var(--muted); }
-.head h1 { max-width: 17em; margin-top: 20px; font-size: clamp(40px, 6.2vw, 88px); line-height: 1.02; font-weight: 500; letter-spacing: -.045em; color: var(--ink); text-wrap: balance; white-space: pre-line; }
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: end; margin-top: 56px; }
+/* ---- the card in the room ----------------------------------------------- */
+.label { display: grid; gap: 14px; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+.question { font-size: 21px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
+.label dl { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; line-height: 1.4; }
+.label dt { color: var(--muted); }
+.ways { display: flex; align-items: center; gap: 18px; }
+.ways a { font-size: 15px; } .ways a:hover { color: var(--gold); }
+.ways a:first-child { padding: 10px 17px; border-radius: 99px; background: var(--inverse); color: var(--on-inverse); }
+.ways a:first-child:hover { color: var(--on-inverse); opacity: .86; }
 .lead { font-size: 24px; line-height: 1.35; font-weight: 500; letter-spacing: -.02em; color: var(--ink); text-wrap: pretty; }
-.intro dl { display: flex; justify-content: flex-end; gap: 48px; font-size: 15px; line-height: 1.4; }
-.intro dt { color: var(--muted); }
-.intro dd { color: var(--ink); }
-.hero { margin-top: 56px; }
 
 /* ---- layout ----------------------------------------------------------- */
 .layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 52px; margin-top: 140px; }
@@ -49,12 +49,7 @@
 /* ---- phones and tablets: a bar with the current title ------------------- */
 @media (max-width: 999px) {
   .story { padding-bottom: 110px; }
-  .head { padding-top: 56px; }
-  .product { font-size: 16px; }
-  .intro { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
-  .intro dl { justify-content: flex-start; flex-wrap: wrap; gap: 20px 36px; }
   .lead { font-size: 20px; }
-  .hero { margin-top: 36px; }
   .layout { display: block; margin-top: 72px; }
   .body { gap: 110px; margin-top: 40px; }
   .section { gap: 32px; scroll-margin-top: 90px; }
@@ -75,4 +70,4 @@
   .menu a[aria-current] .name { font-size: 16px; line-height: 1.25; letter-spacing: -.01em; }
   .gist, .back { display: none; }
 }
-@media (max-width: 559px) { .head h1 { font-size: 38px; white-space: normal; } }
+@media (max-width: 809px) { .label { gap: 10px; font-size: 14px; } .question { font-size: 17px; } .label dl { gap: 4px 16px; font-size: 12px; } }

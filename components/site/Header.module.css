@@ -4,10 +4,14 @@
   height: var(--header-h); padding: 10px 50px;
   background: color-mix(in srgb, var(--bg) 95%, transparent);
   box-shadow: 0 2px 14px rgb(0 0 0 / .14);
-  transition: transform .4s var(--ease), opacity .3s;
+  transition: transform .4s var(--ease), opacity .3s, background .3s, box-shadow .3s;
 }
 .hidden { transform: translateY(-110%); opacity: 0; }
 .header:focus-within { transform: none; opacity: 1; }
+
+/* In a room of the gallery there is no bar, only the words. */
+:global(body[data-room]) .header { background: none; box-shadow: none; }
+:global(body[data-room]) .nav { color: var(--ink); }
 
 .logo { margin-right: auto; flex: none; }
 .logo img { width: 40px; height: 30px; object-fit: cover; }
