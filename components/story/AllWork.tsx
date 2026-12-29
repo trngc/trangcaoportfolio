@@ -16,6 +16,7 @@ export default function AllWork({ className, children }: { className?: string; c
       className={className}
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        try { sessionStorage.setItem("exhibition-return", "1"); } catch {} // read by the gallery if it has to load again
         const from = document.referrer && new URL(document.referrer);
         if (!from || from.origin !== location.origin || from.pathname !== "/") return;
         event.preventDefault();

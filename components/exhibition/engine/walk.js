@@ -221,7 +221,11 @@ async function walkInto(item, mesh) {
 }
 /* Coming back with the browser's Back button: this page is often still here as it was left, facing the work. Step back from it. */
 addEventListener('pageshow', e => {
-  if (!e.persisted || frame.hidden) return;
+  if (!e.persisted) return;
+  try {
+    sessionStorage.removeItem('exhibition-return');
+  } catch {}
+  if (frame.hidden) return;
   setTimeout(
     () => {
       frame.hidden = true;
@@ -256,7 +260,10 @@ function remember() {
 $('a', panel).addEventListener('click', remember);
 function spotBefore() {
   try {
-    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return JSON.parse(sessionStorage.getItem(SPOT));
+    const returning = sessionStorage.getItem('exhibition-return'); // set by “All work” on a case study
+    sessionStorage.removeItem('exhibition-return');
+    if (returning || performance.getEntriesByType('navigation')[0]?.type === 'back_forward')
+      return JSON.parse(sessionStorage.getItem(SPOT));
   } catch {}
   return null;
 }
