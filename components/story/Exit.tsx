@@ -5,13 +5,27 @@ import Screen from "./Screen";
 import type { Work } from "./works";
 import s from "./Exit.module.css";
 
-type Card = { title: string; note: string; small: string; url: string };
+type Card = { title: string; small: string; url: string };
 const [resume, ...social] = links as Card[];
 
-function Outside({ title, note, small, url }: Card) {
+/** The same objects as on the cards in the last room of the gallery. Email is the black card. */
+const OBJECTS: Record<string, string> = { Resume: "spec-ai", Portfolio: "landseed", LinkedIn: "chuchube", Instagram: "serava" };
+
+function Face({ title, small }: { title: string; small: string }) {
+  const object = OBJECTS[title];
   return (
-    <a href={url} className={s.card} {...(url.startsWith("http") && { target: "_blank", rel: "noreferrer" })}>
-      <b>{title}</b><span>{note}</span><small>{small}</small>
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {object && <img src={`/exhibition/img/b-${object}.webp`} alt="" loading="lazy" />}
+      <b>{title} <i aria-hidden="true">↗</i></b><small>{small}</small>
+    </>
+  );
+}
+
+function Outside({ title, small, url }: Card) {
+  return (
+    <a href={url} className={s.card} data-plain={title in OBJECTS ? undefined : ""} {...(url.startsWith("http") && { target: "_blank", rel: "noreferrer" })}>
+      <Face title={title} small={small} />
     </a>
   );
 }
@@ -26,7 +40,7 @@ export default function Exit({ next }: { next: Work }) {
           <h2>Say hello</h2>
           <div className={s.cards}>
             <Outside {...resume} />
-            <AllWork className={s.card}><b>Portfolio</b><span>Back to the gallery.</span><small>All work</small></AllWork>
+            <AllWork className={s.card}><Face title="Portfolio" small="All work" /></AllWork>
             {social.map(card => <Outside key={card.title} {...card} />)}
             <Outside {...(mail as Card)} />
           </div>

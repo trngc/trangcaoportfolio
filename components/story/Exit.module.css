@@ -4,11 +4,14 @@
 .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 72px; align-items: end; width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; }
 .hello h2 { font-size: clamp(44px, 5vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.055em; text-shadow: 0 1px 0 #fff, 0 5px 8px rgb(0 0 0 / .15); }
 .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
-.card { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; min-height: 158px; padding: 18px 18px 16px; background: #fff; box-shadow: 6px 6px 0 rgb(0 0 0 / .1); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.card { display: grid; grid-template-rows: 1fr auto auto; gap: 4px; height: 218px; padding: 0 16px 15px; background: #fff; box-shadow: 6px 6px 0 rgb(0 0 0 / .1); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .card:hover { transform: translate(-3px, -3px); box-shadow: 10px 10px 0 rgb(0 0 0 / .1); }
-.card b { font-size: 22px; line-height: 1.15; font-weight: 500; letter-spacing: -.035em; }
-.card span { font-size: 15px; line-height: 1.35; color: var(--muted); }
+.card img { width: calc(100% + 32px); max-width: none; height: 100%; min-height: 0; margin: 0 -16px; object-fit: cover; object-position: 50% 72%; }
+.card b { display: flex; justify-content: space-between; margin-top: 10px; font-size: 21px; line-height: 1.15; font-weight: 500; letter-spacing: -.035em; }
+.card i { font-style: normal; }
 .card small { font-size: 13px; line-height: 1.4; letter-spacing: -.02em; color: var(--muted); overflow-wrap: anywhere; }
+.card[data-plain] { grid-template-rows: auto 1fr; padding-top: 6px; background: #0b0b0c; color: #fafafa; }
+.card[data-plain] small { align-self: end; color: #c9c9cc; }
 .next { display: grid; gap: 18px; }
 .frame { display: block; padding: 6px; border-radius: 12px; background: #0b0b0c; box-shadow: 6px 14px 24px rgb(20 24 34 / .22); transition: transform .35s var(--ease); }
 .next:hover .frame { transform: translateY(-4px); }
@@ -27,9 +30,9 @@
 @media (max-width: 809px) {
   .exit { padding-top: 72px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
-  .card { min-height: 126px; padding: 15px; }
-  .card b { font-size: 19px; } .card span { font-size: 14px; }
-  .card:last-child { grid-column: 1 / -1; min-height: 0; }
+  .card { height: 176px; }
+  .card b { font-size: 19px; }
+  .card:last-child { grid-column: 1 / -1; height: 92px; }
   .next { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
   .floor { height: 170px; } .legal { margin-top: 40px; }
 }
