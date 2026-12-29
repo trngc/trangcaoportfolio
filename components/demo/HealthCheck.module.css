@@ -13,14 +13,6 @@
   font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -.15px; color: var(--hc-ink); font-variant-numeric: tabular-nums;
 }
-:root[data-theme="dark"] .fit {
-  --hc-bg: #181818; --hc-panel: #202020; --hc-panel2: #2a2a2a; --hc-soft: #242424; --hc-strip: rgb(255 255 255 / .04); --hc-sel: #2a2a2a;
-  --hc-border: #3a3a3a; --hc-border2: #3a3a3a; --hc-ink: #e9e9e9; --hc-muted: #bababa; --hc-faint: #a1a1a1;
-  --hc-btn: #ededed; --hc-btn-ink: #171717; --hc-off: #2a2a2a;
-  --hc-good: #3ec27f; --hc-good-soft: rgb(62 194 127 / .12); --hc-warn: #e3a443; --hc-bad: #f2716a; --hc-bad-soft: rgb(242 113 106 / .12);
-  --hc-rv: #f07bb8; --hc-rv-soft: rgb(240 123 184 / .12); --hc-hit: #6b5a12; --hc-hit-soft: rgb(253 229 138 / .1); --hc-hit-line: #e3b93a;
-  --hc-fab: rgb(32 32 32 / .86);
-}
 .fit b, .fit h4, .fit h5 { font-weight: 600; }
 .fit p { margin: 0; }
 .fit em, .fit i { font-style: normal; }
@@ -57,7 +49,6 @@
 .wfg { margin: 6px 0 2px; } .wfg:first-child { margin-top: 0; }
 .wfgh { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 16.5px; color: var(--hc-muted); }
 .wfg[data-open] .wfgh { background: rgb(0 0 0 / .035); color: var(--hc-ink); }
-:root[data-theme="dark"] .wfg[data-open] .wfgh { background: rgb(255 255 255 / .05); }
 .wfg[data-done] .wfgh { color: var(--hc-ink); }
 .wfgc { display: grid; transition: rotate .3s; } .wfg[data-open] .wfgc { rotate: 90deg; }
 .wfgn { flex: 1; }
@@ -147,7 +138,6 @@
 .xpill[data-mark="a"] { background: rgb(167 234 82 / .28); } .xpill[data-mark="i"] { background: rgb(249 179 167 / .45); }
 .xpill[data-mark="r"] { background: rgb(255 229 138 / .5); } .xpill[data-mark="q"] { background: rgb(207 224 255 / .55); }
 .xpill[data-mark="j"] { background: rgb(217 200 255 / .5); }
-:root[data-theme="dark"] .xpill[data-mark] { color: #171717; }
 .xpill[data-edit] { background: var(--hc-panel); box-shadow: 0 0 0 1.5px var(--hc-ink); }
 .xk { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0; }
 .xk[data-small] { width: 18px; height: 18px; border-radius: 5px; font-size: 10.5px; }

@@ -54,7 +54,7 @@ void main() {
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07;
   float mask = 1. - smoothstep(-fwidth(d), 0., d);
   vec3 image = texture(uImage, vUv).rgb;
-  // Far cards sink into the page, whichever theme it is in; near cards turn into shade.
+  // Far cards sink into the page; near cards turn into shade.
   vec3 lit = uBack > .5 ? mix(uPaper, image, .52) : image * (mix(.55, 1., smoothstep(0., .75, vFacing)) + uHover * .06);
   // Far cards dim where they cross the name, so it stays readable.
   float far = mix(.92, .26, smoothstep(uText.x, uText.y, gl_FragCoord.y));
@@ -309,8 +309,6 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, footer
     gl.uniform3f(u.paper, (rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255);
   };
   paint();
-  const theme = new MutationObserver(paint);
-  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
   const sizes = new ResizeObserver(resize);
   sizes.observe(canvas);
@@ -347,7 +345,6 @@ export function createRing(canvas: HTMLCanvasElement, { images, headline, footer
       alive = false;
       pause();
       sizes.disconnect();
-      theme.disconnect();
       visible.disconnect();
       cards.forEach(card => gl.deleteTexture(card.texture));
       gl.deleteBuffer(buffer);

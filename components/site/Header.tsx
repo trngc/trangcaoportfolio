@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Pic } from "@/components/ui/Media";
 import { LINKS, NAV } from "@/lib/site";
-import ThemeToggle from "./ThemeToggle";
 import s from "./Header.module.css";
 
 /** Slides away while scrolling down and comes back on the first scroll up. */
@@ -44,7 +43,6 @@ export default function Header() {
           <span className={s.short}>IG</span>
         </a>
       </nav>
-      <ThemeToggle />
     </header>
   );
 }

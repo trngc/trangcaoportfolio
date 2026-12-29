@@ -10,12 +10,6 @@
   font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   letter-spacing: -.15px; color: var(--ink); font-variant-numeric: tabular-nums;
 }
-:root[data-theme="dark"] .fit {
-  --bg: #0a0a0a; --panel: #171717; --panel2: #262626; --hover: #1f1f1f; --line: #262626; --line2: #404040;
-  --ink: #fafafa; --muted: #d4d4d4; --faint: #a3a3a3; --hint: #737373;
-  --good: #3ec27f; --warn: #e3a443; --bad: #f2716a; --bad-soft: rgb(242 113 106 / .12); --shim: #fff;
-  --kwg: linear-gradient(95deg, #c58cff, #8a8bff 35%, #59b8f5 65%, #6fe3c1);
-}
 .fit p { margin: 0; }
 .fit b { font-weight: 600; }
 .fit i, .fit em { font-style: normal; }
@@ -119,7 +113,7 @@
   background: linear-gradient(100deg, currentColor 0%, currentColor 38%, var(--shim) 50%, currentColor 62%, currentColor 100%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shim 1.6s linear infinite;
 }
-:root:not([data-theme="dark"]) .fit .rps[data-tone="live"] .rph :is(span, em) { --shim: #c9c9c9; }
+.fit .rps[data-tone="live"] .rph :is(span, em) { --shim: #c9c9c9; }
 @keyframes shim { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 .rps ul { margin: 0 0 6px; padding: 0 0 0 26px; list-style: none; }
 .rps li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12.5px; animation: rise .35s ease both; }
@@ -171,7 +165,6 @@
 .flow li[data-on] i { background: var(--ui-ink); } .flow li[data-show][data-on] i { background: #7a63f7; }
 .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; justify-self: center; width: 300px; padding: 3px; border-radius: 10px; background: var(--ui-soft); text-align: center; font-weight: 500; }
 .tabs::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 8px; background: var(--ui); box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: translate .45s var(--ease); }
-:root[data-theme="dark"] .tabs::before { background: var(--ui-line); }
 .tabs[data-second]::before { translate: 100% 0; }
 .tabs span { position: relative; padding: 7px 0; }
 

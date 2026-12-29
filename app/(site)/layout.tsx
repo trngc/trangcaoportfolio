@@ -8,15 +8,9 @@ import Header from "@/components/site/Header";
 
 export { metadata } from "@/lib/metadata";
 
-/** Runs before first paint: saved choice first, then the system setting. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <Header />
         <main>{children}</main>

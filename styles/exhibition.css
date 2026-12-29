@@ -19,7 +19,7 @@
   src: url(/fonts/satoshi-700.woff2);
 }
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --panel: #fafafa;
   --ink: #0b0b0c;
   --soft: #5b5b60;
@@ -27,7 +27,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 :root[data-theme] {
-  color-scheme: light;
+  color-scheme: only light;
 }
 * {
   box-sizing: border-box;

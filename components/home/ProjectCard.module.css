@@ -6,7 +6,6 @@
   display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; container-type: inline-size;
   background: var(--soft) var(--light) center / cover;
 }
-:root[data-theme="dark"] .art { background-image: var(--dark); }
 
 /* The same window on every card, measured in shares of the card's width. */
 .window {
@@ -14,15 +13,12 @@
   box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 2.6cqw 5cqw -1.6cqw rgb(0 0 0 / .28); transition: scale 1.2s var(--ease);
 }
 .window img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.window .dark, :root[data-theme="dark"] .window .light { display: none; }
-:root[data-theme="dark"] .window .dark { display: block; }
 
 .app { display: grid; grid-template-rows: 2.97cqw minmax(0, 1fr); height: 100%; background: #fff; }
 .app p { position: relative; display: flex; align-items: center; gap: .6cqw; padding-left: 1.1cqw; border-bottom: 1px solid #e6e6e8; background: #f5f5f6; }
 .app i { width: 1cqw; height: 1cqw; border-radius: 50%; background: #ff5f57; }
 .app i:nth-child(2) { background: #febc2e; } .app i:nth-child(3) { background: #28c840; }
 .app span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 1.12cqw/1 var(--font-caption); color: #77777c; }
-:root[data-theme="dark"] .app { filter: brightness(.9); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:hover .window { scale: 1.025; }

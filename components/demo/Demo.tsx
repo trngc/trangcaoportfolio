@@ -23,7 +23,6 @@ export type DemoProps = {
 
 /**
  * An animated interface, shown whole: a Mac desktop with the app in its window.
- * Desktop and app follow the light or dark theme of the page.
  */
 export default function Demo({ timeline, label, app, title = app, tall, below, pointer, press, children }: DemoProps) {
   const { ref, playing, toggle } = timeline;

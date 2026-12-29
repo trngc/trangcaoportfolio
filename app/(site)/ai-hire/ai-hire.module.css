@@ -3,7 +3,6 @@
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
 .trio img { width: 100%; }
 .band span { color: #1f5c3f; }
-:root[data-theme="dark"] .band span { color: #63b58d; }
 .idea { width: 474px; }
 
 .screens { display: flex; gap: 20px; align-items: flex-start; margin: 100px 0 200px; padding-bottom: 16px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

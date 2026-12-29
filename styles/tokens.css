@@ -6,7 +6,7 @@
 @font-face { font-family: "Raveo"; src: url("/fonts/raveo-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
   --bg: #fafafa;
   --bg-pure: #ffffff;
@@ -37,27 +37,6 @@
   --header-h: 62px;
   --gutter: 40px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg: #09090b;
-  --bg-pure: #000000;
-  --panel: #1e1e21;
-  --soft: #27272a;
-  --subtle: #212121;
-  --ink: #fafafa;
-  --strong: #fcfcfc;
-  --muted: #f5f5f5;
-  --faint: #c7c7c7;
-  --line: #545454;
-  --yellow: #f5d000;
-
-  --hero-ink: #fafafa;
-
-  --inverse: #fcfcfc;
-  --on-inverse: #09090b;
 }
 
 @media (max-width: 809px) {

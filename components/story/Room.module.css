@@ -1,6 +1,5 @@
 /* Lengths come from Room.tsx: --w and --h are the frame as it hangs, --from its top, --k how much closer the visitor is. */
 .room { --wall: #f6f6f4; --wall-far: #ececea; --wall-side: #d6d6d3; --ground: #e6e6e4; --skirt: #17171a; --k: 1; --near: 1; --room: 1; --frame: 1; --label: 1; position: relative; }
-:root[data-theme="dark"] .room { --wall: #2b2b2e; --wall-far: #242427; --wall-side: #1d1d20; --ground: #202023; --skirt: #000; }
 .room:not([data-leaving]) { margin-top: calc(var(--header-h) * -1); }
 .room::after { content: ""; display: block; height: 130svh; }
 .stage { position: sticky; top: 0; min-height: 100svh; padding: 78px 0 12px; overflow-x: clip; }
@@ -10,7 +9,6 @@
 .view { overflow: hidden; opacity: var(--room); }
 .walls, .letters { transform: translate3d(0, var(--y), 0) scale(var(--k)); transform-origin: 50% var(--from); }
 .walls { position: absolute; inset: 0; background: linear-gradient(#dcebf8, #f3f8fc 34%); }
-:root[data-theme="dark"] .walls { background: linear-gradient(#10131d, #1b1f2c 34%); }
 .walls > i { position: absolute; inset: 0; }
 .back { background: linear-gradient(var(--wall), var(--wall-far)); clip-path: polygon(13% 9%, 87% 9%, 87% 81%, 13% 81%); }
 .left { background: linear-gradient(90deg, var(--wall), var(--wall-side)); clip-path: polygon(-1% -7%, 13.05% 9%, 13.05% 81%, -1% 94%); }
@@ -29,7 +27,6 @@
 
 .letters { position: absolute; inset: 0 0 auto; height: var(--from); display: grid; place-items: end center; padding-bottom: 4.6svh; text-align: center; }
 .letters > * { font-size: min(5.4vw, 9.4svh); line-height: 1; font-weight: 500; letter-spacing: -.05em; color: var(--ink); white-space: nowrap; text-shadow: 0 1px 0 #fff, 0 6px 9px rgb(0 0 0 / .17); }
-:root[data-theme="dark"] .letters > * { color: #fff; text-shadow: 0 0 22px rgb(255 255 255 / .45); }
 
 .mac { position: relative; width: min(1520px, 100% - var(--gutter) * 2); margin-inline: auto; transform-origin: 50% 0; }
 .room:not([data-leaving]) .mac { view-transition-name: mac; }
@@ -37,7 +34,7 @@
 .room:not([data-leaving]) .label { view-transition-name: card; }
 .mac figure > div:last-child:not(:first-child) { opacity: calc(1 - var(--frame)); }
 /* The opening screen keeps the colour it has in the gallery. */
-.screen, :root:not([data-theme="dark"]) .mac [data-desktop] {
+.screen, .mac [data-desktop] {
   background: linear-gradient(color-mix(in srgb, var(--paint) 55%, transparent) 0 0), var(--paint) url("/media/desktop/light.webp") center / cover;
   background-blend-mode: normal, luminosity;
 }
@@ -48,14 +45,12 @@
   opacity: var(--room); background: url("/exhibition/img/walk.webp") 57.143% 100% / 800% 300%;
   transform: translate3d(calc((var(--near) - 1) * 30vw), calc((var(--near) - 1) * 12svh), 0) scale(var(--near)); transform-origin: 50% 40%;
 }
-:root[data-theme="dark"] .person { filter: brightness(1.8); }
 .person::before { content: ""; position: absolute; z-index: -1; left: -55%; right: -55%; bottom: -2%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .34), transparent); }
 
 .label {
   position: absolute; left: var(--gutter); bottom: 28px; width: min(372px, 100% - var(--gutter) * 2); padding: 20px 22px 22px;
   background: var(--bg-pure); color: var(--ink); box-shadow: 7px 7px 0 rgb(0 0 0 / .16); opacity: var(--label); pointer-events: auto;
 }
-:root[data-theme="dark"] .label { background: #17171a; }
 
 /* The frame at the exit, with a picture instead of a demo. */
 .screen { position: relative; display: block; aspect-ratio: 1360 / 712; border-radius: 16px; overflow: hidden; }

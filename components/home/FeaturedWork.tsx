@@ -12,7 +12,7 @@ export default function FeaturedWork() {
           title="Financial Health Check"
           summary="AI checks the books. The accountant makes the call."
           wall="sage"
-          screen={{ light: "health-check/window-light", dark: "health-check/window-dark" }}
+          screen="health-check/window-light"
           alt="Balance sheet in the Financial Health Check app, with an AI check result on every line"
         />
         <ProjectCard
@@ -20,7 +20,7 @@ export default function FeaturedWork() {
           title="Zeroleet"
           summary="A voice AI onboarding that knows when to talk and when to just show you."
           wall="lilac"
-          screen={{ light: "zeroleet/window-light", dark: "zeroleet/window-dark" }}
+          screen="zeroleet/window-light"
           alt="Zeroleet app during a voice call, with a glowing sphere of dots"
         />
         <ProjectCard

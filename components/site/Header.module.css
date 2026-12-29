@@ -15,13 +15,11 @@
 
 .logo { margin-right: auto; flex: none; }
 .logo img { width: 40px; height: 30px; object-fit: cover; }
-:root[data-theme="dark"] .logo img { filter: invert(1); }
 
 .nav { display: flex; gap: 32px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .nav a { transition: color .2s; white-space: nowrap; }
 .nav a:hover { color: var(--gold); }
 .nav a[aria-current="page"] { color: #ab840e; font-weight: 500; }
-:root[data-theme="dark"] .nav a[aria-current="page"] { color: var(--gold); }
 .short { display: none; }
 
 @media (max-width: 809px) {
