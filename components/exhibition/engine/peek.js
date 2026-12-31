@@ -1,16 +1,20 @@
 import { clamp } from './util';
 import * as gallery from './gallery';
 
-/** The name of the project under the pointer, with a button that opens it. On a phone the first tap brings it up. */
+/** The name of the project under the pointer, on a small paper card, with the word that opens it. On a phone the first tap brings it up. */
 const el = document.createElement('div'),
+  card = document.createElement('div'),
   title = document.createElement('b'),
   kind = document.createElement('small'),
   button = document.createElement('button');
 el.className = 'peek';
 button.type = 'button';
-button.textContent = 'Open';
-el.append(title, kind, button);
+button.innerHTML =
+  '<span>Open</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M1.5 8.500 8.500 1.500M2.800 1.500h5.700v5.700"/></svg>';
+card.append(title, kind, button);
+el.append(card);
 document.body.append(el);
+const GAP = 8;
 let thing = null,
   left = 0; // when the pointer left the thing
 export const showing = () => thing?.it || null;
@@ -38,6 +42,7 @@ export function frame(over, t) {
   const b = gallery.boxOf(thing),
     w = el.offsetWidth / 2 + 12,
     h = el.offsetHeight,
-    y = b.bottom - 6 + h > innerHeight - 12 ? b.top + 6 - h : b.bottom - 6;
-  el.style.transform = `translate(${clamp(b.x, w, innerWidth - w)}px,${Math.max(y, 64)}px) translateX(-50%)`;
+    above = b.bottom + GAP + h > innerHeight - 12;
+  el.dataset.side = above ? 'top' : '';
+  el.style.transform = `translate(${clamp(b.x, w, innerWidth - w)}px,${Math.max(above ? b.top - GAP - h : b.bottom + GAP, 64)}px) translateX(-50%)`;
 }

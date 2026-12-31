@@ -1149,57 +1149,122 @@ body[data-tone='dark'] .top img {
   }
 }
 
-/* The name of a project on the table */
+/* The name of a project on the table: a small card, like the ones beside a painting. The word that opens it is part of the text. */
 .peek {
   position: fixed;
   z-index: 25;
   left: 0;
   top: 0;
+  pointer-events: none;
+}
+.peek.on {
+  pointer-events: auto;
+}
+.peek::before {
+  /* the way from the thing to its card counts as the card */
+  content: '';
+  position: absolute;
+  inset: -16px 0 auto;
+  height: 16px;
+}
+.peek[data-side='top']::before {
+  inset: auto 0 -16px;
+}
+.peek > div {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto auto;
   align-items: center;
-  column-gap: 18px;
-  padding: 9px 9px 9px 16px;
-  border-radius: 16px;
-  background: #fff;
+  column-gap: 22px;
+  padding: 0 4px 0 15px;
+  border-radius: 1.5px;
+  background: #fdfcfa;
   box-shadow:
-    0 0 0 1px rgb(20 20 26 / 0.05),
-    0 14px 34px -10px rgb(40 34 24 / 0.32);
+    0 0.5px 1px rgb(40 34 24 / 0.22),
+    1px 5px 10px -2px rgb(40 34 24 / 0.2);
   color: #0b0b0c;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
+  transform: translateY(-5px);
   transition:
-    opacity 0.18s,
-    visibility 0.18s;
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0.2s;
 }
-.peek.on {
+.peek[data-side='top'] > div {
+  transform: translateY(5px);
+}
+.peek.on > div {
   opacity: 1;
   visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s 0.08s,
+    transform 0.7s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
 }
 .peek b {
-  font-size: 16px;
+  align-self: end;
+  padding-top: 10px;
+  font-size: 14.5px;
   font-weight: 500;
-  line-height: 1.25;
 }
 .peek small {
+  align-self: start;
   grid-row: 2;
-  color: #66666a;
-  font-size: 14px;
-  line-height: 1.25;
+  padding-bottom: 10px;
+  color: #6d6a64;
+  font-size: 13px;
+  font-weight: 400;
 }
 .peek button {
   grid-area: 1 / 2 / 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: stretch;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 99px;
-  background: #0b0b0c;
-  color: #fff;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: 15px;
+  font-size: 13.5px;
   cursor: pointer;
 }
-.peek button:hover {
-  background: #2c2c30;
+.peek button span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 1px;
+}
+.peek button svg {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.peek button:hover svg {
+  transform: translate(2px, -2px);
+}
+.peek button:hover span {
+  animation: underline 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes underline {
+  from {
+    background-size: 0 1px;
+  }
+}
+.peek button:focus-visible {
+  outline: 1.5px solid #0b0b0c;
+  outline-offset: -5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek > div,
+  .peek.on > div {
+    transform: none;
+    transition: none;
+  }
+  .peek button:hover span {
+    animation: none;
+  }
 }
