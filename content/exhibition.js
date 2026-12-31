@@ -302,16 +302,15 @@ export const folders = [
     tall: [-168, 298, -3],
     url: 'https://www.oneaskaway.ca/'
   },
-  // Its own site asks for a company account, so this opens the case study.
   {
     title: 'Zeroleet',
-    kind: 'Voice AI',
+    kind: 'Website',
     date: '2026',
     img: 'zeroleet',
-    look: ['o-orb', 132],
-    at: [384, 20, 0],
-    tall: [160, 292, 0],
-    href: '/zeroleet'
+    look: ['o-site', 208],
+    at: [374, 18, 3],
+    tall: [164, 298, 3],
+    url: 'https://zeroleet.fidorn.com/about/'
   },
   {
     title: 'BelairDirect',
