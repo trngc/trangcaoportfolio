@@ -1296,5 +1296,55 @@
     "file": "/media/zeroleet/window-dark.webp",
     "width": 1600,
     "height": 995
+  },
+  "one-ask-away/website": {
+    "file": "/media/one-ask-away/website.webp",
+    "width": 1920,
+    "height": 1200
+  },
+  "one-ask-away/matches": {
+    "file": "/media/one-ask-away/matches.webp",
+    "width": 1920,
+    "height": 1200
+  },
+  "one-ask-away/offerings": {
+    "file": "/media/one-ask-away/offerings.webp",
+    "width": 1920,
+    "height": 1050
+  },
+  "one-ask-away/off-the-table": {
+    "file": "/media/one-ask-away/off-the-table.webp",
+    "width": 1920,
+    "height": 1050
+  },
+  "one-ask-away/ask": {
+    "file": "/media/one-ask-away/ask.webp",
+    "width": 1920,
+    "height": 1440
+  },
+  "one-ask-away/declined": {
+    "file": "/media/one-ask-away/declined.webp",
+    "width": 1920,
+    "height": 1290
+  },
+  "one-ask-away/reflect": {
+    "file": "/media/one-ask-away/reflect.webp",
+    "width": 1920,
+    "height": 1440
+  },
+  "one-ask-away/system": {
+    "file": "/media/one-ask-away/system.webp",
+    "width": 1920,
+    "height": 1350
+  },
+  "one-ask-away/student": {
+    "file": "/media/one-ask-away/student.mp4",
+    "width": 1280,
+    "height": 800
+  },
+  "one-ask-away/alumnus": {
+    "file": "/media/one-ask-away/alumnus.mp4",
+    "width": 1280,
+    "height": 800
   }
 }

@@ -14,7 +14,7 @@
   background: linear-gradient(#dcebf8 0 11%, #fdfdfc 11%, #f1f1ef); border: solid #dcdcd8; border-width: 12px 0 0 14px; border-top-color: #cfcfcb;
 }
 .ground { position: absolute; inset: auto 0 0; height: 19%; background: linear-gradient(#e0e0dd, #f1f1ef); border-top: 1px solid #c9c9c5; }
-.frame { position: absolute; left: 50%; top: 45%; width: 86%; translate: -50% -50%; padding: 8px; border-radius: 14px; background: #0b0b0c; box-shadow: 8px 20px 30px -8px rgb(20 24 34 / .34); transition: transform .9s var(--ease); }
+.frame { position: absolute; left: 50%; top: 45%; width: 86%; translate: -50% -50%; padding: 4px; border-radius: 10px; background: #0b0b0c; box-shadow: 8px 20px 30px -8px rgb(20 24 34 / .34); transition: transform .9s var(--ease); }
 .next:is(:hover, :focus-visible) .frame { transform: scale(1.035); }
 .person { position: absolute; right: 9%; bottom: 5%; height: 27%; aspect-ratio: 132 / 400; background: url("/exhibition/img/walk.webp") 57.143% 100% / 800% 300%; }
 .person::before { content: ""; position: absolute; z-index: -1; left: -60%; right: -60%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .3), transparent); }
@@ -31,7 +31,7 @@
   .next { display: block; margin-top: 46px; }
   .sign { position: static; display: block; max-width: none; text-align: left; }
   .door { position: relative; right: auto; bottom: auto; display: block; width: 100%; height: 84vw; margin: 16px 0 var(--floor); }
-  .frame { padding: 6px; border-radius: 11px; }
+  .frame { padding: 3px; border-radius: 8px; }
   .light { right: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .frame, .links a::after { transition: none; } }

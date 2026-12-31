@@ -9,7 +9,7 @@ export const RING: readonly RingCard[] = [
   card("artur-art", "Artur.art", "/arturart"),
   card("landseed", "Tay Ridge Village", "/landseed"),
   card("works", "Let's talk", "/#contact"),
-  card("genetec", "Genetec internal site", "/sp"),
+  card("one-ask-away", "One Ask Away", "/one-ask-away"),
   card("espresso-ui", "Espresso UI", "/espressoui"),
   card("noro", "Noro", "/noro"),
   card("workflow", "Chuchube Workflow", "/chuchube"),

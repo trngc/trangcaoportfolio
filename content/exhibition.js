@@ -46,8 +46,17 @@ export const rooms = [
   { key: 'about', title: 'About me', paint: '#c4c4c2', label: 'Enter' }
 ];
 /** `screen`, `fill` and `keep` are the opening picture of the page: a window on a desktop in `paint`, or a picture that fills the screen. */
+/* The order they hang in: 1 to 4 left of the door, 5 to 8 right of it. Strongest first, where it all started last. */
 export const more = [
-  { img: 'spec-ai', title: 'AI Document Review', from: 'Spec AI', href: '/specai', paint: '#ddd6f3' },
+  { img: 'spec-ai', title: 'AI Design Review', from: 'Spec AI', href: '/specai', paint: '#ddd6f3' },
+  {
+    img: 'one-ask-away',
+    title: 'Alumni Mentoring Platform',
+    from: 'One Ask Away',
+    href: '/one-ask-away',
+    paint: '#d5e0e9',
+    screen: '/media/one-ask-away/matches.webp'
+  },
   {
     img: 'chuchube',
     title: 'AI Orchestrator for Engineers',
@@ -56,17 +65,6 @@ export const more = [
     screen: '/media/chuchube/hero.png',
     fill: true
   },
-  {
-    img: 'genetec',
-    title: 'Internal Supply Chain Platform',
-    from: 'Genetec Inc.',
-    href: '/sp',
-    screen: '/media/genetec/hero.png',
-    fill: true,
-    keep: '50% 53%'
-  },
-  { img: 'oppia', title: 'Kids’ Education Platform', from: 'Oppia Foundation', soon: true },
-  { img: 'landseed', title: 'TayRidge Real Estate', from: 'Landseed', href: '/landseed', screen: '/media/landseed/hero.jpg', fill: true },
   {
     img: 'ai-hire',
     title: 'AI Hire',
@@ -84,6 +82,8 @@ export const more = [
     fill: true,
     keep: '50% 88%'
   },
+  { img: 'landseed', title: 'TayRidge Real Estate', from: 'Landseed', href: '/landseed', screen: '/media/landseed/hero.jpg', fill: true },
+  { img: 'oppia', title: 'Kids’ Education Platform', from: 'Oppia Foundation', soon: true },
   {
     img: 'serava',
     title: 'Wellness Travel App',

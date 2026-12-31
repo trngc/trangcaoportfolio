@@ -794,29 +794,27 @@ async function drawBoard(it, n) {
   x.strokeStyle = 'rgba(0,0,0,.3)';
   x.lineWidth = 2;
   x.strokeRect(169, 149, 502, 670);
-  x.fillStyle = '#0b0b0c';
-  x.textAlign = 'right';
-  x.font = '500 34px Satoshi';
-  x.fillText(`No. ${n}`, W - 84, 176);
+  // Read from across the room, so nothing here is small or grey: the lightest ink is 10:1 on the page.
+  const LEFT = P + 64,
+    ROOM = P - 64 - 48,
+    write = (words, font, space, ink, y, step) => {
+      x.font = font;
+      x.letterSpacing = space;
+      x.fillStyle = ink;
+      const lines = [''];
+      for (const w of words.split(' ')) {
+        const longer = `${lines.at(-1)} ${w}`.trim();
+        if (lines.at(-1) && x.measureText(longer).width > ROOM) lines.push(w);
+        else lines[lines.length - 1] = longer;
+      }
+      lines.forEach((l, i) => x.fillText(l, LEFT, y + i * step));
+      return y + (lines.length - 1) * step;
+    };
   x.textAlign = 'left';
-  x.font = '500 66px Satoshi';
-  x.letterSpacing = '-2.6px';
-  const lines = it.title
-    .split(' ')
-    .reduce(
-      (o, w) => (
-        x.measureText(o.at(-1) + ' ' + w).width > P - 190 && o.at(-1) ? o.push(w) : (o[o.length - 1] = (o.at(-1) + ' ' + w).trim()),
-        o
-      ),
-      ['']
-    );
-  lines.forEach((l, i) => x.fillText(l, P + 84, 330 + i * 72));
-  x.font = '400 34px Satoshi';
-  x.letterSpacing = '0px';
-  x.fillStyle = '#555558';
-  x.fillText(it.from, P + 86, 330 + lines.length * 72 + 8);
-  x.fillStyle = '#0b0b0c';
-  x.fillText(it.soon ? 'Coming soon' : 'Case study', P + 86, 816);
+  write(`No. ${n}`, '500 52px Satoshi', '0px', '#2a2a2d', 160, 0);
+  const end = write(it.title, '500 104px Satoshi', '-4px', '#0b0b0c', 318, 108);
+  write(it.from, '500 66px Satoshi', '-1px', '#2a2a2d', end + 98, 74);
+  write(it.soon ? 'Coming soon' : 'Case study →', '500 58px Satoshi', '0px', '#0b0b0c', 876, 0);
   return c;
 }
 async function boards() {
@@ -832,7 +830,7 @@ async function boards() {
       .sort((a, b) => Math.sign(a[0]) - Math.sign(b[0]))
       .map(async ([x, y], i) => {
         // 1 to 4 left of the door, 5 to 8 right of it
-        const L = x < 0 ? [1, 0.84] : [0.84, 1],
+        const L = x < 0 ? [1, 0.91] : [0.91, 1],
           g = new THREE.BufferGeometry(),
           H = h / 2;
         g.setAttribute(
@@ -1641,51 +1639,53 @@ async function desktop(it) {
 
 /* ---------- The writing room: a typewriter taller than the visitor, with one article coming out of it and two typed pages hanging beside it ---------- */
 const sidePages = []; // [object, its x on a wide screen]; on a narrower one they hang closer to the machine
-const typed = { n: 0, last: 0, draw: null, len: 0 };
-/** A typed page. `upTo` is how many letters have been typed so far. */
-function typePage(it, W, H, upTo = 1e9, start = 200) {
-  const [c, x] = sheet2d(W, H, '#fbfaf7'),
-    wrap = (s, n) =>
-      s
-        .split(' ')
-        .reduce((o, w) => ((o.at(-1) + ' ' + w).trim().length > n ? o.push(w) : (o[o.length - 1] = (o.at(-1) + ' ' + w).trim()), o), ['']);
-  let left = upTo,
-    end = [0, 0];
-  const put = (lines, size, X, Y, gap, mark) => {
-    x.font = `400 ${size}px "Courier Prime"`;
-    x.letterSpacing = '0px';
-    lines.forEach((l, i) => {
-      const s = l.slice(0, Math.max(0, left));
-      left -= l.length;
-      if (!s) return;
-      const y = Y + i * gap,
-        w = x.measureText(s).width;
-      if (mark && i >= lines.length - 2) {
-        x.fillStyle = mark;
-        x.beginPath();
-        x.moveTo(X - 14, y - size * 0.66);
-        x.lineTo(X + w + 12, y - size * 0.74);
-        x.lineTo(X + w + 18, y + size * 0.2);
-        x.lineTo(X - 9, y + size * 0.26);
-        x.fill();
+const typed = { n: 0, next: 0, out: 1, page: null, sheet: null, down: new Map(), press: null };
+const TYPE = 'Satoshi';
+/** What is on a page, line by line, in the order it is typed. */
+function pageLines(it, W, start = 200) {
+  const [, x] = sheet2d(4, 4),
+    lines = [{ s: it.date, size: 34, weight: 500, space: 0, y: 84, ink: '#57575c' }],
+    add = (words, size, weight, space, y, gap, ink) => {
+      x.font = `${weight} ${size}px ${TYPE}`;
+      x.letterSpacing = `${space}px`;
+      const rows = [''];
+      for (const w of words.split(' ')) {
+        const longer = `${rows.at(-1)} ${w}`.trim();
+        if (rows.at(-1) && x.measureText(longer).width > W - 148) rows.push(w);
+        else rows[rows.length - 1] = longer;
       }
-      x.fillStyle = '#1c1c20';
-      x.fillText(s, X, y);
-      end = [X + w, y, size];
-    });
-    return Y + lines.length * gap;
-  };
-  const size = 92,
-    y = put(wrap(it.title, 14), size, 74, start, 112, it.paint);
-  put(wrap(it.more, 32), 40, 74, y + 34, 58);
-  if (left >= 0) {
-    x.font = '400 34px "Courier Prime"';
-    x.fillStyle = '#6b6b70';
-    x.fillText(it.date, 74, 84);
-  }
-  if (left < 0) {
-    x.fillStyle = '#1c1c20';
-    x.fillRect(end[0] + 6, end[1] + 6, size * 0.52, 7);
+      const made = rows.map((s, i) => ({ s, size, weight, space, y: y + i * gap, ink }));
+      lines.push(...made);
+      return made;
+    },
+    title = add(it.title, 94, 500, -3.4, start, 106, '#0b0b0c');
+  title.slice(-2).forEach(l => (l.mark = it.paint));
+  add(it.more, 42, 400, 0, title.at(-1).y + 128, 58, '#2a2a2d');
+  return lines;
+}
+/** The page itself. `upTo` is how many letters have been typed so far. */
+function typePage(lines, W, H, upTo = 1e9) {
+  const [c, x] = sheet2d(W, H, '#fbfaf7'),
+    X = 74;
+  let left = upTo;
+  for (const l of lines) {
+    const s = l.s.slice(0, Math.max(0, left));
+    left -= l.s.length;
+    if (!s) break;
+    x.font = `${l.weight} ${l.size}px ${TYPE}`;
+    x.letterSpacing = `${l.space}px`;
+    const w = x.measureText(s).width;
+    if (l.mark) {
+      x.fillStyle = l.mark;
+      x.beginPath();
+      x.moveTo(X - 14, l.y - l.size * 0.74);
+      x.lineTo(X + w + 12, l.y - l.size * 0.8);
+      x.lineTo(X + w + 18, l.y + l.size * 0.2);
+      x.lineTo(X - 9, l.y + l.size * 0.26);
+      x.fill();
+    }
+    x.fillStyle = l.ink;
+    x.fillText(s, X, l.y);
   }
   return c;
 }
@@ -1704,7 +1704,7 @@ function bent(w, h, bend) {
   return g;
 }
 async function writing() {
-  await document.fonts.load('40px "Courier Prime"');
+  await Promise.all([400, 500].map(w => document.fonts.load(`${w} 40px ${TYPE}`)));
   const [L, M, R] = data.panels,
     [pink, mid, blue] = articles,
     hangs = (m, it, w, h, out) => {
@@ -1719,7 +1719,7 @@ async function writing() {
       h = 4.8,
       m = new THREE.Mesh(
         bent(w, h, v => 0.55 * Math.max(0, 0.3 - v) ** 1.6 * 4 + 0.05 * Math.sin(v * 5)),
-        paper(print(typePage(it, 900, 1309, 1e9, 220)))
+        paper(print(typePage(pageLines(it, 900, 220), 900, 1309)))
       );
     m.position.set(x, 3.35, z);
     m.rotation.y = yaw;
@@ -1772,22 +1772,61 @@ async function writing() {
     y0 = (foot - 118) * px,
     W = 900,
     H = Math.round((900 * h) / w),
-    sheet = new THREE.Mesh(
-      bent(w, h, v => 0.03 - 0.75 * Math.max(0, v - 0.3) ** 2.2),
-      paper(print(typePage(mid, W, H)))
-    );
+    lines = pageLines(mid, W),
+    lean = v => 0.03 - 0.75 * Math.max(0, v - 0.3) ** 2.2,
+    sheet = new THREE.Mesh(bent(w, h, lean), paper(print(typePage(lines, W, H))));
   sheet.position.set(M[0], y0 + h / 2, z);
   const [a] = both(sheet);
   hangs(a, mid, w, h, 0.1);
   art.push({ m: a, mat: sheet.material, on: 1 });
   body.userData = a.userData;
   hits.push(body);
-  const text = mid.title.length + mid.more.length;
-  typed.len = text;
+  // Every letter of the page, with the line it is on. Between two lines the machine feeds the paper.
+  typed.page = lines.flatMap((l, i) => [...l.s].map((c, k) => ({ c, line: l, last: k === l.s.length - 1 && i < lines.length - 1 })));
   typed.draw = n => {
     const u = sheet.material.uniforms.map;
-    u.value.image = shrink(typePage(mid, W, H, n));
+    u.value.image = shrink(typePage(lines, W, H, n));
     u.value.needsUpdate = true;
+  };
+  /* Only the part of the sheet above the roller is there: its top edge rises as the lines are typed. */
+  const g = sheet.geometry,
+    { position, uv, shade } = g.attributes,
+    rest = Array.from({ length: position.count }, (_, i) => position.getY(i) / h + 0.5);
+  typed.rise = out => {
+    typed.out = out;
+    rest.forEach((v, i) => {
+      const at = v * out;
+      position.setY(i, at * h - h / 2);
+      position.setZ(i, lean(at));
+      uv.setY(i, 1 - out + at);
+      shade.setX(i, clamp(0.97 - ((lean(at + 0.01) - lean(at - 0.01)) / (0.02 * h)) * 0.3, 0.6, 1.02));
+    });
+    position.needsUpdate = uv.needsUpdate = shade.needsUpdate = true;
+  };
+  typed.upTo = line => Math.min(1, (line.y + line.size * 0.42 + 46) / H);
+  /* The keys. A second picture has every one of them pushed down; a key that is hit shows its piece of it for a moment. */
+  const low = new THREE.MeshBasicMaterial({
+      map: tex(FILES + 'img/typewriter-keys.webp', false),
+      transparent: true,
+      side: THREE.DoubleSide
+    }),
+    [KX, KY, KW, KH] = [190, 500, 1130, 460],
+    made = new Map();
+  typed.press = name => {
+    const at = KEYS.get(name);
+    if (!at) return;
+    if (!made.has(name)) {
+      const [x, y, kw = 72, kh = 82] = at,
+        g = new THREE.PlaneGeometry(kw * px, kh * px),
+        u = g.attributes.uv;
+      for (let i = 0; i < 4; i++) u.setXY(i, (x - 3 - KX + u.getX(i) * kw) / KW, 1 - (y - 3 - KY + (1 - u.getY(i)) * kh) / KH);
+      const m = new THREE.Mesh(g, low);
+      m.position.set(M[0] + (x - 3 + kw / 2 - 745) * px, (foot - (y - 3 + kh / 2)) * px, z + 0.012);
+      m.renderOrder = 1.55;
+      made.set(name, both(m));
+    }
+    made.get(name).forEach(o => (o.visible = true));
+    typed.down.set(name, { until: performance.now() + (name === 'shift' ? 130 : 85), on: made.get(name) });
   };
   const ball = tex(FILES + 'img/paper-ball.webp', false);
   for (const [bx, bz, s, turn] of [
@@ -1814,14 +1853,35 @@ async function writing() {
     scene.add(t);
   }
 }
-/** The middle page types itself, once per visit. */
+/** Where the keys are in the picture, by what they type. */
+const KEYS = new Map([
+  ...[...'1234567890-='].map((c, i) => [c, [252 + i * 83.2, 510]]),
+  ...[...'qwertyuiop'].map((c, i) => [c, [289 + i * 84, 593]]),
+  ...[..."asdfghjkl;'"].map((c, i) => [c, [302 + i * 85, 677]]),
+  ...[...'zxcvbnm,./'].map((c, i) => [c, [340 + i * 86.2, 760]]),
+  ['shift', [225, 757, 88, 86]],
+  [' ', [346, 857, 810, 90]]
+]);
+/** The middle page is typed when the visitor walks in: one key, one letter, and a feed of the paper after each line. */
 function typing() {
-  if (keys !== tracks.writing || still || typed.n >= typed.len) return;
-  const t = performance.now();
-  if (t - typed.last < 46) return;
-  typed.last = t;
-  typed.draw((typed.n += 1));
-  if (typed.n >= typed.len) typed.draw(1e9);
+  if (keys !== tracks.writing || still || !typed.page) return;
+  const t = performance.now(),
+    { page, n } = typed;
+  for (const [name, k] of typed.down)
+    if (t > k.until) {
+      k.on.forEach(o => (o.visible = false));
+      typed.down.delete(name);
+    }
+  const now = page[Math.min(n, page.length - 1)],
+    goal = n >= page.length ? 1 : typed.upTo(now.line);
+  if (goal - typed.out > 0.0005) typed.rise(goal - typed.out < 0.002 ? goal : mix(typed.out, goal, n >= page.length ? 0.06 : 0.2));
+  if (n >= page.length || t < typed.next) return;
+  const c = now.c,
+    low = c.toLowerCase();
+  if (c !== low) typed.press('shift');
+  typed.press({ '?': '/', '’': "'" }[low] ?? low);
+  typed.draw((typed.n = n + 1));
+  typed.next = t + 62 + Math.random() * 46 + (now.last ? 300 : c === ' ' ? 24 : 0);
 }
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
@@ -2324,7 +2384,8 @@ export function enter(name) {
   captionAt = -3;
   if (name === 'writing' && !still) {
     typed.draw((typed.n = 0));
-    typed.last = performance.now() + 900;
+    typed.rise(typed.upTo(typed.page[0].line));
+    typed.next = performance.now() + 1100;
   }
   $('#caption').classList.add('off');
   if (camera.view?.enabled) camera.clearViewOffset();

@@ -38,7 +38,6 @@ function Exhibition() {
         <canvas id="gallery" aria-hidden="true" />
         <div className="hint" id="hint">
           <p id="intro">Open to full-time product design roles and select projects. Canada</p>
-          Scroll, or press Next to walk in
         </div>
         <div className="caption off" id="caption" aria-live="polite">
           <h2 /><p /><button id="open">View</button><div id="picks" />

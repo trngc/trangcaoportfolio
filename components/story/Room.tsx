@@ -103,12 +103,14 @@ export default function Room({ name, work, children, label }: RoomProps) {
           screen.style.clipPath = `inset(${cutY}px ${cutX}px round ${16 / Math.min(1, size * 1.7)}px)`;
           bezel.style.inset = `${cutY}px ${cutX}px auto`;
           bezel.style.height = `${h - cutY * 2}px`;
+          bezel.style.setProperty("--bezel", `${mix(edge / size, phone ? 5 : 9)}px`); // as thick as on the wall, then thinner
           el.style.setProperty("--shown", String(shown));
           page.style.setProperty("--said", String(said));
         },
         arrive() {
           led = false;
           screen.style.clipPath = bezel.style.inset = bezel.style.height = "";
+          bezel.style.removeProperty("--bezel");
           el.style.removeProperty("--shown");
           page.style.removeProperty("--said");
           page.removeAttribute("data-entering");
