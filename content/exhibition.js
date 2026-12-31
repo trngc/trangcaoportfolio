@@ -55,7 +55,7 @@ export const more = [
     from: 'Alumni mentoring platform',
     href: '/one-ask-away',
     paint: '#d5e0e9',
-    screen: '/media/one-ask/matches.webp'
+    screen: '/media/oaa/screen.webp'
   },
   {
     img: 'chuchube',

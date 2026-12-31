@@ -1297,69 +1297,49 @@
     "width": 1600,
     "height": 995
   },
-  "one-ask/website": {
-    "file": "/media/one-ask/website.webp",
+  "oaa/ask": {
+    "file": "/media/oaa/ask.webp",
+    "width": 1920,
+    "height": 1137
+  },
+  "oaa/asks": {
+    "file": "/media/oaa/asks.webp",
+    "width": 1920,
+    "height": 1137
+  },
+  "oaa/book": {
+    "file": "/media/oaa/book.webp",
+    "width": 1920,
+    "height": 1137
+  },
+  "oaa/first-version": {
+    "file": "/media/oaa/first-version.webp",
     "width": 1920,
     "height": 960
   },
-  "one-ask/matches": {
-    "file": "/media/one-ask/matches.webp",
-    "width": 1920,
-    "height": 1020
+  "oaa/flow": {
+    "file": "/media/oaa/flow.mp4",
+    "width": 1440,
+    "height": 852
   },
-  "one-ask/offerings": {
-    "file": "/media/one-ask/offerings.webp",
-    "width": 1920,
-    "height": 1140
-  },
-  "one-ask/off-the-table": {
-    "file": "/media/one-ask/off-the-table.webp",
-    "width": 1920,
-    "height": 1140
-  },
-  "one-ask/ask": {
-    "file": "/media/one-ask/ask.webp",
-    "width": 1920,
-    "height": 1440
-  },
-  "one-ask/declined": {
-    "file": "/media/one-ask/declined.webp",
-    "width": 1920,
-    "height": 1290
-  },
-  "one-ask/reflect": {
-    "file": "/media/one-ask/reflect.webp",
-    "width": 1920,
-    "height": 1440
-  },
-  "one-ask/system": {
-    "file": "/media/one-ask/system.webp",
-    "width": 1920,
-    "height": 825
-  },
-  "one-ask/student": {
-    "file": "/media/one-ask/student.mp4",
-    "width": 1280,
-    "height": 800
-  },
-  "one-ask/alumnus": {
-    "file": "/media/one-ask/alumnus.mp4",
-    "width": 1280,
-    "height": 800
-  },
-  "one-ask/after": {
-    "file": "/media/one-ask/after.mp4",
-    "width": 1280,
+  "oaa/fly": {
+    "file": "/media/oaa/fly.mp4",
+    "width": 1440,
     "height": 900
   },
-  "one-ask/program": {
-    "file": "/media/one-ask/program.webp",
+  "oaa/matches": {
+    "file": "/media/oaa/matches.webp",
     "width": 1920,
-    "height": 1440
+    "height": 1137
   },
-  "one-ask/rubric": {
-    "file": "/media/one-ask/rubric.webp",
+  "oaa/screen": {
+    "file": "/media/oaa/screen.webp",
     "width": 1920,
-    "height": 1350
+    "height": 1078
+  },
+  "oaa/live-version": {
+    "file": "/media/oaa/live-version.webp",
+    "width": 1920,
+    "height": 960
   }
 }
