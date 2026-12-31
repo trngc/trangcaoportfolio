@@ -382,6 +382,9 @@ async function tiles() {
     [late, null, 11, 3, 3, 2],
     [curious, '*', 7, 2, 3, 3],
     [curious, null, 4, 2, 3, 2],
+    [curious, '+thing-6', 1, 2, 2, 2],
+    [curious, '+thing-8', 12, 5, 2, 1],
+    [curious, '+doll', 8, 0, 2, 2],
     [build, 'build', 11, 1, 2, 2],
     [build, null, 13, 1, 3, 2]
   ];
@@ -389,7 +392,7 @@ async function tiles() {
     const W = w * U,
       H = h * U,
       black = what?.[0] === '=',
-      [k, x] = sheet2d(W, H, black ? '#0b0b0c' : what === '*' ? '#ececee' : '#fcfcfc');
+      [k, x] = sheet2d(W, H, black ? '#0b0b0c' : /^[*+]/.test(what || '') ? '#ececee' : '#fcfcfc');
     if (black) {
       x.fillStyle = '#fdfdfd';
       const words = w > 2 ? [what.slice(1)] : what.slice(1).split(' '),
@@ -415,6 +418,11 @@ async function tiles() {
           [px, py, pw] = at[i];
         if (im) x.drawImage(im, px, py, pw, (pw * im.height) / im.width);
       }
+    } else if (what?.[0] === '+') {
+      // one more thing of hers, alone in its tiles
+      const im = await picked(`${FILES}img/play/${what.slice(1)}.webp`),
+        k = im && Math.min((W * 0.74) / im.width, (H * 0.8) / im.height);
+      if (im) x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
     } else if (what) {
       const im = await picked(`${FILES}img/about/${what}.webp`);
       if (im) cover(x, im, 0, 0, W, H, 0.3);
@@ -1228,6 +1236,57 @@ const part = (o, m, at = [0, 0, 0], fan = at, wide = fan, size = 1) => {
   hits.push(m);
   o.parts.push({ m, at, fan, wide, size });
 };
+/** A project shown as a thing of its own, with a small paper label under it. Its pictures wait underneath until it is clicked. */
+async function object(it) {
+  const [name, w] = it.look,
+    [im, ...p] = await Promise.all([
+      picked(`${FILES}img/play/${name}.webp`),
+      ...[1, 2, 3].map(k => picked(`${FILES}img/play/${it.img}-${k}.webp`))
+    ]),
+    h = (w * im.height) / im.width,
+    k = 3,
+    gap = 10,
+    tag = 54,
+    full = h + gap + tag,
+    m = document.createElement('canvas').getContext('2d');
+  type(m, 21 * k);
+  const a = m.measureText(it.title).width / k;
+  type(m, 16 * k);
+  const wide = Math.max(a, m.measureText(it.kind).width / k) + 24,
+    W0 = Math.max(w, wide),
+    o = thing(
+      it,
+      W0,
+      full,
+      blur(W0 + 50, full + 50, 15, 0.42, x => {
+        x.drawImage(im, 31 + (W0 - w) / 2, 37, w, h);
+        x.fillRect(30 + (W0 - wide) / 2, 36 + h + gap, wide - 4, tag - 4);
+      })
+    );
+  o.own = true;
+  o.shadow.scale.setScalar(PX);
+  const under = [0, 0, 0];
+  part(o, rounded(p[0], 104, 180, 15), under, under, [-196, 0, -3], 1.72);
+  part(o, rounded(p[1], 104, 180, 15), under, under, [196, 0, 3], 1.72);
+  part(o, rounded(p[2], 104, 180, 15), under, under, [0, 0, 0], 1.72);
+  part(
+    o,
+    card(W0, full, W0 * k, full * k, x => {
+      x.drawImage(im, ((W0 - w) / 2) * k, 0, w * k, h * k);
+      const l = ((W0 - wide) / 2) * k,
+        t = (h + gap) * k;
+      x.fillStyle = '#fefefe';
+      x.fillRect(l, t, wide * k, tag * k);
+      x.textAlign = 'left';
+      x.fillStyle = '#0b0b0c';
+      type(x, 21 * k);
+      x.fillText(it.title, l + 12 * k, t + 24 * k);
+      x.fillStyle = '#66666a';
+      type(x, 16 * k);
+      x.fillText(it.kind, l + 12 * k, t + 43.5 * k);
+    })
+  );
+}
 async function playground() {
   top = new THREE.Group();
   top.position.copy(TOP);
@@ -1301,6 +1360,10 @@ async function playground() {
   top.userData.bed = bed;
   const front = await picked(FILES + 'img/play/front.webp');
   for (const it of folders) {
+    if (it.look) {
+      await object(it);
+      continue;
+    }
     const [c, ...p] = await Promise.all([0, 1, 2, 3].map(k => picked(`${FILES}img/play/${it.img}-${k}.webp`))),
       o = thing(
         it,
@@ -1443,7 +1506,7 @@ function setTable(narrow, high, size) {
       o.x = p[0] * PX * k;
       o.z = p[1] * PX * k;
       o.home = (-p[2] * Math.PI) / 180;
-      o.scale = narrow ? (o.it.loose ? 1.05 : 1.02) * k : (o.it.loose ? 1 : 0.86) * k;
+      o.scale = narrow ? (o.it.loose ? 1.05 : 1.02) * k : (o.it.loose || o.own ? 1 : 0.92) * k;
       o.g.position.set(TOP.x + o.x, TOP.y, TOP.z + o.z);
     }
   }
@@ -1521,13 +1584,13 @@ function playing(here, hit) {
     o.fan = mix(o.fan, now === o && !moving ? 1 : 0, q);
     o.spread = mix(o.spread, o.open ? 1 : 0, still ? 1 : 0.11);
     o.lit = mix(o.lit, moving || o.open || now === o || !items.some(k => k.open) ? 1 : 0.42, q); // the others pale into the table while one is open
-    o.turn = mix(o.home || 0, 0, ease(o.spread));
+    o.turn = mix(o.home || 0, 0, ease(o.spread)) - (o.own ? 0.05 * o.fan * (1 - o.spread) : 0);
     const g = o.g;
     g.position.x = mix(g.position.x, TOP.x + o.x, moving ? 0.45 : q);
     g.position.z = mix(g.position.z, TOP.z + o.z, moving ? 0.45 : q);
     g.position.y = TOP.y + 0.004 + o.level * 0.0015 + o.up * 0.16;
     g.rotation.y = o.turn;
-    g.scale.setScalar((o.scale || 1) * (1 + o.up * 0.05));
+    g.scale.setScalar((o.scale || 1) * (1 + o.up * 0.05 + (o.own ? 0.06 * o.fan : 0)));
     o.shadow.position.set(0.02 + o.up * 0.1, -0.03 - o.up * 0.14, -o.up * 0.15);
     if (o.it.loose) {
       o.parts[0].m.material.uniforms.lit.value = o.lit;
@@ -1542,11 +1605,12 @@ function playing(here, hit) {
         wide = tall ? 0.78 : 1;
       p.m.position.set(
         mix(mix(p.at[0], p.fan[0], o.fan), p.wide[0] * wide + cx / k, s) * PX,
-        mix(mix(p.at[1], p.fan[1], o.fan), away * (100 + 90 * p.size * wide + 22), s) * PX,
+        mix(mix(p.at[1], p.fan[1], o.fan), away * ((o.own ? o.h / 2 : 100) + 90 * p.size * wide + 22), s) * PX,
         i * 0.0002
       );
       p.m.rotation.z = (mix(mix(p.at[2], p.fan[2], o.fan), p.wide[2], s) * Math.PI) / 180;
-      p.m.scale.setScalar(mix(1, p.size * wide, s));
+      p.m.scale.setScalar(mix(o.own && i < 3 ? 0.3 : 1, p.size * wide, s));
+      if (o.own && i < 3) p.m.visible = s > 0.02; // a thing has holes and round edges: nothing may show behind it
       p.m.material.uniforms.lit.value = o.lit;
     });
   }
@@ -2265,7 +2329,7 @@ const captions = [
   { ...about, title: 'About me', text: 'It started with posters, late nights on Photoshop, and a lot of curiosity.', open: about },
   { title: 'Work experience', text: 'A yearly snapshot of my creative growth.' },
   { title: 'Say hello', text: 'Open to full-time roles and select projects. Canada', legal: LEGAL },
-  { title: 'Playground', text: 'Drag anything. Click a folder to look inside.' },
+  { title: 'Playground', text: 'Drag anything. Click a project to look inside.' },
   { title: 'Learn more about me', text: '' },
   { title: 'Education', text: '' },
   ...Array(3).fill({ title: 'More work', text: 'Eight smaller projects. Pick one.' })

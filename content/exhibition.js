@@ -201,59 +201,95 @@ export const banners = [
     label: 'Instagram'
   }
 ];
-/** The playground table. Places are [x, y, turn], in the same pixels as the old Play board, measured from the middle of the table. `tall` is the phone version. */
+/**
+ * The playground table: small, fun projects only. Each one is a thing that suits it; `look` is its picture and width,
+ * and the ones without a `look` are folders. Places are [x, y, turn], in the same pixels as the old Play board, measured
+ * from the middle of the table. `tall` is the phone version.
+ */
 export const folders = [
-  { title: 'First Love', kind: 'AI Music Video', date: 'Nov 2025', img: 'first-love', at: [-580, -244, -8], tall: [-240, -424, -13] },
-  { title: 'MoodAlbum', kind: 'Photo Calendar', date: 'June 2026', img: 'moodalbum', at: [-346, -276, 5], tall: [84, -372, 9] },
+  {
+    title: 'First Love',
+    kind: 'AI Music Video',
+    date: 'Nov 2025',
+    img: 'first-love',
+    look: ['o-cd', 228],
+    at: [-536, -232, -7],
+    tall: [-212, -424, -7]
+  },
+  {
+    title: 'MoodAlbum',
+    kind: 'Photo Calendar',
+    date: 'June 2026',
+    img: 'moodalbum',
+    look: ['o-polaroids', 226],
+    at: [-262, -246, 4],
+    tall: [180, -416, 5]
+  },
   {
     title: 'Chuchube 2027',
     kind: 'Tear-off Calendar',
     date: 'Dec 2026',
     img: 'calendar',
     embed: '/calendar/index.html',
-    at: [-113, -262, -3],
-    tall: [266, -402, 7]
+    look: ['o-calendar', 146],
+    at: [18, -218, 0],
+    tall: [-270, -118, -4]
   },
-  { title: 'BelairDirect', kind: 'Mini Case Study', date: 'May 2026', img: 'belair', at: [118, -278, 4], tall: [256, -206, -10] },
   {
     title: 'Chuchube Cafe',
     kind: 'Demo',
     date: 'August 2026',
     img: 'coffee',
-    at: [348, -260, -5],
-    tall: [-92, -170, 11],
+    look: ['o-poster', 156],
+    at: [286, -228, 5],
+    tall: [-10, -140, 4],
     url: 'https://chuchubecoffee.web.app/'
   },
-  { title: 'Birthday Site', kind: 'Interactive Card', date: 'May 2026', img: 'birthday', at: [580, -240, 6], tall: [-256, 34, -8] },
+  {
+    title: 'Birthday Site',
+    kind: 'Interactive Card',
+    date: 'May 2026',
+    img: 'birthday',
+    look: ['gift', 160],
+    at: [546, -232, -5],
+    tall: [256, -120, -5]
+  },
   {
     title: 'Design Content Creator',
     kind: '@Serenainux',
     date: 'Instagram',
     img: 'creator',
-    at: [576, 26, 9],
-    tall: [66, 56, -13],
+    look: ['o-phone', 122],
+    at: [566, 118, 7],
+    tall: [268, 168, 6],
     url: 'https://interactive-influence-024773.framer.app/'
   },
-  { title: 'Gallery Wall Builder', kind: 'UI App', date: 'Oct 2025', img: 'gallery', at: [540, 286, -5], tall: [254, 236, 10] },
-  { title: 'Meal Match', kind: 'Group Dinner App', date: 'May 2026', img: 'mealmatch', at: [282, 276, 6], tall: [-160, 270, 13] },
-  { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [-88, 286, -7], tall: [62, 450, -9] }
+  {
+    title: 'Gallery Wall Builder',
+    kind: 'UI App',
+    date: 'Oct 2025',
+    img: 'gallery',
+    look: ['o-frames', 246],
+    at: [-296, 246, 2],
+    tall: [-190, 480, 2]
+  },
+  {
+    title: 'Meal Match',
+    kind: 'Group Dinner App',
+    date: 'May 2026',
+    img: 'mealmatch',
+    look: ['bowlie', 176],
+    at: [-552, 92, -5],
+    tall: [-262, 178, -5]
+  },
+  { title: 'BelairDirect', kind: 'Mini Case Study', date: 'May 2026', img: 'belair', at: [20, 264, -4], tall: [0, 170, 4] },
+  { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [286, 252, 5], tall: [160, 480, -5] }
 ].map(f => ({ ...f, play: true, label: f.embed ? 'Tear' : f.url ? 'Open' : 'Look' }));
 /** Things to push around for fun: picture, width in those pixels, places. */
 export const things = [
-  ['sheet', 440, [4, -16, -1.5], [40, -590, 3]],
-  ['doll', 156, [-330, 236, 8], [-258, 508, -11]],
-  ['tc', 172, [-292, -58, -5], [262, 632, 10]],
-  ['pins', 150, [286, 74, 0], [-318, 172, 24]],
-  ['thing-0', 112, [97, 300, 0], [-296, -604, 0]],
-  ['thing-1', 126, [-482, -86, -8], [-300, -112, 8]],
-  ['thing-2', 80, [244, -112, 9], [-306, -236, -17]],
-  ['thing-3', 118, [410, -88, 7], null],
-  ['thing-4', 100, [-604, 278, -9], [42, 248, 15]],
-  ['thing-6', 112, [420, 104, 10], [262, 44, -13]],
-  ['thing-7', 104, [-604, -72, -14], [-112, 646, 24]],
-  ['thing-8', 236, [-548, 104, 4], null],
-  ['bowlie', 122, [176, 150, 7], [96, 634, 9]],
-  ['gift', 104, [-178, 128, -7], [290, 430, -9]]
+  ['sheet', 440, [18, 28, -1.5], [0, -612, 2]],
+  ['pins', 140, [-580, 316, 0], [-300, 652, 24]],
+  ['thing-2', 78, [596, 330, 9], [300, 650, -12]]
 ].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true, label: 'Drag' }));
 /** The last room: every link, on the bench. */
 export const LEGAL = '© 2026 Trang Cao. All rights reserved.';
