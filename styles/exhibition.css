@@ -378,9 +378,26 @@ body[data-tone='dark'] .cur:not(.view) {
   background: #fff;
   mix-blend-mode: difference;
 }
-.cur.view {
-  width: 96px;
-  margin: -20px -48px;
+/* On a work the dot stays where the hand is, and the word hangs beside it, so it never covers what is being read. */
+.cur.view,
+body[data-tone='dark'] .cur.view {
+  width: 58px;
+  height: 28px;
+  margin: 14px 0 0 12px;
+  background: #0b0b0c;
+  color: #fafafa;
+  font-size: 13px;
+}
+.cur.view::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: -20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0b0b0c;
+  box-shadow: 0 0 0 1.5px #fafafa;
 }
 @media (hover: hover) and (pointer: fine) {
   body {

@@ -1297,54 +1297,69 @@
     "width": 1600,
     "height": 995
   },
-  "one-ask-away/website": {
-    "file": "/media/one-ask-away/website.webp",
+  "one-ask/website": {
+    "file": "/media/one-ask/website.webp",
     "width": 1920,
-    "height": 1200
+    "height": 960
   },
-  "one-ask-away/matches": {
-    "file": "/media/one-ask-away/matches.webp",
+  "one-ask/matches": {
+    "file": "/media/one-ask/matches.webp",
     "width": 1920,
-    "height": 1200
+    "height": 1020
   },
-  "one-ask-away/offerings": {
-    "file": "/media/one-ask-away/offerings.webp",
+  "one-ask/offerings": {
+    "file": "/media/one-ask/offerings.webp",
     "width": 1920,
-    "height": 1050
+    "height": 1140
   },
-  "one-ask-away/off-the-table": {
-    "file": "/media/one-ask-away/off-the-table.webp",
+  "one-ask/off-the-table": {
+    "file": "/media/one-ask/off-the-table.webp",
     "width": 1920,
-    "height": 1050
+    "height": 1140
   },
-  "one-ask-away/ask": {
-    "file": "/media/one-ask-away/ask.webp",
+  "one-ask/ask": {
+    "file": "/media/one-ask/ask.webp",
     "width": 1920,
     "height": 1440
   },
-  "one-ask-away/declined": {
-    "file": "/media/one-ask-away/declined.webp",
+  "one-ask/declined": {
+    "file": "/media/one-ask/declined.webp",
     "width": 1920,
     "height": 1290
   },
-  "one-ask-away/reflect": {
-    "file": "/media/one-ask-away/reflect.webp",
+  "one-ask/reflect": {
+    "file": "/media/one-ask/reflect.webp",
     "width": 1920,
     "height": 1440
   },
-  "one-ask-away/system": {
-    "file": "/media/one-ask-away/system.webp",
+  "one-ask/system": {
+    "file": "/media/one-ask/system.webp",
+    "width": 1920,
+    "height": 825
+  },
+  "one-ask/student": {
+    "file": "/media/one-ask/student.mp4",
+    "width": 1280,
+    "height": 800
+  },
+  "one-ask/alumnus": {
+    "file": "/media/one-ask/alumnus.mp4",
+    "width": 1280,
+    "height": 800
+  },
+  "one-ask/after": {
+    "file": "/media/one-ask/after.mp4",
+    "width": 1280,
+    "height": 900
+  },
+  "one-ask/program": {
+    "file": "/media/one-ask/program.webp",
+    "width": 1920,
+    "height": 1440
+  },
+  "one-ask/rubric": {
+    "file": "/media/one-ask/rubric.webp",
     "width": 1920,
     "height": 1350
-  },
-  "one-ask-away/student": {
-    "file": "/media/one-ask-away/student.mp4",
-    "width": 1280,
-    "height": 800
-  },
-  "one-ask-away/alumnus": {
-    "file": "/media/one-ask-away/alumnus.mp4",
-    "width": 1280,
-    "height": 800
   }
 }

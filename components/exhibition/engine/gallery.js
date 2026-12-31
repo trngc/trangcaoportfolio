@@ -169,21 +169,23 @@ const both = m => {
   scene.add(w);
   return [m, g];
 }; // everything also hangs upside down under the see-through floor: the reflection
-// Works are always in colour. While the cursor is on one, the others step back a little.
-const picture = (url, w, h, at, yaw, glow, item) => {
+// Works are always in colour and always fully lit. The one under the cursor comes forward and turns to it (`lift`),
+// and a soft light follows the cursor over it. Nothing else in the room changes.
+const GLEAM = 'uniform float held; uniform vec2 at; vec3 gleam(vec3 c, vec2 u){ vec2 d=u-at; return c*(1.+held*.14*exp(-dot(d,d)*7.)); } ';
+const touched = () => ({ held: { value: 0 }, at: { value: new THREE.Vector2(0.5, 0.5) } });
+const picture = (url, w, h, at, yaw, item) => {
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { map: { value: url && tex(url) }, lit: { value: 1 }, night, glow: { value: glow } },
+    uniforms: { map: { value: url && tex(url) }, ...touched() },
     vertexShader: 'varying vec2 vU; void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:
-      'uniform sampler2D map; uniform float lit,night,glow; varying vec2 vU; void main(){ vec3 c=texture2D(map,vU).rgb; float g=dot(c,vec3(.3,.59,.11)); gl_FragColor=vec4(mix(vec3(g)*mix(.97,.86,night*(1.-glow)),c,lit),1.); }'
+    fragmentShader: `uniform sampler2D map; varying vec2 vU; ${GLEAM}void main(){ gl_FragColor=vec4(gleam(texture2D(map,vU).rgb,vU),1.); }`
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   m.position.copy(at);
   m.rotation.y = yaw;
   const [a] = both(m);
   a.userData = { item, w, h };
-  art.push({ m: a, mat, on: 1 });
+  art.push({ m: a, mat, on: 0 });
   hits.push(a);
   return a;
 };
@@ -270,6 +272,19 @@ const shrink = c => {
   c.width = c.height = 1;
   return o;
 };
+/** A flat work on a wall: a step forward, and a turn to the cursor. */
+const forward = (m, out, turn) => {
+  const p = m.position.clone(),
+    q = m.quaternion.clone(),
+    n = V(0, 0, 1).applyQuaternion(q),
+    t = new THREE.Quaternion(),
+    o = new THREE.Euler();
+  return (e, tx, ty) => {
+    m.position.copy(p).addScaledVector(n, out * e);
+    m.quaternion.copy(q).multiply(t.setFromEuler(o.set(-ty * turn * e, tx * turn * e, 0)));
+    m.scale.setScalar(1 + 0.03 * e);
+  };
+};
 const print = d => {
   const c = shrink(d),
     t = new THREE.CanvasTexture(c);
@@ -277,15 +292,14 @@ const print = d => {
   t.anisotropy = 8;
   return t;
 };
-/** A page is grey until the cursor is on it; `vS` is how much light the curved paper catches. */
+/** `vS` is how much light the curved paper catches. */
 const paper = map =>
   new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { map: { value: map }, lit: { value: 1 }, night },
+    uniforms: { map: { value: map }, night, ...touched() },
     vertexShader:
       'attribute float shade; varying float vS; varying vec2 vU; void main(){vU=uv;vS=shade;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:
-      'uniform sampler2D map; uniform float lit,night; varying vec2 vU; varying float vS; void main(){ vec3 c=texture2D(map,vU).rgb; float g=dot(c,vec3(.3,.59,.11)); gl_FragColor=vec4(mix(vec3(g),c,lit)*mix(vS,vS*.82,night),1.); }'
+    fragmentShader: `uniform sampler2D map; uniform float night; varying vec2 vU; varying float vS; ${GLEAM}void main(){ gl_FragColor=vec4(gleam(texture2D(map,vU).rgb*mix(vS,vS*.82,night),vU),1.); }`
   });
 const steel = new THREE.MeshBasicMaterial({ color: 0x8d8d92 }),
   clear = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
@@ -426,7 +440,7 @@ async function tiles() {
     m.userData = { item: it, w: Math.max(w, 3.4), h: Math.max(h, 2.6), out: 0.05 };
     both(m);
     hits.push(m);
-    art.push({ m, mat: m.material, on: 1 });
+    art.push({ m, mat: m.material, on: 0, lift: forward(m, 0.12, 0.05) });
   }
 }
 /** Where cover `i` of a set hangs on the right wall: three in a row, two rows. */
@@ -453,7 +467,12 @@ async function magazines() {
         m.position.z = 0.04;
         m.userData = { item: it, w, h };
         g.add(m);
-        art.push({ m, mat: m.material, on: 1 });
+        const lift = (e, tx, ty) => {
+          // drawn up out of its tray, and more upright, as if by hand
+          g.position.set(9 - 0.2 * k - 0.16 * e, y + 0.2 * e, z);
+          g.rotation.set(-0.149 + (0.1 - ty * 0.05) * e, -Math.PI / 2 + tx * 0.09 * e, 0);
+        };
+        art.push({ m, mat: m.material, on: 0, lift });
         hits.push(m);
         const block = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, h - 0.02, 0.07), [0.8, 0.62, 0.9, 0.55, 0.8, 0.8].map(tone));
         g.add(block);
@@ -769,7 +788,7 @@ async function entrance() {
     down.userData.twin = true;
     scene.add(g, down);
     hits.push(c);
-    flags.push({ g, down, c, side: i ? 1 : -1, on: 1 });
+    flags.push({ g, down, c, side: i ? 1 : -1, on: 0 });
   }
 }
 function hang(small, tight) {
@@ -832,7 +851,7 @@ async function boards() {
       .sort((a, b) => Math.sign(a[0]) - Math.sign(b[0]))
       .map(async ([x, y], i) => {
         // 1 to 4 left of the door, 5 to 8 right of it
-        const L = x < 0 ? [1, 0.91] : [0.91, 1],
+        const L = x < 0 ? [1, 0.96] : [0.96, 1],
           g = new THREE.BufferGeometry(),
           H = h / 2;
         g.setAttribute(
@@ -843,20 +862,39 @@ async function boards() {
         g.setAttribute('shade', new THREE.Float32BufferAttribute([...Array(4).fill(L[0]), ...Array(4).fill(L[1])], 1));
         g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
         const m = new THREE.Mesh(g, paper(print(await drawBoard(more[i], i + 1))));
-        m.position.set(x, y, z);
         m.userData = { item: more[i], w: w * 2, h, out: d };
-        scene.add(m);
-        art.push({ m, mat: m.material, on: 1 });
+        const book = new THREE.Group(),
+          halves = [],
+          len = Math.hypot(w, d),
+          rest = Math.atan2(d, w),
+          cast = blur(w * 2 + 1.2, h + 1.2, 44, 0.42, q => q.fillRect(0.6, 0.6, w * 2, h));
+        book.position.set(x, y, z);
+        book.add(m);
+        cast.position.set(x, y - 0.16, z - 0.018);
+        cast.renderOrder = 1.3;
+        cast.material.opacity = 0;
+        scene.add(cast, book);
+        // It leaves the wall, opens further, and turns its pages to the cursor.
+        const lift = (e, tx, ty) => {
+          const a = mix(rest, 0.1, e);
+          m.scale.set((len * Math.cos(a)) / w, 1, (len * Math.sin(a)) / d);
+          halves.forEach(([f, s]) => (f.rotation.y = -s * a));
+          book.position.z = z + 0.5 * e;
+          book.rotation.set(-ty * 0.07 * e, tx * 0.12 * e, 0);
+          cast.material.opacity = 0.42 * e;
+          cast.visible = e > 0.004;
+        };
+        lift(0, 0, 0);
+        art.push({ m, mat: m.material, on: 0, lift });
         hits.push(m);
         for (const s of [-1, 1]) {
           const f = new THREE.Group(),
-            len = Math.hypot(w, d),
             t = 0.05,
             D = 0.07,
             face = tops[L[s < 0 ? 0 : 1] > 0.9 ? 1 : 0];
-          f.position.set(x, y, z);
-          f.rotation.y = -s * Math.atan2(d, w);
-          scene.add(f);
+          f.rotation.y = -s * rest;
+          halves.push([f, s]);
+          book.add(f);
           const add = (bw, bh, px, py, mat) => {
             const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, D), mat);
             b.position.set(px, py, 0);
@@ -1042,7 +1080,7 @@ async function shop() {
     sh.renderOrder = 1.8;
     g.add(sh, rest, card);
     hits.push(card);
-    art.push({ m: card, mat: card.material, on: 1 });
+    art.push({ m: card, mat: card.material, on: 0, lift: forward(card, 0.07, 0.03) });
   });
   const vase = new THREE.Mesh(
     new THREE.PlaneGeometry(0.84, 2.29),
@@ -1152,7 +1190,7 @@ const sticker = map =>
     uniforms: { map: { value: map }, lit: { value: 1 } },
     vertexShader: 'varying vec2 vU; void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:
-      'uniform sampler2D map; uniform float lit; varying vec2 vU; void main(){ vec4 c=texture2D(map,vU); if(c.a<.01) discard; float g=dot(c.rgb,vec3(.3,.59,.11)); gl_FragColor=vec4(mix(vec3(g),c.rgb,lit),c.a); }'
+      'uniform sampler2D map; uniform float lit; varying vec2 vU; void main(){ vec4 c=texture2D(map,vU); if(c.a<.01) discard; gl_FragColor=vec4(mix(vec3(.95,.935,.91),c.rgb,lit),c.a); }'
   });
 const card = (w, h, W, H, paint) => {
   const c = document.createElement('canvas');
@@ -1482,7 +1520,7 @@ function playing(here, hit) {
     o.up = mix(o.up, moving ? 1 : 0, q);
     o.fan = mix(o.fan, now === o && !moving ? 1 : 0, q);
     o.spread = mix(o.spread, o.open ? 1 : 0, still ? 1 : 0.11);
-    o.lit = mix(o.lit, moving || o.open || now === o || !items.some(k => k.open) ? 1 : 0.3, q);
+    o.lit = mix(o.lit, moving || o.open || now === o || !items.some(k => k.open) ? 1 : 0.42, q); // the others pale into the table while one is open
     o.turn = mix(o.home || 0, 0, ease(o.spread));
     const g = o.g;
     g.position.x = mix(g.position.x, TOP.x + o.x, moving ? 0.45 : q);
@@ -1741,7 +1779,8 @@ async function writing() {
       [a] = hung;
     hung.forEach(o => sidePages.push([o, o.position.x]));
     hangs(a, it, w, h, 0.1);
-    art.push({ m: a, mat: m.material, on: 1 });
+    // it hangs from two wires, so it can only turn a little
+    art.push({ m: a, mat: m.material, on: 0, lift: (e, tx) => hung.forEach(o => (o.rotation.y = yaw + tx * 0.05 * e)) });
     for (const s of [-1, 1]) {
       const at = V(x + Math.cos(yaw) * s * 1.2, 0, z - Math.sin(yaw) * s * 1.2),
         wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 2.7, 5), steel),
@@ -1802,7 +1841,7 @@ async function writing() {
   sheet.position.set(M[0], y0 + h / 2, z);
   const [a] = both(sheet);
   hangs(a, mid, w, h, 0.1);
-  art.push({ m: a, mat: sheet.material, on: 1 });
+  art.push({ m: a, mat: sheet.material, on: 0 });
   body.userData = a.userData;
   hits.push(body);
   // Every letter of the page, with the line it is on. Between two lines the machine feeds the paper.
@@ -1987,7 +2026,7 @@ async function hall() {
     m.userData = { item: it, w, h };
     both(m);
     hits.push(m);
-    art.push({ m, mat: m.material, on: 1 });
+    art.push({ m, mat: m.material, on: 0 });
     const word = names[i],
       em = 0.56;
     litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0);
@@ -2082,14 +2121,25 @@ async function build() {
   }
   const desks = await Promise.all(works.map(desktop));
   data.slabs.forEach(([x, z, yaw], i) => {
-    const m = picture(null, 8.4, 5.7, face(x, z, yaw, 0.358, 2.85), yaw, 0, works[i]);
+    const m = picture(null, 8.4, 5.7, face(x, z, yaw, 0.358, 2.85), yaw, works[i]);
     m.material.uniforms.map.value = print(desks[i]);
     Object.assign(m.userData, { w: 6.9, h: 4.7 });
     m.parent.children.forEach(o => (o.geometry = glass));
     const shell = new THREE.Mesh(casing, [tone(0.8), tone(0.62)]);
     shell.position.copy(face(x, z, yaw, -0.35, 2.85));
     shell.rotation.y = yaw;
-    both(shell);
+    // a Mac stands on the floor: it only turns a few degrees, like a screen turned towards someone
+    const parts = [...m.parent.children, ...both(shell)].map(o => [o, o.position.clone()]),
+      mid = face(x, z, yaw, 0, 0),
+      up = V(0, 1, 0);
+    art.find(a => a.m === m).lift = (e, tx) => {
+      const by = tx * 0.05 * e;
+      parts.forEach(([o, p]) => {
+        o.rotation.y = yaw + by;
+        const h = p.y;
+        o.position.copy(p).sub(mid).applyAxisAngle(up, by).add(mid).setY(h);
+      });
+    };
   });
   await boards();
   await writing();
@@ -2443,6 +2493,7 @@ export function approach(mesh) {
   near = mesh;
   if (mesh) square = null; // when leaving, the way back keeps the same lens
   if (!mesh) return;
+  art.find(a => a.m === mesh)?.lift?.(0, 0, 0); // measured where it hangs, not where the cursor has pulled it
   const { w, h, out = 0 } = mesh.userData,
     wide = W > 760,
     tan = Math.tan((base * Math.PI) / 360),
@@ -2634,11 +2685,19 @@ export function frame() {
     f.on = mix(f.on, over === f.c ? 1 : 0, 0.05);
     f.c.material.uniforms.push.value = f.on;
   });
-  art.forEach((a, k) => {
-    const h = hit?.object === a.m,
-      now = a.m === near || (touch && k === cap && k < 4);
-    a.on = mix(a.on, now || h || !(near || art.some(b => b.m === hit?.object)) ? 1 : 0.35, 0.08);
-    a.mat.uniforms.lit.value = a.on;
+  art.forEach(a => {
+    const h = hit?.object === a.m ? hit : null,
+      was = a.on;
+    a.on = still ? 0 : mix(a.on, h ? 1 : 0, soft(h ? 0.11 : 0.085));
+    if (h?.uv) {
+      a.x = mix(a.x ?? 0, h.uv.x * 2 - 1, soft(0.12));
+      a.y = mix(a.y ?? 0, h.uv.y * 2 - 1, soft(0.12));
+      a.mat.uniforms.at.value.lerp(h.uv, soft(was < 0.02 ? 1 : 0.2));
+    }
+    if (a.on < 0.001) a.on = 0;
+    if (!a.on && !was) return;
+    a.mat.uniforms.held.value = a.on;
+    a.lift?.(a.on, a.x ?? 0, a.y ?? 0);
   });
 
   if (cap !== captionAt) {
