@@ -216,7 +216,7 @@ export const folders = [
     img: 'first-love',
     look: ['o-cd', 228],
     at: [-536, -232, -7],
-    tall: [-212, -424, -7]
+    tall: [-212, -462, -7]
   },
   {
     title: 'MoodAlbum',
@@ -227,7 +227,7 @@ export const folders = [
     img: 'moodalbum',
     look: ['o-polaroids', 226],
     at: [-262, -246, 4],
-    tall: [180, -416, 5]
+    tall: [180, -455, 5]
   },
   {
     title: 'Chuchube 2027',
@@ -237,7 +237,7 @@ export const folders = [
     embed: '/calendar/index.html',
     look: ['o-calendar', 146],
     at: [18, -218, 0],
-    tall: [-270, -118, -4]
+    tall: [-270, -212, -4]
   },
   {
     title: 'Chuchube Cafe',
@@ -246,7 +246,7 @@ export const folders = [
     img: 'coffee',
     look: ['o-poster', 156],
     at: [286, -228, 5],
-    tall: [-10, -140, 4],
+    tall: [-10, -232, 4],
     url: 'https://chuchubecoffee.web.app/'
   },
   {
@@ -258,7 +258,7 @@ export const folders = [
     img: 'birthday',
     look: ['gift', 160],
     at: [546, -232, -5],
-    tall: [256, -120, -5]
+    tall: [256, -214, -5]
   },
   {
     title: 'Design Content Creator',
@@ -267,7 +267,7 @@ export const folders = [
     img: 'creator',
     look: ['o-phone', 122],
     at: [566, 118, 7],
-    tall: [268, 168, 6],
+    tall: [268, 60, 6],
     url: 'https://interactive-influence-024773.framer.app/'
   },
   {
@@ -279,7 +279,7 @@ export const folders = [
     img: 'gallery',
     look: ['o-frames', 246],
     at: [-296, 246, 2],
-    tall: [-190, 480, 2]
+    tall: [-190, 525, 2]
   },
   {
     title: 'Meal Match',
@@ -290,7 +290,28 @@ export const folders = [
     img: 'mealmatch',
     look: ['bowlie', 176],
     at: [-552, 92, -5],
-    tall: [-262, 178, -5]
+    tall: [-262, 48, -5]
+  },
+  {
+    title: 'One Ask Away',
+    kind: 'Website',
+    date: '2026',
+    img: 'one-ask-away',
+    look: ['o-asks', 178],
+    at: [-324, 18, -3],
+    tall: [-168, 298, -3],
+    url: 'https://www.oneaskaway.ca/'
+  },
+  // Its own site asks for a company account, so this opens the case study.
+  {
+    title: 'Zeroleet',
+    kind: 'Voice AI',
+    date: '2026',
+    img: 'zeroleet',
+    look: ['o-orb', 132],
+    at: [384, 20, 0],
+    tall: [160, 292, 0],
+    href: '/zeroleet'
   },
   {
     title: 'BelairDirect',
@@ -303,7 +324,7 @@ export const folders = [
     fill: true,
     img: 'belairdirect',
     at: [20, 264, -4],
-    tall: [0, 170, 4]
+    tall: [0, 46, 4]
   },
   {
     title: 'SeraFlow - Wellbeing',
@@ -313,14 +334,14 @@ export const folders = [
     as: 'film',
     img: 'seraflow',
     at: [286, 252, 5],
-    tall: [160, 480, -5]
+    tall: [160, 535, -5]
   }
 ].map(f => ({ ...f, play: true }));
 /** Things to push around for fun: picture, width in those pixels, places. */
 export const things = [
-  ['sheet', 440, [18, 28, -1.5], [0, -612, 2]],
-  ['pins', 140, [-580, 316, 0], [-300, 652, 24]],
-  ['thing-2', 78, [596, 330, 9], [300, 650, -12]]
+  ['sheet', 440, [18, 28, -1.5], [0, -634, 2]],
+  ['pins', 140, [-580, 316, 0], [-300, 682, 24]],
+  ['thing-2', 78, [596, 330, 9], [300, 684, -12]]
 ].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true }));
 /** The last room: every link, on the bench. */
 export const LEGAL = '© 2026 Trang Cao. All rights reserved.';
