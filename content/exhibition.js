@@ -210,6 +210,7 @@ export const folders = [
     kind: 'Tear-off Calendar',
     date: 'Dec 2026',
     img: 'calendar',
+    embed: '/calendar/index.html',
     at: [-113, -262, -3],
     tall: [266, -402, 7]
   },
@@ -236,7 +237,7 @@ export const folders = [
   { title: 'Gallery Wall Builder', kind: 'UI App', date: 'Oct 2025', img: 'gallery', at: [540, 286, -5], tall: [254, 236, 10] },
   { title: 'Meal Match', kind: 'Group Dinner App', date: 'May 2026', img: 'mealmatch', at: [282, 276, 6], tall: [-160, 270, 13] },
   { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [-88, 286, -7], tall: [62, 450, -9] }
-].map(f => ({ ...f, play: true, label: f.url ? 'Open' : 'Look' }));
+].map(f => ({ ...f, play: true, label: f.embed ? 'Tear' : f.url ? 'Open' : 'Look' }));
 /** Things to push around for fun: picture, width in those pixels, places. */
 export const things = [
   ['sheet', 440, [4, -16, -1.5], [40, -590, 3]],

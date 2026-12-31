@@ -2,6 +2,7 @@ import { banners, mail, links, rooms, folders, works, more, articles, story, job
 import { $, $$, still, mouse, mix } from './util';
 import * as gallery from './gallery';
 import * as visit from './visit';
+import * as toy from './toy.js';
 /** [name, where it leads]: a place on the main walk, a side room, or an address. */
 const MENU = [
   ['Work', 'main'],
@@ -101,6 +102,7 @@ const asked = (hash = location.hash) => {
     : { room: 'main', at: { work: 'Work', project: 'Work', rooms: 'Rooms', contact: 'Contact' }[k] };
 };
 addEventListener('popstate', () => {
+  if (toy.on()) return toy.down();
   if (visit.returning) return;
   if (visit.inside()) return visit.comeBack();
   if (location.pathname !== HOME) return location.reload(); // forward again, to the page of a work
@@ -122,6 +124,7 @@ $('#home').onclick = e => {
   enter('main');
 };
 addEventListener('keydown', e => {
+  if (toy.on()) return;
   if (e.key === 'Escape') {
     if (reading) close();
     else if (!gallery.shut() && now !== 'main') leave();
@@ -144,6 +147,7 @@ function open(item, here) {
   if (item.key) return enter(item.key, { through: here && gallery.find(item) });
   const place = placeOf(item);
   if (!item.url && place !== now) return enter(place).then(() => open(item));
+  if (item.embed) return toy.show(item);
   if (item.play && !item.url) {
     return gallery.toggle(item);
   }
@@ -477,7 +481,7 @@ function lookAhead(t) {
   } else if (canOpen(item) && !reading && !busy && t - since > (item === over ? 160 : 700)) visit.prepare(item);
 }
 requestAnimationFrame(function loop(t) {
-  if (visit.covered()) return requestAnimationFrame(loop); // nothing of the gallery can be seen
+  if (visit.covered() || toy.on()) return requestAnimationFrame(loop); // nothing of the gallery can be seen
   gallery.frame(t);
   visit.frame();
   lookAhead(t);
