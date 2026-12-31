@@ -1341,5 +1341,45 @@
     "file": "/media/oaa/live-version.webp",
     "width": 1920,
     "height": 960
+  },
+  "belair/ask-map": {
+    "file": "/media/belair/ask-map.webp",
+    "width": 920,
+    "height": 840
+  },
+  "belair/ask-text": {
+    "file": "/media/belair/ask-text.webp",
+    "width": 920,
+    "height": 840
+  },
+  "belair/ask-buckets": {
+    "file": "/media/belair/ask-buckets.webp",
+    "width": 920,
+    "height": 840
+  },
+  "belair/high-mileage": {
+    "file": "/media/belair/high-mileage.webp",
+    "width": 1280,
+    "height": 452
+  },
+  "belair/room": {
+    "file": "/media/belair/room.webp",
+    "width": 3040,
+    "height": 1900
+  },
+  "belair/decision-why": {
+    "file": "/media/belair/decision-why.webp",
+    "width": 2480,
+    "height": 1792
+  },
+  "belair/decision-reward": {
+    "file": "/media/belair/decision-reward.webp",
+    "width": 2480,
+    "height": 1792
+  },
+  "belair/decision-current": {
+    "file": "/media/belair/decision-current.webp",
+    "width": 2480,
+    "height": 1792
   }
 }

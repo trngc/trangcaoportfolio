@@ -1226,65 +1226,32 @@ function thing(it, w, h, shadow) {
   flat.add(shadow);
   g.position.copy(TOP);
   flatBed.add(g);
-  const o = { it, g, flat, w, h, shadow, parts: [], x: 0, z: 0, turn: 0, up: 0, fan: 0, spread: 0, lit: 1, open: false, order: order++ };
+  const o = { it, g, flat, w, h, shadow, parts: [], x: 0, z: 0, turn: 0, up: 0, fan: 0, order: order++ };
   items.push(o);
   return o;
 }
-const part = (o, m, at = [0, 0, 0], fan = at, wide = fan, size = 1) => {
+const part = (o, m, at = [0, 0, 0], fan = at) => {
   m.userData = { item: o.it, thing: o };
   o.flat.add(m);
   hits.push(m);
-  o.parts.push({ m, at, fan, wide, size });
+  o.parts.push({ m, at, fan });
 };
-/** A project shown as a thing of its own, with a small paper label under it. Its pictures wait underneath until it is clicked. */
+/** A project shown as a thing of its own. Its name is not on the table: it comes up with the pointer (peek.js). */
 async function object(it) {
   const [name, w] = it.look,
-    [im, ...p] = await Promise.all([
-      picked(`${FILES}img/play/${name}.webp`),
-      ...[1, 2, 3].map(k => picked(`${FILES}img/play/${it.img}-${k}.webp`))
-    ]),
+    im = await picked(`${FILES}img/play/${name}.webp`),
     h = (w * im.height) / im.width,
-    k = 3,
-    gap = 10,
-    tag = 54,
-    full = h + gap + tag,
-    m = document.createElement('canvas').getContext('2d');
-  type(m, 21 * k);
-  const a = m.measureText(it.title).width / k;
-  type(m, 16 * k);
-  const wide = Math.max(a, m.measureText(it.kind).width / k) + 24,
-    W0 = Math.max(w, wide),
     o = thing(
       it,
-      W0,
-      full,
-      blur(W0 + 50, full + 50, 15, 0.42, x => {
-        x.drawImage(im, 31 + (W0 - w) / 2, 37, w, h);
-        x.fillRect(30 + (W0 - wide) / 2, 36 + h + gap, wide - 4, tag - 4);
-      })
+      w,
+      h,
+      blur(w + 50, h + 50, 15, 0.42, x => x.drawImage(im, 31, 37, w, h))
     );
   o.own = true;
   o.shadow.scale.setScalar(PX);
-  const under = [0, 0, 0];
-  part(o, rounded(p[0], 104, 180, 15), under, under, [-196, 0, -3], 1.72);
-  part(o, rounded(p[1], 104, 180, 15), under, under, [196, 0, 3], 1.72);
-  part(o, rounded(p[2], 104, 180, 15), under, under, [0, 0, 0], 1.72);
   part(
     o,
-    card(W0, full, W0 * k, full * k, x => {
-      x.drawImage(im, ((W0 - w) / 2) * k, 0, w * k, h * k);
-      const l = ((W0 - wide) / 2) * k,
-        t = (h + gap) * k;
-      x.fillStyle = '#fefefe';
-      x.fillRect(l, t, wide * k, tag * k);
-      x.textAlign = 'left';
-      x.fillStyle = '#0b0b0c';
-      type(x, 21 * k);
-      x.fillText(it.title, l + 12 * k, t + 24 * k);
-      x.fillStyle = '#66666a';
-      type(x, 16 * k);
-      x.fillText(it.kind, l + 12 * k, t + 43.5 * k);
-    })
+    card(w, h, w * 3, h * 3, (x, W, H) => x.drawImage(im, 0, 0, W, H))
   );
 }
 async function playground() {
@@ -1375,11 +1342,11 @@ async function playground() {
           x.fill();
         })
       );
-    o.shadow.scale.setScalar((212 * PX) / 1.45); // three pictures inside, the cover, then the front with its label
-    part(o, rounded(p[0], 104, 180, 15), [-40, 4, 6], [-62, 78, 11], [-196, 0, 3], 1.72);
-    part(o, rounded(p[1], 104, 180, 15), [44, 4, -4], [66, 84, -8], [196, 0, -3], 1.72);
-    part(o, rounded(p[2], 104, 180, 15), [-4, 6, 3], [-4, 98, 2], [0, 0, 0], 1.72);
+    o.shadow.scale.setScalar((212 * PX) / 1.45); // the cover, three pictures peeking out, then the front
     part(o, rounded(c, 212, 201, 28));
+    part(o, rounded(p[0], 104, 180, 15), [-44, 40, 7], [-62, 84, 11]);
+    part(o, rounded(p[1], 104, 180, 15), [46, 44, -6], [66, 90, -8]);
+    part(o, rounded(p[2], 104, 180, 15), [-2, 54, 2], [-4, 104, 2]);
     part(
       o,
       card(212, 144, 636, 432, (x, W, H) => {
@@ -1388,17 +1355,6 @@ async function playground() {
         x.shadowBlur = 14;
         x.drawImage(front, 0, 0, W, H);
         x.restore();
-        x.fillStyle = '#0b0b0c';
-        type(x, 39);
-        x.letterSpacing = '-.6px';
-        x.fillText(it.kind, 62, 84);
-        x.fillStyle = '#77777b';
-        x.fillText(it.date, 62, 130);
-        x.fillStyle = '#0b0b0c';
-        let s = 54;
-        type(x, s);
-        while (x.measureText(it.title).width > W - 112) type(x, --s);
-        x.fillText(it.title, 60, H - 58);
       }),
       [0, -28.5, 0]
     );
@@ -1501,7 +1457,6 @@ function setTable(narrow, high, size) {
   for (const o of items) {
     const p = narrow ? o.it.tall : o.it.at;
     o.g.visible = !!p;
-    o.open = false;
     if (p) {
       o.x = p[0] * PX * k;
       o.z = p[1] * PX * k;
@@ -1547,7 +1502,6 @@ export function drag(x, y) {
   if (!p) return;
   if (!held.moving) {
     held.moving = true;
-    o.open = false;
     onTop(o);
   }
   o.x = clamp(p.x + held.dx, -w / 2, w / 2);
@@ -1556,62 +1510,45 @@ export function drag(x, y) {
 export const drop = () => {
   held = null;
 };
-/** Pull the pictures out of a folder, or put them back. */
-export function toggle(it) {
-  const o = items.find(o => o.it === it);
-  if (!o || it.loose) return;
-  const now = !o.open;
-  items.forEach(k => (k.open = false));
-  o.open = now;
-  if (now) onTop(o);
-}
-export const shut = () => {
-  const was = items.some(o => o.open);
-  items.forEach(o => (o.open = false));
-  return was;
+/** The thing whose name is showing. It stays raised while the pointer is on the name. */
+let named = null;
+export const point = o => {
+  if (o && o !== named) onTop(o);
+  named = o;
 };
+/** Where a thing stands on the screen. */
+export function boxOf(o) {
+  const k = PX * (o.scale || 1) * 1.06,
+    all = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ].map(([i, j]) => {
+      const p = o.flat.localToWorld(V((i * o.w * k) / 2 / o.g.scale.x, (j * o.h * k) / 2 / o.g.scale.x, 0)).project(camera);
+      return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H];
+    }),
+    [xs, ys] = [0, 1].map(n => all.map(p => p[n]));
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, top: Math.min(...ys), bottom: Math.max(...ys) };
+}
 function playing(here, hit) {
-  if (!here) {
-    if (held) held = null;
-    items.forEach(o => (o.open = false));
-  }
-  const now = hit?.object.userData.thing,
-    q = still ? 1 : 0.15,
-    [w, d] = top.userData.size;
+  if (!here) held = named = null;
+  const now = named || hit?.object.userData.thing,
+    q = still ? 1 : 0.15;
   for (const o of items) {
     const moving = held?.o === o && held.moving;
     o.up = mix(o.up, moving ? 1 : 0, q);
     o.fan = mix(o.fan, now === o && !moving ? 1 : 0, q);
-    o.spread = mix(o.spread, o.open ? 1 : 0, still ? 1 : 0.11);
-    o.lit = mix(o.lit, moving || o.open || now === o || !items.some(k => k.open) ? 1 : 0.42, q); // the others pale into the table while one is open
-    o.turn = mix(o.home || 0, 0, ease(o.spread)) - (o.own ? 0.05 * o.fan * (1 - o.spread) : 0);
     const g = o.g;
     g.position.x = mix(g.position.x, TOP.x + o.x, moving ? 0.45 : q);
     g.position.z = mix(g.position.z, TOP.z + o.z, moving ? 0.45 : q);
     g.position.y = TOP.y + 0.004 + o.level * 0.0015 + o.up * 0.16;
-    g.rotation.y = o.turn;
+    g.rotation.y = (o.home || 0) - (o.own ? 0.05 * o.fan : 0);
     g.scale.setScalar((o.scale || 1) * (1 + o.up * 0.05 + (o.own ? 0.06 * o.fan : 0)));
     o.shadow.position.set(0.02 + o.up * 0.1, -0.03 - o.up * 0.14, -o.up * 0.15);
-    if (o.it.loose) {
-      o.parts[0].m.material.uniforms.lit.value = o.lit;
-      continue;
-    }
-    const k = PX * (o.scale || 1),
-      roomX = tall ? 1.05 : 0.74,
-      cx = clamp(o.x, -w / 2 + 306 * k * roomX + 0.1, w / 2 - 306 * k * roomX - 0.1) - o.x,
-      away = o.z < 0 ? -1 : 1; // spread towards the middle of the table
     o.parts.forEach((p, i) => {
-      const s = i < 3 ? ease(o.spread) : 0,
-        wide = tall ? 0.78 : 1;
-      p.m.position.set(
-        mix(mix(p.at[0], p.fan[0], o.fan), p.wide[0] * wide + cx / k, s) * PX,
-        mix(mix(p.at[1], p.fan[1], o.fan), away * ((o.own ? o.h / 2 : 100) + 90 * p.size * wide + 22), s) * PX,
-        i * 0.0002
-      );
-      p.m.rotation.z = (mix(mix(p.at[2], p.fan[2], o.fan), p.wide[2], s) * Math.PI) / 180;
-      p.m.scale.setScalar(mix(o.own && i < 3 ? 0.3 : 1, p.size * wide, s));
-      if (o.own && i < 3) p.m.visible = s > 0.02; // a thing has holes and round edges: nothing may show behind it
-      p.m.material.uniforms.lit.value = o.lit;
+      p.m.position.set(mix(p.at[0], p.fan[0], o.fan) * PX, mix(p.at[1], p.fan[1], o.fan) * PX, i * 0.0002);
+      p.m.rotation.z = (mix(p.at[2], p.fan[2], o.fan) * Math.PI) / 180;
     });
   }
 }
@@ -2329,7 +2266,7 @@ const captions = [
   { ...about, title: 'About me', text: 'It started with posters, late nights on Photoshop, and a lot of curiosity.', open: about },
   { title: 'Work experience', text: 'A yearly snapshot of my creative growth.' },
   { title: 'Say hello', text: 'Open to full-time roles and select projects. Canada', legal: LEGAL },
-  { title: 'Playground', text: 'Drag anything. Click a project to look inside.' },
+  { title: 'Playground', text: touch ? 'Drag anything. Tap a project to open it.' : 'Drag anything. Click a project to open it.' },
   { title: 'Learn more about me', text: '' },
   { title: 'Education', text: '' },
   ...Array(3).fill({ title: 'More work', text: 'Eight smaller projects. Pick one.' })

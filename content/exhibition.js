@@ -211,6 +211,8 @@ export const folders = [
     title: 'First Love',
     kind: 'AI Music Video',
     date: 'Nov 2025',
+    embed: 'https://www.youtube-nocookie.com/embed/RwH7jThYDWw?rel=0',
+    as: 'film',
     img: 'first-love',
     look: ['o-cd', 228],
     at: [-536, -232, -7],
@@ -220,6 +222,8 @@ export const folders = [
     title: 'MoodAlbum',
     kind: 'Photo Calendar',
     date: 'June 2026',
+    embed: '/live/moodalbum/index.html',
+    as: 'page',
     img: 'moodalbum',
     look: ['o-polaroids', 226],
     at: [-262, -246, 4],
@@ -249,6 +253,8 @@ export const folders = [
     title: 'Birthday Site',
     kind: 'Interactive Card',
     date: 'May 2026',
+    embed: '/live/birthday/index.html',
+    as: 'phone',
     img: 'birthday',
     look: ['gift', 160],
     at: [546, -232, -5],
@@ -268,6 +274,8 @@ export const folders = [
     title: 'Gallery Wall Builder',
     kind: 'UI App',
     date: 'Oct 2025',
+    embed: '/live/gallery-wall/index.html',
+    as: 'page',
     img: 'gallery',
     look: ['o-frames', 246],
     at: [-296, 246, 2],
@@ -277,20 +285,43 @@ export const folders = [
     title: 'Meal Match',
     kind: 'Group Dinner App',
     date: 'May 2026',
+    embed: '/live/meal-match/index.html',
+    as: 'phone',
     img: 'mealmatch',
     look: ['bowlie', 176],
     at: [-552, 92, -5],
     tall: [-262, 178, -5]
   },
-  { title: 'BelairDirect', kind: 'Mini Case Study', date: 'May 2026', img: 'belair', at: [20, 264, -4], tall: [0, 170, 4] },
-  { title: 'SeraFlow - Wellbeing', kind: 'UI App', date: 'Dec 2025', img: 'seraflow', at: [286, 252, 5], tall: [160, 480, -5] }
-].map(f => ({ ...f, play: true, label: f.embed ? 'Tear' : f.url ? 'Open' : 'Look' }));
+  {
+    title: 'BelairDirect',
+    kind: 'Mini Case Study',
+    date: 'May 2026',
+    href: '/belairdirect',
+    from: 'Mini case study',
+    paint: '#ecd0cb',
+    screen: '/media/belair/room.webp',
+    fill: true,
+    img: 'belairdirect',
+    at: [20, 264, -4],
+    tall: [0, 170, 4]
+  },
+  {
+    title: 'SeraFlow - Wellbeing',
+    kind: 'UI App',
+    date: 'Dec 2025',
+    embed: 'https://www.youtube-nocookie.com/embed/rEKK1HU9ufI?rel=0',
+    as: 'film',
+    img: 'seraflow',
+    at: [286, 252, 5],
+    tall: [160, 480, -5]
+  }
+].map(f => ({ ...f, play: true }));
 /** Things to push around for fun: picture, width in those pixels, places. */
 export const things = [
   ['sheet', 440, [18, 28, -1.5], [0, -612, 2]],
   ['pins', 140, [-580, 316, 0], [-300, 652, 24]],
   ['thing-2', 78, [596, 330, 9], [300, 650, -12]]
-].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true, label: 'Drag' }));
+].map(([img, w, at, tall]) => ({ title: img, img, w, at, tall, play: true, loose: true }));
 /** The last room: every link, on the bench. */
 export const LEGAL = '© 2026 Trang Cao. All rights reserved.';
 export const mail = { title: 'Email', note: 'Say hello, any time.', small: EMAIL, url: 'mailto:' + EMAIL, label: 'Write' };

@@ -3,7 +3,7 @@ import Exit from "./Exit";
 import Rail, { type RailItem } from "./Rail";
 import Room from "./Room";
 import Screen from "./Screen";
-import { WORKS } from "./works";
+import { MINIS, WORKS } from "./works";
 import s from "./Story.module.css";
 
 export type StorySection = RailItem & { body: ReactNode };
@@ -30,7 +30,7 @@ export type StoryProps = {
  */
 export default function Story({ href, title, lead, facts, hero, ...story }: StoryProps) {
   const at = WORKS.findIndex(work => work.href === href);
-  const work = WORKS[at];
+  const work = WORKS[at] ?? MINIS.find(mini => mini.href === href)!; // after a small one, the next room is the first of the big ones
   const items = "menu" in story ? story.menu : story.sections;
   return (
     <article>

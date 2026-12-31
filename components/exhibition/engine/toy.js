@@ -1,4 +1,5 @@
-/* A thing from the table that can really be played with: its own small page, hung over the table in a see-through frame. */
+/* A thing from the table that can really be used: its own small page, over the table. `as` says how it is held:
+   a film, a phone, a page in a window, or (without it) hung in a see-through frame. */
 let box,
   frame,
   back = null;
@@ -23,11 +24,14 @@ export function show(item) {
   if (!box) build();
   back = document.activeElement;
   frame.title = item.title;
+  box.dataset.as = item.as || '';
   frame.className = '';
+  frame.allow = 'fullscreen; picture-in-picture; encrypted-media; autoplay';
   frame.onload = () => {
-    const w = frame.contentWindow;
-    if (!on() || w.location.href === 'about:blank') return;
+    if (!on() || !frame.src) return;
     frame.className = 'ready';
+    const w = frame.contentWindow;
+    if (item.as === 'film') return; // another site: its keys are its own
     w.focus();
     w.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !w.document.querySelector('dialog[open]')) close();

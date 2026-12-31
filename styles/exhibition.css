@@ -1098,3 +1098,108 @@ body[data-tone='dark'] .top img {
     clip-path: inset(50%);
   }
 }
+/* The same, held another way: a film, a phone, or a page in a window */
+.toy[data-as='film'] iframe,
+.toy[data-as='phone'] iframe,
+.toy[data-as='page'] iframe {
+  position: absolute;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(20 20 26 / 0.07),
+    0 30px 70px -20px rgb(40 34 24 / 0.35);
+}
+.toy[data-as='page'] iframe {
+  inset: 72px 24px 24px;
+  width: calc(100% - 48px);
+  height: calc(100% - 96px);
+  border-radius: 18px;
+}
+.toy[data-as='phone'] iframe {
+  inset: 0;
+  margin: auto;
+  width: 390px;
+  height: min(844px, 100% - 48px);
+  border: 8px solid #0b0b0c;
+  border-radius: 48px;
+  box-sizing: content-box;
+  max-height: calc(100% - 40px);
+}
+.toy[data-as='film'] iframe {
+  inset: 0;
+  margin: auto;
+  width: min(1180px, 100% - 48px, (100dvh - 160px) * 16 / 9);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: #0b0b0c;
+}
+@media (max-width: 600px) {
+  .toy[data-as='page'] iframe,
+  .toy[data-as='phone'] iframe {
+    inset: calc(68px + env(safe-area-inset-top)) 0 0;
+    margin: 0;
+    width: 100%;
+    height: calc(100% - 68px - env(safe-area-inset-top));
+    max-height: none;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .toy[data-as='film'] iframe {
+    width: calc(100% - 24px);
+  }
+}
+
+/* The name of a project on the table */
+.peek {
+  position: fixed;
+  z-index: 25;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 18px;
+  padding: 9px 9px 9px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(20 20 26 / 0.05),
+    0 14px 34px -10px rgb(40 34 24 / 0.32);
+  color: #0b0b0c;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s,
+    visibility 0.18s;
+}
+.peek.on {
+  opacity: 1;
+  visibility: visible;
+}
+.peek b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.peek small {
+  grid-row: 2;
+  color: #66666a;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.peek button {
+  grid-area: 1 / 2 / 3;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #0b0b0c;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.peek button:hover {
+  background: #2c2c30;
+}

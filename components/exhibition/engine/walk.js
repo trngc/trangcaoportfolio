@@ -3,6 +3,7 @@ import { $, $$, still, mouse, mix } from './util';
 import * as gallery from './gallery';
 import * as visit from './visit';
 import * as toy from './toy.js';
+import * as peek from './peek.js';
 /** [name, where it leads]: a place on the main walk, a side room, or an address. */
 const MENU = [
   ['Work', 'main'],
@@ -127,7 +128,7 @@ addEventListener('keydown', e => {
   if (toy.on()) return;
   if (e.key === 'Escape') {
     if (reading) close();
-    else if (!gallery.shut() && now !== 'main') leave();
+    else if (now !== 'main') leave();
   } else if (e.key === 'ArrowRight' && !reading) {
     e.preventDefault();
     step(1);
@@ -148,8 +149,11 @@ function open(item, here) {
   const place = placeOf(item);
   if (!item.url && place !== now) return enter(place).then(() => open(item));
   if (item.embed) return toy.show(item);
-  if (item.play && !item.url) {
-    return gallery.toggle(item);
+  if (item.loose) return;
+  if (item.play && item.href) {
+    home = scrollY;
+    remember(); // so “All work” leads back to the table
+    return location.assign(item.href);
   }
   if (item.url) {
     const a = document.createElement('a');
@@ -421,8 +425,11 @@ $('#gallery').addEventListener('click', e => {
   }
   if (reading) return close();
   const m = gallery.pick(e.clientX, e.clientY);
-  if (!m) return gallery.shut();
-  if (m) open(m.userData.item, true);
+  if (!m) return peek.show(null);
+  const item = m.userData.item;
+  // a finger cannot point first: the first tap says what it is, the next one opens it
+  if (item.play && !item.loose && !mouse.seen && peek.showing() !== item) return peek.show(m.userData.thing);
+  open(item, true);
 });
 $('#list').innerHTML = everything.map((w, i) => `<li><button data-i="${i}">${w.title}</button></li>`).join('');
 $('#list').onclick = e => {
@@ -468,6 +475,7 @@ Promise.all(['400', '500', '700'].map(w => document.fonts.load(w + ' 40px Satosh
     location.replace('/classic');
   }); // no 3D on this device: the simple home page still works
 const cur = $('#cur');
+peek.onOpen(open);
 /* The page of a work is loaded ahead: when the visitor has stood in front of it for a moment, or points at it. */
 let looking = null,
   since = 0;
@@ -485,6 +493,10 @@ requestAnimationFrame(function loop(t) {
   gallery.frame(t);
   visit.frame();
   lookAhead(t);
+  const playing = document.body.classList.contains('play') && !reading && !busy && !(lifted && dragged),
+    pointed = gallery.over?.userData.thing;
+  if (!playing) peek.show(null);
+  peek.frame(playing && mouse.seen ? (pointed && !pointed.it.loose ? pointed : null) : undefined, t);
   if (mouse.seen) {
     cur.style.opacity = document.elementFromPoint(mouse.x, mouse.y)?.closest?.('a,button') ? 0 : 1;
     cur.style.transform = `translate(${mouse.x}px,${mouse.y}px)`;
@@ -493,7 +505,7 @@ requestAnimationFrame(function loop(t) {
     cur.classList.toggle(
       'view',
       !!gallery.over &&
-        !gallery.over.userData.item.loose &&
+        !gallery.over.userData.item.play &&
         !(lifted && dragged) &&
         document.elementFromPoint(mouse.x, mouse.y)?.id === 'gallery'
     );
