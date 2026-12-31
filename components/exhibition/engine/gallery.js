@@ -1236,7 +1236,7 @@ const part = (o, m, at = [0, 0, 0], fan = at) => {
   hits.push(m);
   o.parts.push({ m, at, fan });
 };
-/** A project shown as a thing of its own. Its name is not on the table: it comes up with the pointer (peek.js). */
+/** A project shown as a thing of its own. Its name comes up with the pointer (peek.js); only folders carry theirs. */
 async function object(it) {
   const [name, w] = it.look,
     im = await picked(`${FILES}img/play/${name}.webp`),
@@ -1355,6 +1355,17 @@ async function playground() {
         x.shadowBlur = 14;
         x.drawImage(front, 0, 0, W, H);
         x.restore();
+        x.fillStyle = '#0b0b0c';
+        type(x, 39);
+        x.letterSpacing = '-.6px';
+        x.fillText(it.kind, 62, 84);
+        x.fillStyle = '#77777b';
+        x.fillText(it.date, 62, 130);
+        x.fillStyle = '#0b0b0c';
+        let s = 54;
+        type(x, s);
+        while (x.measureText(it.title).width > W - 112) type(x, --s);
+        x.fillText(it.title, 60, H - 58);
       }),
       [0, -28.5, 0]
     );

@@ -297,7 +297,7 @@ export const folders = [
     kind: 'Website',
     date: '2026',
     img: 'one-ask-away',
-    look: ['o-letter', 194],
+    look: ['o-letter-red', 194],
     at: [-340, 10, -4],
     tall: [-166, 298, -4],
     url: 'https://www.oneaskaway.ca/'
