@@ -288,7 +288,7 @@ export const jobs = [
     href: '/espressoui'
   },
   { cover: 'Spec AI', img: 'spec-ai', ink: '#0b0b0c', title: 'Spec AI', role: 'Product Designer', when: 'Winter 2026', href: '/specai' },
-  { cover: 'Oppia', img: 'oppia', ink: '#fafafa', title: 'Oppia Foundation', role: 'UX/UI Designer', when: 'Jan 2026 – Present' },
+  { cover: 'Oppia', img: 'oppia', ink: '#0b0b0c', title: 'Oppia Foundation', role: 'UX/UI Designer', when: 'Jan 2026 – Present' },
   {
     cover: 'Landseed',
     img: 'landseed',

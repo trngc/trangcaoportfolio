@@ -139,7 +139,9 @@ function rooms(quads, size, floor, skip = () => false) {
               ? [1.12, 1.12, 1.12]
               : q.c === 7 && P[1] > 6.5 && flat
                 ? [1.4, 1.4, 1.4]
-                : painted[q.c] || plain
+                : q.c === 6 && P[2] < -180
+                  ? painted[6].map(v => v * 1.22) // the side walls of the About room, as light as every other wall
+                  : painted[q.c] || plain
             : plain)
       );
       uv.push((x + 0.5 + a * (w - 1)) / size[0], 1 - (y + 0.5 + b * (h - 1)) / size[1]);
@@ -293,7 +295,7 @@ async function drawCover(it) {
     H = 1172,
     [c, x] = sheet2d(W, H, it.bg || '#fafafa');
   if (it.img) {
-    const im = await picked(`${FILES}img/b-${it.img}.webp`);
+    const im = await picked(`${FILES}img/m-${it.img}.webp`); // the picture of the project again, lower, so the name has room
     if (im) cover(x, im, 0, 0, W, H, 1);
   }
   x.fillStyle = it.ink;
@@ -789,10 +791,10 @@ async function drawBoard(it, n) {
     P = W / 2,
     [c, x] = sheet2d(W, H, '#fbfbfb'),
     im = await picked(`${FILES}img/b-${it.img}.webp`);
-  if (im) cover(x, im, 170, 150, 500, 668);
+  if (im) cover(x, im, 104, 100, 598, 799);
   x.strokeStyle = 'rgba(0,0,0,.3)';
   x.lineWidth = 2;
-  x.strokeRect(169, 149, 502, 670);
+  x.strokeRect(103, 99, 600, 801);
   // Read from across the room, so nothing here is small or grey: the lightest ink is 10:1 on the page.
   const LEFT = P + 64,
     ROOM = P - 64 - 48,
