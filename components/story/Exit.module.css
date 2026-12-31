@@ -1,6 +1,6 @@
 /* The wall of the room on the way out, with a doorway in it. --floor is the height of the floor in front of the wall. */
-.exit { --floor: clamp(96px, 15svh, 150px); --edge: max(var(--gutter), calc((100% - 1520px) / 2)); position: relative; height: clamp(620px, 88svh, 980px); overflow: hidden; background: linear-gradient(#fafafa, #f3f3f1 30%, #ebebe8); }
-.floor { position: absolute; inset: auto 0 0; height: var(--floor); background: linear-gradient(#d9d9d6, #e9e9e7); border-top: 1px solid #bdbdb9; }
+.exit { --floor: clamp(96px, 15svh, 150px); --edge: max(var(--gutter), calc((100% - 1520px) / 2)); position: relative; height: clamp(620px, 88svh, 980px); overflow: hidden; background: url("/exhibition/img/plaster.webp") 0 0 / 520px, linear-gradient(#f9f7f3, #f3f0ea 30%, #ebe8e1); background-blend-mode: soft-light; }
+.floor { position: absolute; inset: auto 0 0; height: var(--floor); background: linear-gradient(#dad8d2, #e9e7e2); border-top: 1px solid #bebbb4; }
 .exit h2 { position: absolute; left: var(--edge); top: 15%; font-size: clamp(52px, 7vw, 116px); line-height: .95; font-weight: 500; letter-spacing: -.06em; text-shadow: 0 1px 0 #fff, 0 6px 9px rgb(0 0 0 / .18); }
 
 .links { position: absolute; left: var(--edge); bottom: calc(var(--floor) + 52px); display: grid; list-style: none; font-size: clamp(22px, 2vw, 30px); line-height: 1.36; letter-spacing: -.035em; }
@@ -11,9 +11,9 @@
 /* The room behind the door: a strip of sky, the wall, the floor. The work nearly fills it; the visitor is small beside it. */
 .door {
   position: absolute; right: var(--edge); bottom: var(--floor); width: min(43vw, 660px); height: 72%; overflow: hidden;
-  background: linear-gradient(#dcebf8 0 11%, #fdfdfc 11%, #f1f1ef); border: solid #dcdcd8; border-width: 12px 0 0 14px; border-top-color: #cfcfcb;
+  background: linear-gradient(#dcebf8 0 11%, #f9f7f3 11%, #efece6); border: solid #dedbd4; border-width: 12px 0 0 14px; border-top-color: #d1cec6;
 }
-.ground { position: absolute; inset: auto 0 0; height: 19%; background: linear-gradient(#e0e0dd, #f1f1ef); border-top: 1px solid #c9c9c5; }
+.ground { position: absolute; inset: auto 0 0; height: 19%; background: linear-gradient(#e1dfd9, #f0eee9); border-top: 1px solid #cac7c0; }
 .frame { position: absolute; left: 50%; top: 45%; width: 86%; translate: -50% -50%; padding: 4px; border-radius: 10px; background: #0b0b0c; box-shadow: 8px 20px 30px -8px rgb(20 24 34 / .34); transition: transform .9s var(--ease); }
 .next:is(:hover, :focus-visible) .frame { transform: scale(1.035); }
 .person { position: absolute; right: 9%; bottom: 5%; height: 27%; aspect-ratio: 132 / 400; background: url("/exhibition/img/walk.webp") 57.143% 100% / 800% 300%; }

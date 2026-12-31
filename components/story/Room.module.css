@@ -1,5 +1,5 @@
 /* Lengths come from Room.tsx: --w and --h are the frame as it hangs, --from its top, --k how much closer the visitor is. */
-.room { --wall: #f6f6f4; --wall-far: #ececea; --wall-side: #d6d6d3; --ground: #e6e6e4; --skirt: #b4b4b0; --k: 1; --near: 1; --room: 1; --frame: 1; --label: 1; position: relative; }
+.room { --wall: #f4f1eb; --wall-far: #ebe8e1; --wall-side: #d8d5cd; --ground: #e7e5df; --skirt: #b5b2ab; --k: 1; --near: 1; --room: 1; --frame: 1; --label: 1; position: relative; }
 .room { margin-top: calc(var(--header-h) * -1); }
 .room::after { content: ""; display: block; height: 130svh; }
 .stage { position: sticky; top: 0; opacity: var(--shown, 1); min-height: 100svh; padding: 78px 0 12px; overflow-x: clip; }
@@ -10,9 +10,10 @@
 .walls, .letters { transform: translate3d(0, var(--y), 0) scale(var(--k)); transform-origin: 50% var(--from); }
 .walls { position: absolute; inset: 0; background: linear-gradient(#dcebf8, #f3f8fc 34%); }
 .walls > i { position: absolute; inset: 0; }
-.back { background: linear-gradient(var(--wall), var(--wall-far)); clip-path: polygon(13% 9%, 87% 9%, 87% 81%, 13% 81%); }
-.left { background: linear-gradient(90deg, var(--wall), var(--wall-side)); clip-path: polygon(-1% -7%, 13.05% 9%, 13.05% 81%, -1% 94%); }
-.right { background: linear-gradient(-90deg, var(--wall), var(--wall-side)); clip-path: polygon(101% -7%, 86.95% 9%, 86.95% 81%, 101% 94%); }
+/* The plaster of the gallery (components/exhibition/engine/gallery.js), laid over the colour. */
+.back { background: url("/exhibition/img/plaster.webp") 0 0 / 520px, linear-gradient(var(--wall), var(--wall-far)); background-blend-mode: soft-light; clip-path: polygon(13% 9%, 87% 9%, 87% 81%, 13% 81%); }
+.left { background: url("/exhibition/img/plaster.webp") 0 0 / 520px, linear-gradient(90deg, var(--wall), var(--wall-side)); background-blend-mode: soft-light; clip-path: polygon(-1% -7%, 13.05% 9%, 13.05% 81%, -1% 94%); }
+.right { background: url("/exhibition/img/plaster.webp") 0 0 / 520px, linear-gradient(-90deg, var(--wall), var(--wall-side)); background-blend-mode: soft-light; clip-path: polygon(101% -7%, 86.95% 9%, 86.95% 81%, 101% 94%); }
 .floor { background: linear-gradient(var(--skirt) 81.14%, color-mix(in srgb, var(--ground) 90%, #999) 81.14%, var(--ground) 88%); clip-path: polygon(13% 81%, 87% 81%, 101% 94%, 101% 101%, -1% 101%, -1% 94%); }
 .floor::before, .floor::after { content: ""; position: absolute; inset: 0; background: var(--skirt); }
 .floor::before { clip-path: polygon(-1% 94%, 13% 81%, 13% 81.16%, -1% 94.25%); }

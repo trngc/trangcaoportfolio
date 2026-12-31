@@ -58,13 +58,16 @@ const tex = (u, mip = true) => {
 };
 const HASH =
   'float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}';
-// Painted plaster: matt white with the faintest roller texture and a dark shadow gap at the foot. The floor is slate tile. Light comes from the baked map.
+// One wall for the whole building: trowelled plaster in a pale, barely warm cream (CREAM), with a dark shadow gap at the foot. The case study
+// rooms use the same picture and colour in components/story/Room.module.css. The floor is slate tile. Light comes from the baked map.
+const CREAM = 'vec3(1.007,1.,.983)';
+let plaster;
 const wall = (o = {}) =>
   new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     transparent: !!o.floor,
     depthWrite: true,
-    uniforms: { map: { value: light }, rock: { value: polished }, night },
+    uniforms: { map: { value: light }, rock: { value: o.floor ? polished : plaster }, night },
     vertexShader:
       'attribute vec3 paint; varying vec3 vP; attribute vec2 uv2x; attribute vec3 metre; varying vec2 vU,vR; varying vec3 vW,vM; void main(){ vP=paint; vU=uv;vR=uv2x;vM=metre;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:
@@ -75,10 +78,10 @@ const wall = (o = {}) =>
   ${
     o.floor
       ? `t=.5*(textureGrad(rock,m/4.2,gx/4.2,gy/4.2).r+textureGrad(rock,m.yx/9.7+.3,gy.yx/9.7,gx.yx/9.7).r)/.588; t=1.+(t-1.)*.8; vec2 T=vM.z>2.5?vec2(4.,3.):vec2(1.8,.9), j=abs(fract(m/T+.5)-.5)*T; t*=.95+.1*hash(floor(m/T+.5)); t*=1.-.3*max(line(j.x,.003,px.x),line(j.y,.003,px.y)); if(vM.z>2.5) t=1.02+(t-1.)*.42; else if(vM.z>.5) t=1.;`
-      : `if(vM.z<.5){ float far=clamp(1.-max(px.x,px.y)*30.,0.,1.); t=mix(.16,1.,smoothstep(.05,.05+px.y,m.y)); t*=1.+.018*(noise(m*.8)-.5)+.03*far*(noise(m*46.)-.5); }
-      if(vM.z>1.5){ float far=clamp(1.-max(px.x,px.y)*22.,0.,1.); t=1.+.03*(noise(m*.5+3.)-.5)+.028*(noise(m*vec2(1.1,2.6)+9.)-.5)+far*(.034*(noise(m*vec2(6.,15.))-.5)+.045*(noise(m*48.)-.5)); }`
+      : `if(vM.z<.5){ t=mix(.16,1.,smoothstep(.05,.05+px.y,m.y)); t*=1.+.02*(noise(m*.8)-.5)+.2*(textureGrad(rock,m/3.1,gx/3.1,gy/3.1).r-.5); }
+      if(vM.z>1.5){ t=1.+.03*(noise(m*.5+3.)-.5)+.028*(noise(m*vec2(1.1,2.6)+9.)-.5)+.24*(textureGrad(rock,m/3.1,gx/3.1,gy/3.1).r-.5); }`
   }
-  vec3 c=vec3(l*t)*vP*mix(vec3(1.,.997,.99),vec3(.99,.99,1.),night); float al=1.; ${o.floor ? 'vec3 e=normalize(cameraPosition-vW); al=mix(.95,.6,pow(1.-abs(e.y),3.)); if(vM.z>2.5) al=mix(.99,.8,pow(1.-abs(e.y),4.));' : ''} gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,al); }`
+  vec3 c=min(vec3(l*t)*vP,vec3(1.))*mix(vec3(1.,.997,.99)*${o.floor ? 'vec3(1.004,1.,.99)' : CREAM},vec3(.99,.99,1.),night); float al=1.; ${o.floor ? 'vec3 e=normalize(cameraPosition-vW); al=mix(.95,.6,pow(1.-abs(e.y),3.)); if(vM.z>2.5) al=mix(.99,.8,pow(1.-abs(e.y),4.));' : ''} gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,al); }`
   });
 let light,
   polished,
@@ -108,8 +111,7 @@ function rooms(quads, size, floor, skip = () => false) {
     me = [],
     co = [];
   const plain = [1, 1, 1],
-    facade = [0.68, 0.68, 0.68],
-    glowing = [1.35, 1.35, 1.35], // the wall with the three doors is grey, so the lit openings in it glow
+    glowing = [1.35, 1.35, 1.35], // the openings of the three doors are lit
     painted = [...works, ...doors].map(w => [1, 3, 5].map(i => (parseInt(w.paint.slice(i, i + 2), 16) / 255) * 1.12));
   let n = 0;
   for (const q of quads) {
@@ -118,7 +120,6 @@ function rooms(quads, size, floor, skip = () => false) {
       dy = q.r ? -0.02 : 0,
       flat = Math.abs(q.v[1]) < 0.01,
       L = Math.hypot(...q.u),
-      front = !floor && Math.abs(q.o[2] + 131.5) < 0.01 && Math.abs(q.u[2]) < 0.01,
       kind = q.k === 'light' || q.k === 'plain' || (floor && q.c === 7) ? 1 : floor && q.c === 9 ? 3 : q.k === 'plaster' ? 2 : flat ? 1 : 0,
       sx = Math.sign(q.u[0] + q.u[2]) || 1;
     for (const [a, b] of [
@@ -139,9 +140,7 @@ function rooms(quads, size, floor, skip = () => false) {
               : q.c === 7 && P[1] > 6.5 && flat
                 ? [1.4, 1.4, 1.4]
                 : painted[q.c] || plain
-            : front
-              ? facade
-              : plain)
+            : plain)
       );
       uv.push((x + 0.5 + a * (w - 1)) / size[0], 1 - (y + 0.5 + b * (h - 1)) / size[1]);
       r.push(...(q.r ? [a, b] : [-1, -1]));
@@ -548,7 +547,7 @@ async function signs() {
     [work, RACK.work],
     [school, RACK.school]
   ])
-    litWord(word, 0.72, V(9, 7.52, mid - 2.75 - 1.1), -Math.PI / 2);
+    litWord(word, 0.72, V(9, 7.52, mid - 2.75 - 1.1), -Math.PI / 2, true);
 }
 
 /* ---------- The entrance: a raised name and two linen banners ---------- */
@@ -1247,6 +1246,18 @@ async function playground() {
   ground.position.set(TOP.x, 0.006, TOP.z);
   scene.add(ground);
   top.userData.ground = ground;
+  // Around the table the floor is the same plaster as the walls.
+  const [pc, px] = sheet2d(1024, 1024, '#e9e7e1');
+  px.globalCompositeOperation = 'soft-light';
+  px.drawImage(await picked(FILES + 'img/plaster.webp'), 0, 0);
+  const around = print(pc);
+  around.wrapS = around.wrapT = THREE.RepeatWrapping;
+  around.repeat.set(18 / 3.1, 14 / 3.1);
+  const bed = onFloor(new THREE.Mesh(new THREE.PlaneGeometry(18, 14), new THREE.MeshBasicMaterial({ map: around })), 0, 0);
+  bed.position.set(TOP.x, 0.004, TOP.z);
+  bed.renderOrder = 1.1;
+  scene.add(bed);
+  top.userData.bed = bed;
   const front = await picked(FILES + 'img/play/front.webp');
   for (const it of folders) {
     const [c, ...p] = await Promise.all([0, 1, 2, 3].map(k => picked(`${FILES}img/play/${it.img}-${k}.webp`))),
@@ -1929,7 +1940,7 @@ function lookThrough() {
     show(name);
     cam.position.set(name === 'about' ? -2.75 : 0, eye, z + back);
     sky.position.set(0, 0, z);
-    const real = [flatBed, top.userData.legs, top.userData.ground];
+    const real = [flatBed, top.userData.legs, top.userData.ground, top.userData.bed];
     if (name === 'playground') {
       real.forEach(o => (o.visible = false));
       scene.add(...stands);
@@ -1966,7 +1977,7 @@ async function hall() {
     art.push({ m, mat: m.material, on: 1 });
     const word = names[i],
       em = 0.56;
-    litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0);
+    litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0, true);
     const touch = new THREE.Mesh(
       new THREE.PlaneGeometry(w, 0.9),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -2019,6 +2030,8 @@ async function lightRoom(name) {
 async function build() {
   data = await file(FILES + 'data/gallery.json');
   light = tex(FILES + 'img/light.png', false);
+  plaster = tex(FILES + 'img/plaster.webp');
+  plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping;
   polished = tex(FILES + 'img/floor.webp');
   polished.wrapS = polished.wrapT = THREE.RepeatWrapping;
   const m = new THREE.Mesh(rooms(data.quads, data.size, false, apart), wall());
