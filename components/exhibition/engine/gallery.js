@@ -81,6 +81,7 @@ const wall = (o = {}) =>
       : `if(vM.z<.5){ t=mix(.16,1.,smoothstep(.05,.05+px.y,m.y)); t*=1.+.02*(noise(m*.8)-.5)+.2*(textureGrad(rock,m/3.1,gx/3.1,gy/3.1).r-.5); }
       if(vM.z>1.5){ t=1.+.03*(noise(m*.5+3.)-.5)+.028*(noise(m*vec2(1.1,2.6)+9.)-.5)+.24*(textureGrad(rock,m/3.1,gx/3.1,gy/3.1).r-.5); }`
   }
+  ${o.floor ? '' : '/* the wall with the three doors is in soft shade around the lit names, so that they glow */ if(abs(vW.z+131.5)<.02) { float y=abs(vW.y); t*=1.-.36*smoothstep(.6,5.,y)*(1.-.6*smoothstep(5.4,8.,y)); }'}
   vec3 c=min(vec3(l*t)*vP,vec3(1.))*mix(vec3(1.,.997,.99)*${o.floor ? 'vec3(1.004,1.,.99)' : CREAM},vec3(.99,.99,1.),night); float al=1.; ${o.floor ? 'vec3 e=normalize(cameraPosition-vW); al=mix(.95,.6,pow(1.-abs(e.y),3.)); if(vM.z>2.5) al=mix(.99,.8,pow(1.-abs(e.y),4.));' : ''} gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,al); }`
   });
 let light,
@@ -791,10 +792,10 @@ async function drawBoard(it, n) {
     P = W / 2,
     [c, x] = sheet2d(W, H, '#fbfbfb'),
     im = await picked(`${FILES}img/b-${it.img}.webp`);
-  if (im) cover(x, im, 104, 100, 598, 799);
+  if (im) cover(x, im, 44, 60, 706, 880);
   x.strokeStyle = 'rgba(0,0,0,.3)';
   x.lineWidth = 2;
-  x.strokeRect(103, 99, 600, 801);
+  x.strokeRect(43, 59, 708, 882);
   // Read from across the room, so nothing here is small or grey: the lightest ink is 10:1 on the page.
   const LEFT = P + 64,
     ROOM = P - 64 - 48,
@@ -1989,7 +1990,7 @@ async function hall() {
     art.push({ m, mat: m.material, on: 1 });
     const word = names[i],
       em = 0.56;
-    litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0, true);
+    litWord(word, em, V(x - (word.w * em) / 2, 4.86, -131.5), 0);
     const touch = new THREE.Mesh(
       new THREE.PlaneGeometry(w, 0.9),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
