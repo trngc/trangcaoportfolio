@@ -1764,14 +1764,24 @@ async function writing() {
     map = tex(FILES + 'img/typewriter.webp', false),
     skin = new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: 0.02 }),
     foot = 1012,
-    part = (x0, y0, x1, y1, dz) => {
+    piece = (x0, y0, x1, y1) => {
       const g = new THREE.PlaneGeometry((x1 - x0) * px, (y1 - y0) * px),
         u = g.attributes.uv;
       for (let i = 0; i < 4; i++) u.setXY(i, mix(x0, x1, u.getX(i)) / 1393, 1 - mix(y1, y0, u.getY(i)) / 1075);
+      return g;
+    },
+    part = (x0, y0, x1, y1, dz) => {
+      const g = piece(x0, y0, x1, y1);
       const m = new THREE.Mesh(g, skin);
       m.position.set(M[0] + ((x0 + x1) / 2 - 745) * px, (foot - (y0 + y1) / 2) * px, z + dz);
       m.renderOrder = 1.5;
-      return both(m)[0];
+      const [real, down] = both(m);
+      if (y1 > foot) {
+        // The picture goes on below the feet, with the shadow. Its reflection stops at them, or the two would lie in one plane and flicker.
+        down.geometry = piece(x0, y0, x1, foot);
+        down.position.y = -((foot - y0) / 2) * px;
+      }
+      return real;
     };
   const body = part(0, 0, 1393, 1075, 0);
   for (const r of [
@@ -1839,7 +1849,7 @@ async function writing() {
       made.set(name, both(m));
     }
     made.get(name).forEach(o => (o.visible = true));
-    typed.down.set(name, { until: performance.now() + (name === 'shift' ? 130 : 85), on: made.get(name) });
+    typed.down.set(name, { until: performance.now() + (name === 'shift' ? 100 : 70), on: made.get(name) });
   };
   const ball = tex(FILES + 'img/paper-ball.webp', false);
   for (const [bx, bz, s, turn] of [
@@ -1887,14 +1897,14 @@ function typing() {
     }
   const now = page[Math.min(n, page.length - 1)],
     goal = n >= page.length ? 1 : typed.upTo(now.line);
-  if (goal - typed.out > 0.0005) typed.rise(goal - typed.out < 0.002 ? goal : mix(typed.out, goal, n >= page.length ? 0.06 : 0.2));
+  if (goal - typed.out > 0.0005) typed.rise(goal - typed.out < 0.002 ? goal : mix(typed.out, goal, n >= page.length ? 0.08 : 0.3));
   if (n >= page.length || t < typed.next) return;
   const c = now.c,
     low = c.toLowerCase();
   if (c !== low) typed.press('shift');
   typed.press({ '?': '/', '’': "'" }[low] ?? low);
   typed.draw((typed.n = n + 1));
-  typed.next = t + 62 + Math.random() * 46 + (now.last ? 300 : c === ' ' ? 24 : 0);
+  typed.next = t + 34 + Math.random() * 26 + (now.last ? 170 : c === ' ' ? 10 : 0);
 }
 
 /* ---------- The hall: through each painted door you see the room behind it ---------- */
@@ -2400,7 +2410,7 @@ export function enter(name) {
   if (name === 'writing' && !still) {
     typed.draw((typed.n = 0));
     typed.rise(typed.upTo(typed.page[0].line));
-    typed.next = performance.now() + 1100;
+    typed.next = performance.now() + 800;
   }
   $('#caption').classList.add('off');
   if (camera.view?.enabled) camera.clearViewOffset();
