@@ -46,21 +46,21 @@ export const rooms = [
   { key: 'about', title: 'About me', paint: '#c4c4c2', label: 'Enter' }
 ];
 /** `screen`, `fill` and `keep` are the opening picture of the page: a window on a desktop in `paint`, or a picture that fills the screen. */
-/* The order they hang in: 1 to 4 left of the door, 5 to 8 right of it. Strongest first, where it all started last. */
+/* The name first, then what it is (`from`). The order they hang in: 1 to 4 left of the door, 5 to 8 right of it. Strongest first, where it all started last. */
 export const more = [
-  { img: 'spec-ai', title: 'AI Design Review', from: 'Spec AI', href: '/specai', paint: '#ddd6f3' },
+  { img: 'spec-ai', title: 'Spec AI', from: 'AI design review tool', href: '/specai', paint: '#ddd6f3' },
   {
     img: 'one-ask-away',
-    title: 'Alumni Mentoring Platform',
-    from: 'One Ask Away',
+    title: 'One Ask Away',
+    from: 'Alumni mentoring platform',
     href: '/one-ask-away',
     paint: '#d5e0e9',
     screen: '/media/one-ask-away/matches.webp'
   },
   {
     img: 'chuchube',
-    title: 'AI Orchestrator for Engineers',
-    from: 'Chuchube',
+    title: 'Chuchube',
+    from: 'AI orchestrator for engineers',
     href: '/chuchube',
     screen: '/media/chuchube/hero.png',
     fill: true
@@ -68,26 +68,26 @@ export const more = [
   {
     img: 'ai-hire',
     title: 'AI Hire',
-    from: 'AWS Hackathon 2026',
+    from: 'AI recruiting platform',
     href: '/ai-hire',
     paint: '#d6e6dc',
     screen: '/media/ai-hire/hiring-center.png'
   },
   {
     img: 'noro',
-    title: 'Mental Context Recovery',
-    from: 'AWS Hackathon 2025',
+    title: 'Noro',
+    from: 'Context recovery agent',
     href: '/noro',
     screen: '/media/noro/hero.png',
     fill: true,
     keep: '50% 88%'
   },
-  { img: 'landseed', title: 'TayRidge Real Estate', from: 'Landseed', href: '/landseed', screen: '/media/landseed/hero.jpg', fill: true },
-  { img: 'oppia', title: 'Kids’ Education Platform', from: 'Oppia Foundation', soon: true },
+  { img: 'landseed', title: 'Landseed', from: 'Real estate website', href: '/landseed', screen: '/media/landseed/hero.jpg', fill: true },
+  { img: 'oppia', title: 'Oppia Foundation', from: 'Kids’ education platform', soon: true },
   {
     img: 'serava',
-    title: 'Wellness Travel App',
-    from: 'My first ever UI project',
+    title: 'Serava',
+    from: 'Wellness travel app',
     href: '/serava',
     screen: '/media/serava/hero.png',
     fill: true

@@ -28,7 +28,7 @@ const MENU = [
 
 export default function SeravaPage() {
   return (
-    <Story href="/serava" lead="Serava. Turning wellness into an experience." facts={[["Type", "First UI project"], ["Role", "Product + UI/UX Designer"], ["Timeline", "May - June 2025"]]} menu={MENU}>
+    <Story href="/serava" lead="A travel app that turns wellness into an experience." facts={[["Type", "First UI project"], ["Role", "Product + UI/UX Designer"], ["Timeline", "May - June 2025"]]} menu={MENU}>
       <Section id="background" title="Background">
         <Prose>
           <p>I came up with the idea for Serava - A Wellness Travel App after noticing that most travel apps focus only on logistics—flights, hotels, and activities—while overlooking the emotional side of travel. I wanted to design an app that not only helps people plan trips but also integrates wellness and mindfulness, turning travel into a tool for self-care and balance.</p>

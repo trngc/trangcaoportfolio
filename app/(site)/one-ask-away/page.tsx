@@ -54,7 +54,7 @@ export default function OneAskAwayPage() {
   return (
     <Story
       href="/one-ask-away"
-      lead="One Ask Away. One short, scoped question instead of a cold message."
+      lead="A mentoring platform for students and alumni: one short, scoped question instead of a cold message."
       facts={[["Type", "McGill MMA capstone"], ["Role", "Product design + front end"], ["Year", "2026"]]}
       menu={MENU}
     >

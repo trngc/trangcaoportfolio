@@ -15,7 +15,7 @@ const MENU = [
 
 export default function NoroPage() {
   return (
-    <Story href="/noro" lead="Noro, a context recovery agent in the browser." facts={[["Event", "AWS Hackathon 2025"], ["Role", "Product Designer - UI developer"], ["Timeline", "October 2025"]]} menu={MENU}>
+    <Story href="/noro" lead="A context recovery agent that lives in the browser." facts={[["Event", "AWS Hackathon 2025"], ["Role", "Product Designer - UI developer"], ["Timeline", "October 2025"]]} menu={MENU}>
       <Section id="background" title="Background">
         <Prose>
           <p>In today’s fast-paced digital world, it’s easy to lose track of tasks, tabs, or ongoing projects. Distractions like meetings or notifications can break focus. For the AWS Hackathon 2025, I and 2 other developers set out to create a solution that helps users regain workflow seamlessly, without complexity or compromising privacy.</p>
